@@ -1,6 +1,6 @@
-import { sol } from './world.js?v=c219a0d8';
-import { THREE, U, V3, M4, TAU, clamp, damp, petale, GLSL, COUL } from './essaim-outils.js?v=c219a0d8';
-import { wrap, rnd } from './core.js?v=c219a0d8';
+import { sol } from './world.js?v=e61c0875';
+import { THREE, U, V3, M4, TAU, clamp, damp, petale, GLSL, COUL } from './essaim-outils.js?v=e61c0875';
+import { wrap, rnd } from './core.js?v=e61c0875';
 const N = 12, K = 6, TOUR = TAU * .8, MAXI = 3, a = V3(), b = V3(), c0 = V3();
 class Boucle {
   constructor(h) { this.h = h; this.p = h.pos.clone(); this.v = V3(); this.acc = 0; this.pts = []; this.c = V3(); this.r = 0; this.t = 0; this.fin = 9; }
@@ -35,7 +35,7 @@ export class Nuee {
   etat(q, et) { q.et = et; q.te = 0; }
   boucle(h) { let b = this.bo.get(h); if (!b) this.bo.set(h, b = new Boucle(h)); return b; }
   prend() {
-    const j = this.j, h = j.h, q = this.pretes[0]; if (!q || this.P.some(o => o.et === 'fuit') || this.t < (this.tG || 0)) return false; this.tG = this.t + 14; if (!this.ditG && this.pertes) { this.ditG = 1; j.dit('Elle a encaissé pour toi. Elle ne le refera pas tout de suite.', 4); } this.etat(q, 'fuit'); const y = Math.hypot(h.vel.x, h.vel.z) > 4 ? Math.atan2(h.vel.x, h.vel.z) : j.cy;
+    const j = this.j, h = j.h, q = this.pretes[0]; if (!q || this.P.some(o => o.et === 'fuit') || this.t < (this.tG || 0)) return false; this.tG = this.t + 14; if (!this.ditG && this.pertes) { this.ditG = 1; j.crie('Elle a encaissé pour toi. Elle ne le refera pas tout de suite.', 4); } this.etat(q, 'fuit'); const y = Math.hypot(h.vel.x, h.vel.z) > 4 ? Math.atan2(h.vel.x, h.vel.z) : j.cy;
     q.c.set(h.pos.x + Math.sin(y + .5) * 17, 0, h.pos.z + Math.cos(y + .5) * 17); q.c.y = Math.max(h.pos.y + .5, sol(q.c.x, q.c.z) + 3); h.inv = 1.1; this.pertes++; j.texte('Rattrape-la !', 1.4); j.fx.gerbe(h.pos, [COUL[q.k], 0xffffff], 40, 14, { s: 1.3 }); j.snd.aie(); j.secoue(.4); j.gel(.06); j.vib(45, .8); return true;
   }
   bouclier() { const q = this.pretes[0], j = this.j; if (!q) return false; this.libere(q); j.h.inv = 1.4; j.fx.onde(j.h.pos.x, j.h.pos.y + 1, j.h.pos.z, 9, COUL[q.k], .7); j.fx.gerbe(j.h.pos, [COUL[q.k], 0xffffff], 60, 18, { s: 1.4 }); j.snd.parfait(); j.gel(.1); j.vib(60, .9); return true; }

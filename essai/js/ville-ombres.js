@@ -1,7 +1,7 @@
-import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=c219a0d8';
-import { sol } from './world.js?v=c219a0d8';
-import { TYPES } from './foes.js?v=c219a0d8';
-import { tire } from './ville-parade.js?v=c219a0d8';
+import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=e61c0875';
+import { sol } from './world.js?v=e61c0875';
+import { TYPES } from './foes.js?v=e61c0875';
+import { tire } from './ville-parade.js?v=e61c0875';
 export const Etre = Object.getPrototypeOf(TYPES.masque); const a = V3(), b = V3(), c = V3();
 const N = 0x17111a, N2 = 0x2c1a22, RO = 0xc9152c, RS = 0x7d0c1b, IV = 0xf4e8d4, OR = 0xe8a83c, CE = 0xb9aeb0, AC = 0xe9eef5, BO = 0x4a2622;
 let M = null; export const pose = m => M = m; // le maçon de la ville : murs et toits, pour marcher juste
@@ -93,7 +93,7 @@ TYPES.juge = class extends Ombre {
   constructor(j, x, z, camp) { super(j, x, z, { hp: 150, lourd: 1, r: 1.05, hy: 1.5, xp: 13, camp, ty: 'juge', vm: 3.8, dis: 3.7, e: 1.25 }); this.pause = () => rnd(.3, .7); }
   choisit() { const x = Math.random(); return x < .42 ? 'juge' : x < .78 ? 'juge2' : 'bouclier'; }
   anim(dt, P) { this.bG.rotation.set(this.ou > 0 ? .4 : -1.05, 0, this.ou > 0 ? .9 : -.25); }
-  coup(d, dir, f, perce) { if (this.mort) return; if (this.ou > 0) return super.coup(d, dir, f, perce); if (f && perce && this.j.fx.proj.some(q => q.rv && q.ami && q.x.distanceTo(this.centre(a)) < this.r + 1.6)) { this.chute(); return super.coup(d, dir, f, perce); } this.fla = 1; this.centre(a); this.j.fx.gerbe(a, [0xffffff, OR], 7, 8, { l: .4 }); this.j.snd.pare(); if (!(this.tg > this.t - 1.6) && this.et === 'va') { this.tg = this.t; this.te = Math.min(this.te, .1); } if (!(this.j.aideJ > 1)) { this.j.aideJ = (this.j.aideJ || 0) + 1; this.j.dit('Rien ne passe. Pare son coup, il baissera son bouclier.', 4); } return 'pare'; }
+  coup(d, dir, f, perce) { if (this.mort) return; if (this.ou > 0) return super.coup(d, dir, f, perce); if (f && perce && this.j.fx.proj.some(q => q.rv && q.ami && q.x.distanceTo(this.centre(a)) < this.r + 1.6)) { this.chute(); return super.coup(d, dir, f, perce); } this.fla = 1; this.centre(a); this.j.fx.gerbe(a, [0xffffff, OR], 7, 8, { l: .4 }); this.j.snd.pare(); if (!(this.tg > this.t - 1.6) && this.et === 'va') { this.tg = this.t; this.te = Math.min(this.te, .1); } if (!(this.j.aideJ > 1)) { this.j.aideJ = (this.j.aideJ || 0) + 1; this.j.crie('Rien ne passe. Pare son coup, il baissera son bouclier.', 4); } return 'pare'; }
   etourdit() { if (this.mort) return; this.chute(); this.vel.set(-Math.sin(this.yaw) * 6, 0, -Math.cos(this.yaw) * 6); }
   chute() { super.chute(); this.te = this.ou = 3.2; }
 };
@@ -114,6 +114,6 @@ class Jumeau extends Gardien {
   va(dt) { const f = this.fr; if (f && !f.mort && ['arme', 'coupe'].includes(f.et) && f.te > .3) this.te = Math.max(this.te, .02); super.va(dt); }
   base(dt) { super.base(dt); const f = this.fr; if (f && !f.mort) { const m = Math.max(this.eq || 0, f.eq || 0); if (this.lastE !== undefined && (this.eq || 0) < this.lastE - .5) f.eq = 0; else { this.eq = m; } this.lastE = this.eq || 0; } }
   chute() { super.chute(); const f = this.fr; if (f && !f.mort && !(f.ou > 0)) { f.eq = 0; f.eqS = 5; Ombre.prototype.chute.call(f); } this.j.texte('Les deux tombent !', 1.4); }
-  meurt() { const c = this.camp, f = this.fr; if (f && !f.mort) { const v = c && c.vaincu; if (c) c.vaincu = null; super.meurt(); if (c) c.vaincu = v; f.vm = 8.2; f.pause = () => .15; this.j.dit('L’autre ne ralentira plus.', 3); } else super.meurt(); }
+  meurt() { const c = this.camp, f = this.fr; if (f && !f.mort) { const v = c && c.vaincu; if (c) c.vaincu = null; super.meurt(); if (c) c.vaincu = v; f.vm = 8.2; f.pause = () => .15; this.j.crie('L’autre ne ralentira plus.', 3); } else super.meurt(); }
 }
 TYPES.jumeaux = Jumeau;

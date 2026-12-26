@@ -1,10 +1,10 @@
-import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=c219a0d8';
-import { sol } from './world.js?v=c219a0d8';
-import { vif } from './hero.js?v=c219a0d8';
-import { TYPES } from './foes.js?v=c219a0d8';
-import { Plaine } from './gardiens.js?v=c219a0d8';
-import { matL } from './secrets.js?v=c219a0d8';
-import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=c219a0d8';
+import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=e61c0875';
+import { sol } from './world.js?v=e61c0875';
+import { vif } from './hero.js?v=e61c0875';
+import { TYPES } from './foes.js?v=e61c0875';
+import { Plaine } from './gardiens.js?v=e61c0875';
+import { matL } from './secrets.js?v=e61c0875';
+import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=e61c0875';
 const a = V3(), b = V3(), NO = 0x08070e, IV = 0xfaf6ee, RO = 0xf0305a, ROUGE = 0xff1f4b, OR = 0xffb52e;
 export const JOUR = 360, ANNONCE = 20, NUIT = 150;
 const AN = REG === 1 || REG === 2 || !!(CT && CT.nuit); // une contrée 3 à 5 qui veut ce cycle écrit nuit: true dans son regN.js
@@ -78,7 +78,7 @@ export class Survie {
   }
   maj(dt) {
     if (!AN || this.j.treve > 0) return; const j = this.j, h = j.h, M = j.monde, sauf = this.sauf = this.abri(h.pos.x, h.pos.z); this.actif = this.libre();
-    if (this.actif) { const t0 = this.t; this.t += dt; const pas = s => t0 < s && this.t >= s;
+    if (this.actif) { const t0 = this.t; this.t += this.t >= JOUR && j.nuitL ? dt * j.nuitL : dt; const pas = s => t0 < s && this.t >= s;
       if (pas(JOUR - ANNONCE)) { j.texte('Le jour baisse', 3); j.snd.cri(.25); this.une('an', 'La nuit vient. Peins large autour de toi : chaque pas de couleur affaiblira ce qui arrive.', 5); }
       if (pas(JOUR)) { this.mortN = false; this.pale = this.tues = this.rode = this.dort = 0; this.eff = false; this.vC = 1; { const g = j.peinture ? j.peinture.large(h.pos.x, h.pos.z) : 0; this.grand = g; if (g > .15) { this.vC = 1 - .4 * clamp((g - .15) / .6, 0, 1); this.une('gr', 'Ta couleur est large. Il la sent, et il faiblit déjà.', 4); } } this.bout = 0; while (this.bout < 3 && this.vC <= [.78, .56, .34][this.bout]) this.bout++; this.rv = undefined; this.gl = 0; this.ex = -4; j.texte('Nuit blanche', 3); j.snd.cri(.6); j.secoue(.3); j.kick(6); if (!this.dit.n1) this.une('n1', sauf ? 'La couleur te tient. Dehors, quelque chose cherche.' : 'Tu es à découvert. Frappe : chaque coup peint ton abri.', 5); }
       if (this.t >= JOUR + NUIT) this.fin(); }

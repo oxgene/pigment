@@ -1,6 +1,6 @@
-import { THREE, TAU, clamp, lerp, sst } from './core.js?v=c219a0d8';
-import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=c219a0d8';
-import { MASQUES as YEUX } from './objets.js?v=c219a0d8';
+import { THREE, TAU, clamp, lerp, sst } from './core.js?v=e61c0875';
+import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=e61c0875';
+import { MASQUES as YEUX } from './objets.js?v=e61c0875';
 export const OS = [...OS0, ['fiole', OS0.findIndex(o => o[0] === 'mainG'), .235, .83, .03]], IX = Object.fromEntries(OS.map((o, i) => [o[0], i])), PO = Object.fromEntries(OS.map(o => [o[0], o.slice(2)]));
 const LONG = [1.42, 1.62, 1.4, 1.08], C = h => new THREE.Color(h);
 export const PALETTES = {

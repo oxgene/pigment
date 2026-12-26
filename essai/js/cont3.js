@@ -1,12 +1,12 @@
-import { V3, CT, U, clamp, lerp, sst } from './core.js?v=c219a0d8';
-import { sol, LIEUX } from './world.js?v=c219a0d8';
-import { Marques } from './essaim-outils.js?v=c219a0d8';
-import './essaim-foes.js?v=c219a0d8';
-import { Nuee } from './essaim-nuee.js?v=c219a0d8';
-import { Archipel } from './essaim-monde.js?v=c219a0d8';
-import { Lieux, IleVive } from './essaim-lieux.js?v=c219a0d8';
-import { GrandeTraine } from './essaim-traine.js?v=c219a0d8';
-import { Signes } from './signes.js?v=c219a0d8';
+import { V3, CT, U, clamp, lerp, sst } from './core.js?v=e61c0875';
+import { sol, LIEUX } from './world.js?v=e61c0875';
+import { Marques } from './essaim-outils.js?v=e61c0875';
+import './essaim-foes.js?v=e61c0875';
+import { Nuee } from './essaim-nuee.js?v=e61c0875';
+import { Archipel } from './essaim-monde.js?v=e61c0875';
+import { Lieux, IleVive } from './essaim-lieux.js?v=e61c0875';
+import { GrandeTraine } from './essaim-traine.js?v=e61c0875';
+import { Signes } from './signes.js?v=e61c0875';
 const a = V3(), b = V3(), c = V3();
 export class Contree {
   constructor(j) {
@@ -18,7 +18,7 @@ export class Contree {
   evt(n, x) {
     const j = this.j; if (n === 'source') { for (const v of CT.VOIX[this.libres - 1] || []) j.dit(...v); if (this.libres === 3) j.dit('Elle a cessé de tourner. Elle t’attend, au milieu.', 4); }
     if (n === 'renait' || n === 'retour') { if (this.boss.et === 'combat' && !j.duo) this.boss.repli(); }
-    if (n === 'noue') { this.nN = (this.nN || 0) + 1; if (this.nN === 1) j.dit('Elle te suit. Vise, et lance-la d’un coup de Lame.', 4); }
+    if (n === 'noue') { this.nN = (this.nN || 0) + 1; if (this.nN === 1) j.crie('Elle te suit. Vise, et lance-la d’un coup de Lame.', 4); }
     if (n === 'lieu' || n === 'ile') this.nL = (this.nL || 0) + 1; if (n === 'lieu' && x && x.genre === 'vue') { this.signes.montre(x.p, 999); if (j.secrets) j.secrets.montre = 7; }
   }
   maj(dt) {
@@ -39,7 +39,7 @@ export class Contree {
     const an = (this.nA = (this.nA || 0) + 2.4), x = s.pos.x + Math.sin(an) * 25, z = s.pos.z + Math.cos(an) * 25; m.o0 = m.o0 || m.o.clone(); m.o.set(x, Math.max(sol(x, z), s.pos.y - 4) + 11, z); m.dep.set(0, 26, 0); m.c.copy(m.o); for (const n of m.n) n.copy(m.o).setY(m.o.y + 26);
   }
   engage() {
-    const j = this.j, N = j.ess, B0 = this.boss; j.repos = [6, sol(6, 12) + .5, 12]; if (B0.phase) { B0.et = 'combat'; B0.entre('rode'); j.snd.cri(.8); j.texte('La Traîne', 2); return; } this.nidsB = [[72, 0, 74, 0], [-36, 62, 78, 1], [-36, -62, 70, 2], [40, 60, 84, 1]].map(([x, z, y, k]) => N.ajoute(V3(x, y, z), k)); for (const [x, z] of [[44, 0], [-22, 38], [-22, -38]]) j.monde.vent(x, z, 14, 96, 6); this.boss.engage(); if (B0.rp > 1) { const r = B0.rp; B0.rp = 0; B0.reprend(r); j.texte('La Traîne', 2); j.vu.sauve(); return; } j.vu.cineA('reveil3', 5.5, this.boss.tete); j.vu.carte('La Traîne', 'Porteuse de l’Aurore', 5); j.dit('Ses voiles sont agrafés. Aucune lame ne les ouvre. Les nuées, si.', 5); if (this.boss.lu) j.dit('Tu l’as vue de loin. Ses agrafes battent en or, pour toi.', 4); j.vu.sauve();
+    const j = this.j, N = j.ess, B0 = this.boss; j.repos = [6, sol(6, 12) + .5, 12]; if (B0.phase) { B0.et = 'combat'; B0.entre('rode'); j.snd.cri(.8); j.texte('La Traîne', 2); return; } this.nidsB = [[72, 0, 74, 0], [-36, 62, 78, 1], [-36, -62, 70, 2], [40, 60, 84, 1]].map(([x, z, y, k]) => N.ajoute(V3(x, y, z), k)); for (const [x, z] of [[44, 0], [-22, 38], [-22, -38]]) j.monde.vent(x, z, 14, 96, 6); this.boss.engage(); if (B0.rp > 1) { const r = B0.rp; B0.rp = 0; B0.reprend(r); j.texte('La Traîne', 2); j.vu.sauve(); return; } j.vu.cineA('reveil3', 5.5, this.boss.tete); j.vu.carte('La Traîne', 'Porteuse de l’Aurore', 5); j.crie('Ses voiles sont agrafés. Aucune lame ne les ouvre. Les nuées, si.', 5); if (this.boss.lu) j.crie('Tu l’as vue de loin. Ses agrafes battent en or, pour toi.', 4); j.vu.sauve();
   }
   victoire() {
     const j = this.j, h = j.h, B = this.boss; this.fini = true; j.evt('boss', 'essaim'); j.S.nuee = 1; j.ralenti = 1.6; h.hp = h.max; h.inv = 16; h.ral = 0; j.monde.fleurit(0, 0, 820, 13); j.snd.mode('victoire'); for (let i = 0; i < 6; i++) j.fx.onde(B.tete.x, B.tete.y - i * 3, B.tete.z, 40 + i * 18, [0x19dcc9, 0xffb52e, 0xfff0d0][i % 3], 1.4 + i * .2); j.vu.cineA('aube3', 14, B.tete);

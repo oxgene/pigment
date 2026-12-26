@@ -1,7 +1,7 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale } from './core.js?v=c219a0d8';
-import { sol, pente } from './world.js?v=c219a0d8';
-import { Volante } from './volante.js?v=c219a0d8';
-import { LAMES } from './objets.js?v=c219a0d8';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale } from './core.js?v=e61c0875';
+import { sol, pente } from './world.js?v=e61c0875';
+import { Volante } from './volante.js?v=e61c0875';
+import { LAMES } from './objets.js?v=e61c0875';
 const UP = V3(0, 1, 0), a = V3(), b = V3(), n = V3(), w = V3();
 export const SOLB = { f: null, y: 0 }; const so = (x, z) => { if (SOLB.f) { const d = SOLB.f(x, z, SOLB.y); if (d !== null) return d; } return sol(x, z); };
 const PAS0 = [0xffffff], PAS1 = [0x19dcc9, 0x3f63ff, 0xffffff];
@@ -20,9 +20,9 @@ export class Heros {
   va(x, y, z) { this.fau = this.att = this.tamp = 0; this.res = this.elG = 0; this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.sur.copy(this.pos); this.et = 'air'; this.sup = null; this.gr = null; this.vis.net(); }
   blesse(d, de, k) {
     const j = this.j; if (this.et === 'mort' || j.cine) return true; const qui = de ? j.foes.find(f => f.pos === de) : null;
-    if (this.garde > 0 && de && !(this.inv > 0)) { if (k && k.parable || !(k && k.rouge) && qui && qui.teinte || this.arme.pare && !qui && !k) return this.pareOk(qui, de); if (this.surSol && !(j.aideR > 1)) { j.aideR = (j.aideR || 0) + 1; j.dit('Rouge, ça ne se pare pas. Esquive en poussant de côté.', 4); } }
+    if (this.garde > 0 && de && !(this.inv > 0)) { if (k && k.parable || !(k && k.rouge) && qui && qui.teinte || this.arme.pare && !qui && !k) return this.pareOk(qui, de); if (this.surSol && !(j.aideR > 1)) { j.aideR = (j.aideR || 0) + 1; j.crie('Rouge, ça ne se pare pas. Esquive en poussant de côté.', 4); } }
     if (this.esq > 0 && !this.parf) { this.parf = true; j.ralenti = this.tal.suspens ? 2.1 : 1.15; this.riposte = 2.2; j.vib(25, .5); j.kick(-7); this.charge(25); j.prog.parfaite(); j.snd.parfait(); j.fx.onde(this.pos.x, this.pos.y + .6, this.pos.z, 7, 0x9fdcff, .5); j.texte('Esquive parfaite, riposte !'); return false; }
-    if (this.inv > 0 || this.esq > 0 || (this.fau > 0 && this.fc) || j.doux) return false; if (j.ess && j.ess.prend()) return true; d = j.prog.recoit(d, de, qui); if (!d) { this.inv = 1; return true; } this.hp -= d; this.boit = 0; j.evt('blesse', d); if (this.hp > 0) { this.ral = d; this.paT = 4; if (!j.aideP) { j.aideP = 1; j.dit('Ton pétale pâlit, il n’est pas encore tombé. Fauche, plonge ou riposte vite pour le reprendre.', 5); } } else this.ral = 0; this.inv = 1.1; this.res = this.elG = 0; if (this.dansC && this.dansC.dos) this.lache = .55; this.tasse(-6); j.vib(70, 1); if (de) j.pousse(n.subVectors(this.pos, de).setY(0).normalize(), 9); j.secoue(.6); j.gel(.09); j.snd.aie(); j.fx.gerbe(a.copy(this.pos).setY(this.pos.y + 1), [0xff2f55, 0xffffff], 14, 8); j.rouge = 1; this.att = 0; this.gr = null; if (de) { n.subVectors(this.pos, de).setY(0).normalize(); this.vel.set(n.x * 11, 7, n.z * 11); this.et = 'air'; this.sup = null; this.surSol = false; this.coy = 0; this.touche = .35; }
+    if (this.inv > 0 || this.esq > 0 || (this.fau > 0 && this.fc) || j.doux) return false; if (j.ess && j.ess.prend()) return true; d = j.prog.recoit(d, de, qui); if (!d) { this.inv = 1; return true; } this.hp -= d; this.boit = 0; j.evt('blesse', d); if (this.hp > 0) { this.ral = d; this.paT = 4; if (!j.aideP) { j.aideP = 1; j.crie('Ton pétale pâlit, il n’est pas encore tombé. Fauche, plonge ou riposte vite pour le reprendre.', 5); } } else this.ral = 0; this.inv = 1.1; this.res = this.elG = 0; if (this.dansC && this.dansC.dos) this.lache = .55; this.tasse(-6); j.vib(70, 1); if (de) j.pousse(n.subVectors(this.pos, de).setY(0).normalize(), 9); j.secoue(.6); j.gel(.09); j.snd.aie(); j.fx.gerbe(a.copy(this.pos).setY(this.pos.y + 1), [0xff2f55, 0xffffff], 14, 8); j.rouge = 1; this.att = 0; this.gr = null; if (de) { n.subVectors(this.pos, de).setY(0).normalize(); this.vel.set(n.x * 11, 7, n.z * 11); this.et = 'air'; this.sup = null; this.surSol = false; this.coy = 0; this.touche = .35; }
     if (this.hp <= 0 && !j.prog.sursis()) { this.et = 'mort'; this.hp = 0; if (!j.tombe()) j.mort(); } return true;
   }
   reprend() { if (!this.ral || this.et === 'mort') return; const j = this.j; this.soigne(this.ral); this.ral = 0; a.copy(this.pos).setY(this.pos.y + 1.1); j.fx.gerbe(a, [0xff2f86, 0xffffff], 18, 8, { g: -4 }); j.fx.onde(this.pos.x, this.pos.y + .8, this.pos.z, 5, 0xff5fae, .4); j.snd.parfait(); j.vib(30, .5); j.texte('Pétale repris', .9); }

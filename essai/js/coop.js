@@ -1,20 +1,20 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=c219a0d8';
-import { sol, LIEUX, ART } from './world.js?v=c219a0d8';
-import { TYPES } from './foes.js?v=c219a0d8';
-import { Heros } from './hero.js?v=c219a0d8';
-import { LAMES } from './objets.js?v=c219a0d8';
-import { geoLame } from './progres.js?v=c219a0d8';
-import { Salle } from './salle.js?v=c219a0d8';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=e61c0875';
+import { sol, LIEUX, ART } from './world.js?v=e61c0875';
+import { TYPES } from './foes.js?v=e61c0875';
+import { Heros } from './hero.js?v=e61c0875';
+import { LAMES } from './objets.js?v=e61c0875';
+import { geoLame } from './progres.js?v=e61c0875';
+import { Salle } from './salle.js?v=e61c0875';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
-const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|fin|fini5|pos)$/;
+const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos)$/;
 const lis = (s, k) => { try { return JSON.parse(s.getItem(k)) || null; } catch (e) { return null; } }, ecris = (s, k, v) => { try { v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const BASE = new Set('pos vel yaw et te hp max eq nu tre blanc t dh av dy dd k kr ko fin mort r hy xp alt lourd nom leger teinte portee ty lache o camp type_'.split(' ')), simple = v => typeof v === 'number' ? isFinite(v) : typeof v === 'boolean' || typeof v === 'string' && v.length < 24;
 const autos = f => { const o = {}; for (const k in f) { if (BASE.has(k) || k.startsWith('cp') || k === 'cid') continue; const v = f[k]; if (simple(v)) o[k] = typeof v === 'number' ? r2(v) : v; else if (v && v.isVector3) o[k] = [r2(v.x), r2(v.y), r2(v.z)]; } return o; };
 const pose1 = (f, k, v) => { if (v === null || v === undefined || typeof f[k] === 'function' || k === '__proto__' || BASE.has(k)) return; if (Array.isArray(v)) { if (v.length !== 3 || !v.every(fini)) return; if (f[k] && f[k].isVector3) f[k].fromArray(v); else if (f[k] === undefined || f[k] === null) f[k] = V3(...v); } else if (simple(v) && !(f[k] && typeof f[k] === 'object')) f[k] = v; };
 const MUET = new Proxy({}, { get: () => non });
 class Fantome {
-  constructor(j) { const J = this.J = Object.create(j); Object.assign(J, { fantome: true, snd: MUET, vib: non, gel: non, secoue: non, kick: non, pousse: non, texte: non, dit: non, combo: non, serie: () => 0, evt: non, mort: non, cibles: () => [], I: { mag: 0, wx: 0, wz: 0, rx: 0, ry: 0 } }); J.h = null; const h = this.h = new Heros(J); J.h = h; h.blesse = () => false; h.cib0.visible = false; h.nomA = 'Ton ami'; h.distant = true; h.tVol = 0; h.aterre = 0; h.rel = 0; this.teinte(); h.g.visible = false; }
+  constructor(j) { const J = this.J = Object.create(j); Object.assign(J, { fantome: true, snd: MUET, vib: non, gel: non, secoue: non, kick: non, pousse: non, texte: non, dit: non, crie: non, combo: non, serie: () => 0, evt: non, mort: non, cibles: () => [], I: { mag: 0, wx: 0, wz: 0, rx: 0, ry: 0 } }); J.h = null; const h = this.h = new Heros(J); J.h = h; h.blesse = () => false; h.cib0.visible = false; h.nomA = 'Ton ami'; h.distant = true; h.tVol = 0; h.aterre = 0; h.rel = 0; this.teinte(); h.g.visible = false; }
   teinte() { const h = this.h; if (h.vis || !h.pl) return; const m = new Map(); for (const q of h.pl) { const o = q.p.children[0]; if (!m.has(o.material)) { const n = o.material.clone(); n.onBeforeCompile = o.material.onBeforeCompile; n.customProgramCacheKey = o.material.customProgramCacheKey; n.color.setRGB(1, .72, .25); m.set(o.material, n); } o.material = m.get(o.material); } h.ru.forEach((r, i) => r.m && r.m.uniforms.uC && r.m.uniforms.uC.value.set(i < 2 ? 0xffb52e : 0x19dcc9)); }
   arme(id, r) { const h = this.h, k = id + r; if (this.ar === k || !LAMES[id]) return; this.ar = k; h.arme = LAMES[id]; h.coup = h.arme.coups[0]; const g = geoLame(id, r); if (h.vis && h.vis.arme) h.vis.arme(id, g); if (h.lame && h.mat) { h.lame.clear(); h.lame.add(new THREE.Mesh(g, h.mat)); } }
 }
@@ -60,7 +60,7 @@ export class Coop {
   dis(y, d) { if (!this.lie) return 0; this.file.push([++this.n, y, d]); if (this.file.length > 400) this.file.shift(); return this.n; }
 
   reseau(dtA) {
-    const j = this.j, t = this.heure(), dt = Math.min(.25, this.T0 === undefined ? dtA : Math.max(0, t - this.T0)), trou = this.T0 === undefined ? 0 : t - this.T0; this.T0 = t; this.T = t; if (!this.L) { this.seul(dt); return; }
+    if (this.j.serm) this.j.serm.tick(dtA); const j = this.j, t = this.heure(), dt = Math.min(.25, this.T0 === undefined ? dtA : Math.max(0, t - this.T0)), trou = this.T0 === undefined ? 0 : t - this.T0; this.T0 = t; this.T = t; if (!this.L) { this.seul(dt); return; }
     const h = this.h; if (this.lie && trou > 1.5) this.reveil = true; if (this.reveil && this.lie) { h.inv = Math.max(h.inv, .5); }
     if (this.lie && !this.ailleurs) { const muetD = t - this.vu; if (muetD > SILENCE && !j.meneur && trou < 1) { this.prendsLaSuite(); } if (muetD > 12) this.perdu(); }
     if (this.attend && this.lie) this.attend = false;
@@ -95,7 +95,7 @@ export class Coop {
   gestes() { const h = this.h, n = this.cptH = this.cptH || { a: 0, f: 0, b: 0 }, v = this.av = this.av || { a: 0, f: 0, b: 0 }; if (h.att > v.a + .02) n.a++; if (h.fau > v.f + .15) n.f++; if (h.bat > v.b + .1) n.b++; v.a = h.att; v.f = h.fau; v.b = h.bat; }
   envoie(dernier) {
     const j = this.j, T = this.T = this.heure(); if (!this.L) return; const p = { V: 2, t: Math.round(T * 1000) / 1000, r: REG, nr: this.nr, i: this.invite ? 1 : 0, e: this.ep, m: j.meneur ? 1 : 0, k: this.recu }; if (dernier) p.z = 1; if (this.salle.demande) { p.d = 1; this.L.joue(p); return; } if (!this.salle.prete) p.a = 1; else if (j.vu) p.h = this.etatH(); if (j.pars) p.z = 0;
-    if (this.peint.length && this.lie) { this.dis('p', this.peint.splice(0, 30)); } if (this.file.length) p.f = this.file.slice(0, 60);
+    if (!j.pars) p.g = j.S.ng | 0; if (this.peint.length && this.lie) { this.dis('p', this.peint.splice(0, 30)); } if (this.file.length) p.f = this.file.slice(0, 60);
     if (j.meneur && j.vu && this.lie && !this.ailleurs) p.w = this.etatM(); this.stat.paquets++; if (this.mesure) this.stat.octets += JSON.stringify(p).length; try { this.L.joue(p); } catch (e) {}
   }
   etatM() {
@@ -112,6 +112,7 @@ export class Coop {
   recoit(p) {
     if (!p || p.V !== 2 || !fini(p.t) || !this.j) return; const j = this.j, T = this.T = this.heure();
     this.salle.voit(p); if (p.d || p.M || !this.salle.prete) return; if (p.z || p.a) { this.dort = true; this.vu = T; if (this.lie && !j.meneur) this.prendsLaSuite(); return; } this.dort = false;
+    if (p.g !== undefined && p.g !== (j.S.ng | 0)) { if (this.invite && !j.pars && j.vu) { j.vu.sauve(); this.rends(); this.salle.demande = true; } return; }
     const s = T - p.t; if (this.dec === null || s < this.dec || s - this.dec > 1.5) { if (this.dec !== null && Math.abs(s - this.dec) > 1.5) this.ech.length = 0; this.dec = s; } else this.dec += (s - this.dec) * .002; if (this.tR !== undefined && p.t <= this.tR && this.tR - p.t < 5) { this.lisF(p); return; } this.tR = p.t; const age = clamp(T - p.t - this.dec, 0, 1);
     this.vu = T; if (!this.lie) this.liens(p);
     if (p.r !== REG) { this.ailleurs = true; this.lisF(p); if (p.nr > this.nr && !j.pars && j.cine !== 'titre') this.suisPorte(p.r, p.nr); return; } if (this.ailleurs) { this.ailleurs = false; this.tout(); }
@@ -133,7 +134,7 @@ export class Coop {
     else if (y === 'N') { const B = this.boss()[d[0]], s = B && B.sceaux[d[1]]; if (s && s.nuee && j.meneur && s.actif && !s.mort) this.avec(() => s.nuee({ force: clamp(+d[2] || 1, .2, 2) }), s.centre(V3())); }
     else if (y === 'S') { const s = j.sources[d[0]]; if (s && s.et === 'pret' && j.meneur && this.ouvre(s, 1)) s.libere(); }
     else if (y === 'r') { if (h.aterre > 0) { h.rel = Math.min(3, (h.rel || 0) + clamp(d[0] | 0, 1, 3)); j.fx.gerbe(a.copy(h.pos).setY(h.pos.y + .8), [0xffb52e, 0xffffff], 18, 8, { g: -2 }); j.vib(30, .5); j.snd.anneau(h.rel); if (h.rel >= 3) this.releve('Ton ami t’a relevé'); } }
-    else if (y === 'R') { if (g) { g.aterre = 0; j.fx.onde(g.pos.x, g.pos.y, g.pos.z, 12, 0xffb52e, .8); } if (d[0]) j.texte('Ton ami est debout', 1.6); }
+    else if (y === 'R') { if (g) { g.aterre = 0; j.fx.onde(g.pos.x, g.pos.y, g.pos.z, 12, 0xffb52e, .8); } if (d[0]) { j.texte('Ton ami est debout', 1.6); j.evt('releve', g); } }
     else if (y === 'o') { const f = this.foe(d[0]); this.pourMoi(f); }
     else if (y === 'v') this.valeur(d[0], d[1], false);
     else if (y === 'V') { this.liste = d; for (const [k, v] of d) this.valeur(k, v, true); }
@@ -143,6 +144,8 @@ export class Coop {
     else if (y === 'I') { if (g && this.dist < 90) { j.fx.onde(d[0], d[1], d[2], 8, 0xffffff, .5); j.fx.gerbe(a.set(d[0], d[1], d[2]), [0xffffff, 0xffb52e], 16, 11, { h: 4 }); } }
     else if (y === 'a') this.appelle(d);
     else if (y === 'x') this.suisPorte(d[0], d[1]);
+    else if (y === 'n') { if (j.serm) j.serm.ami(d); }
+    else if (y === 'L') { if (j.serm) j.serm.recu(d[0]); }
   }
   peins(q, vite) { if (q[2] < 0) { this.j.peinture && this.j.peinture.efface(q[0], q[1], clamp(-q[2], 2, 9), false); return; } const F = this.j.monde.fait; for (let i = F.length - 1; i >= 0; i--) if (Math.abs(F[i][0] - q[0]) < 4 && Math.abs(F[i][1] - q[1]) < 4 && F[i][2] >= q[2] - 2) return; this.j.monde.fleurit(q[0], q[1], clamp(q[2], 1, 900), vite ? .6 : clamp(q[3] || 1, .1, 14)); }
 
@@ -166,7 +169,7 @@ export class Coop {
     if (Array.isArray(w.x)) for (const id of w.x) { const f = this.foe(id); vus.add(id); if (f) { f.hp = 0; this.commun++; if (f.pos.distanceTo(this.h.pos) > 48 || this.T - (f.cpT || -9) > 1) this.muet(() => f.meurt(), f.pos); else f.meurt(); this.commun--; this.idM.delete(id); } this.mortsV = this.mortsV || new Map(); this.mortsV.set(id, this.T); }
     if (Array.isArray(w.f)) for (const s of w.f) { const id = s[0]; if (!fini(id) || !fini(s[3]) || !fini(s[5]) || vus.has(id) || this.mortsV && this.mortsV.has(id)) continue; vus.add(id); let f = this.idM.get(id); if (!f || f.mort) { if (!Object.prototype.hasOwnProperty.call(TYPES, s[1])) continue; const cp = s[2] < 0 ? undefined : s[2] >= 100 ? V.CAMPS[s[2] - 100] : j.sources[s[2]]; f = new TYPES[s[1]](j, s[3], s[5], cp); f.cid = id; f.cpK = s[1]; f.pos.set(s[3], s[4], s[5]); this.arme(f); this.idM.set(id, f); j.foes.push(f); j.fx.gerbe(f.centre(a), [0xffffff], 12, 7); f.cpX = -1; } this.laisseF(f, s, age, k); }
     for (const f of j.foes) if (!f.mort && !f.local && !vus.has(f.cid)) { f.cpA = f.cpA || this.T; if (this.T - f.cpA > .25) { f.fini(); this.idM.delete(f.cid); } } else f.cpA = 0;
-    if (Array.isArray(w.s)) w.s.forEach((s, i) => { const q = j.sources[i]; if (!q) return; const e = SET[s[0]]; q.jg = s[2]; if (e === 'libre') { if (q.et !== 'libre') this.valeur('s' + i, 1, this.neuf); } else if (q.et !== 'libre' && e) { if (q.et !== e) { if (e === 'combat' && q.pos.distanceTo(this.h.pos) < 90) j.repos = [q.pos.x + 5, q.pos.y + 2, q.pos.z + 11]; if (e === 'pret' && q.pos.distanceTo(this.h.pos) < 90) j.dit('La fleur est à vous. Frappez-la ensemble !', 4); q.et = e; } q.n = s[1]; } });
+    if (Array.isArray(w.s)) w.s.forEach((s, i) => { const q = j.sources[i]; if (!q) return; const e = SET[s[0]]; q.jg = s[2]; if (e === 'libre') { if (q.et !== 'libre') this.valeur('s' + i, 1, this.neuf); } else if (q.et !== 'libre' && e) { if (q.et !== e) { if (e === 'combat' && q.pos.distanceTo(this.h.pos) < 90) j.repos = [q.pos.x + 5, q.pos.y + 2, q.pos.z + 11]; if (e === 'pret' && q.pos.distanceTo(this.h.pos) < 90) j.crie('La fleur est à vous. Frappez-la ensemble !', 4); q.et = e; } q.n = s[1]; } });
     if (Array.isArray(w.b)) this.boss().forEach((B, i) => w.b[i] && this.laisseB(B, w.b[i], i, age, k)); if (w.v) for (const q in w.v) if (Object.prototype.hasOwnProperty.call(j.suivis, q)) j.suivis[q][1](w.v[q], this.neuf); this.neuf = false;
   }
   laisseF(f, s, age, k) {
@@ -196,7 +199,7 @@ export class Coop {
   laisseB(B, p, i, age, k) {
     const j = this.j; this.armeB(B, i); if (B.genre === 'rieur' && this.neuf && B.et === 'combat') B.phase = Math.min(2, B.sceaux.filter(s => s.max && s.hp <= 0).length); const v = this.neuf, r = B.recuC = B.recuC || {}, et = String(p[0]);
     if (B === j.boss && B.et === 'erre' && et !== 'erre' && et !== 'paix') { if (v || et !== 'eveil') { B.eveille(); if (et !== 'eveil') { B.te = 12.7; B.maj(.001); } } else if (B.pos.distanceTo(this.h.pos) < 300) j.eveilD(); else B.eveille(); }
-    if (B === j.boss2 && B.et === 'absente' && et !== 'absente' && B.parait) { B.parait(et === 'paix'); if (!v) j.dit('Lève les yeux ! Elle a senti les bleus revenir.', 3); } else if (B === j.boss2 && et === 'combat' && B.et !== 'combat' && B.et !== 'absente' && j.art && B.eveille && B.max === undefined && j.eveilR) { B.eveille(); }
+    if (B === j.boss2 && B.et === 'absente' && et !== 'absente' && B.parait) { B.parait(et === 'paix'); if (!v) j.crie('Lève les yeux ! Elle a senti les bleus revenir.', 3); } else if (B === j.boss2 && et === 'combat' && B.et !== 'combat' && B.et !== 'absente' && j.art && B.eveille && B.max === undefined && j.eveilR) { B.eveille(); }
     if (Array.isArray(p[2])) p[2].forEach((q, n) => { const s = B.sceaux[n]; if (!s) return; if (!s.max) { s.actif = !!q[2]; return; } if (q[0] <= 0) { if (s.hp > 0) { if (v) { s.hp = 0; s.actif = false; if (s.o) s.o.visible = false; } else if (s.moiT > this.T - 1.2) this.tueS(s); else this.muet(() => this.tueS(s), s.centre(V3())); } return; } if (s.hp <= 0) return; s.actif = !!q[2]; if (!(s.cpN && k < s.cpN && this.T - s.cpT < 1.2)) { s.hp = q[0]; if (Math.abs((s.ouv || 0) - q[1]) > .15 && !(s.ouvT > 0 && q[1] < 1)) s.ouv = q[1]; if (q[3] > (s.ouvT || 0) + .4) { s.ouvT = q[3]; s.ouv = 1; } } });
     const av = B.et, P = B.partage; if (!P) { if (et !== r.et) { r.et = et; if (B.et !== et && B.et !== 'paix' && et !== 'paix' && B.et !== 'absente') B.et = et; } return; }
     if (B.genre === 'nuee' && et === 'combat' && B.et === 'vole') { if (!v && j.ct && j.ct.engage) j.ct.engage(); else B.engage(); } if (v && B.voiles && B.coupe) B.voiles.forEach((s, n) => { if (s.hp <= 0) B.coupe[n] = 1; });
@@ -213,8 +216,8 @@ export class Coop {
 
   tombe() { const j = this.j, h = this.h, g = this.present ? this.f.h : null; if (h.aterre > 0) return true; if (g && !(g.et === 'mort')) { h.aterre = 25; h.rel = 0; h.et = 'mort'; j.texte('À terre. Rampe vers ton ami', 2.6); j.vib(120, 1); return true; } if (g || this.dg <= 0) return false; this.dg--; h.aterre = 1.6; h.rel = 0; this.dogT = 1.4; return true; }
   finTerre() { const h = this.h; if (!(h.aterre > 0)) return; h.rel = 0; if (this.dg > 0 && !this.present) { h.aterre = 1.6; this.dg--; this.dogT = 1.4; } else { h.aterre = 0; this.dogT = 0; this.j.mort(); } }
-  releve(t) { const j = this.j, h = this.h; h.aterre = 0; h.rel = 0; h.hp = Math.max(1, Math.round(h.max * .45)); h.ral = 0; h.et = 'air'; h.surSol = false; h.sup = null; h.vel.set(0, 9, 0); h.vol = h.volMax; h.inv = 2.6; j.rouge = 0; a.copy(h.pos).y += 1; j.fx.gerbe(a, [0xffb52e, 0xffffff, 0xff2f86], 46, 12); j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 13, 0xffb52e, .8); j.snd.parfait(); j.vib(60, .8); j.texte(t, 2); this.dis('R', [1]); }
-  terre(dt) { const h = this.h, j = this.j; if (!(h.aterre > 0)) return; if (h.et !== 'mort') { h.aterre = 0; return; } if (this.dogT > 0) { if ((this.dogT -= dt) <= 0) { this.releve('Dogu te relève'); j.dit('Debout. Je ne pourrai pas le refaire avant la prochaine source.', 4); } return; } h.aterre -= dt; const g = this.present ? this.f.h : null; if (h.aterre <= 0 || !g || g.et === 'mort') { if (!g) return this.finTerre(); h.aterre = 0; j.mort(); } }
+  releve(t) { const j = this.j, h = this.h; h.aterre = 0; h.rel = 0; h.hp = Math.max(1, Math.round(h.max * .45)); h.ral = 0; h.et = 'air'; h.surSol = false; h.sup = null; h.vel.set(0, 9, 0); h.vol = h.volMax; h.inv = 2.6; j.rouge = 0; a.copy(h.pos).y += 1; j.fx.gerbe(a, [0xffb52e, 0xffffff, 0xff2f86], 46, 12); j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 13, 0xffb52e, .8); j.snd.parfait(); j.vib(60, .8); j.texte(t, 2); this.dis('R', [1]); if (this.present) j.evt('releve', h); }
+  terre(dt) { const h = this.h, j = this.j; if (!(h.aterre > 0)) return; if (h.et !== 'mort') { h.aterre = 0; return; } if (this.dogT > 0) { if ((this.dogT -= dt) <= 0) { this.releve('Dogu te relève'); j.crie('Debout. Je ne pourrai pas le refaire avant la prochaine source.', 4); } return; } h.aterre -= dt; const g = this.present ? this.f.h : null; if (h.aterre <= 0 || !g || g.et === 'mort') { if (!g) return this.finTerre(); h.aterre = 0; j.mort(); } }
 
   lisH(s, t) { if (!s.slice(0, 7).every(fini)) return; const l = this.ech; if (l.length && t <= l[l.length - 1].t) return; l.push({ t, s }); while (l.length > 24) l.shift(); this.f.s = s; }
   place(s, o) { const m = s[21] ? this.mobs()[s[21] - 1] : null; if (m) return o.set(s[22], s[23], s[24]).applyMatrix4(m.mat); return o.set(s[0], s[1], s[2]); }
@@ -241,8 +244,8 @@ export class Coop {
   suisPorte(r, nr) { const j = this.j; if (!(r >= 1 && r <= 5) || !(nr > this.nr) || j.pars) return; this.nr = nr; if (r === REG) return; this.suisP = 1; j.texte('Ton ami passe la porte', 2); j.part(r); }
 
   prete() { const j = this.j; j.vu.sauve(); const S = j.S, o = {}; for (const k in S) if (MONDE.test(k)) o[k] = S[k]; o.reg = REG; return { s: o, nr: this.nr }; }
-  entre(m, code) { if (!m || typeof m.s !== 'object') return; const moi = lis(localStorage, 'pigment.essai.v1') || {}, S = {}; for (const k in moi) if (!MONDE.test(k)) S[k] = moi[k]; for (const k in m.s) if (MONDE.test(k)) S[k] = m.s[k]; S.jeu = 1; S.lib = S.lib || [0, 0, 0]; S.reg = clamp(S.reg | 0, 1, 5) || 1; if (S.prog) S.prog = { ...S.prog, perte: null, sols: {} }; ecris(localStorage, 'pigment.essai.ami', S); ecris(sessionStorage, 'pigD', { ...(this.ses || {}), code, ami: 1, ep: 0, nr: m.nr | 0, men: 0 }); this.fige = 1; this.j.pars = true; try { sessionStorage.setItem('pig', '2'); } catch (e) {} setTimeout(() => location.reload(), 80); }
-  rends() { const A = lis(localStorage, 'pigment.essai.ami'); if (!A || !A.prog || !this.invite) return; const v = lis(localStorage, 'pigment.essai.v1') || {}; for (const k in A) if (!MONDE.test(k) && k !== 'opt' && k !== 'prog') v[k] = A[k]; const p = v.prog || {}; v.prog = { ...A.prog, perte: p.perte || null, sols: p.sols || {}, ouv: Math.max(p.ouv || 1, A.prog.ouv || 1) }; ecris(localStorage, 'pigment.essai.v1', v); }
+  entre(m, code) { if (!m || typeof m.s !== 'object') return; const moi = lis(localStorage, 'pigment.essai.v1') || {}, S = {}; for (const k in moi) if (!MONDE.test(k)) S[k] = moi[k]; for (const k in m.s) if (MONDE.test(k)) S[k] = m.s[k]; S.jeu = 1; S.lib = S.lib || [0, 0, 0]; S.reg = clamp(S.reg | 0, 1, 5) || 1; if (S.prog) S.prog = { ...S.prog, perte: null, sols: {} }; const g3 = this.j.serm && this.j.serm.pret; if (g3) { S.talP = S.tal || []; S.dueP = S.due || 0; S.rend = clamp(S.talP.length - 3, 0, 12); S.tal = g3; S.due = 0; } /* parti avec son ami : trois talents gardés là-bas, les siens l'attendent chez lui */ ecris(localStorage, 'pigment.essai.ami', S); ecris(sessionStorage, 'pigD', { ...(this.ses || {}), code, ami: 1, ep: 0, nr: m.nr | 0, men: 0 }); this.fige = 1; this.j.pars = true; try { sessionStorage.setItem('pig', '2'); } catch (e) {} setTimeout(() => location.reload(), 80); }
+  rends() { const A = lis(localStorage, 'pigment.essai.ami'); if (!A || !A.prog || !this.invite) return; const v = lis(localStorage, 'pigment.essai.v1') || {}; for (const k in A) if (!MONDE.test(k) && k !== 'opt' && k !== 'prog' && !(A.talP && /^(tal|due|rend|talP|dueP)$/.test(k))) v[k] = A[k]; if (A.talP) { v.tal = [...new Set([...A.talP, ...A.tal || []])].slice(0, Math.max(15, A.talP.length)); v.due = A.dueP || 0; } const p = v.prog || {}; v.prog = { ...A.prog, perte: p.perte || null, sols: p.sols || {}, ouv: Math.max(p.ouv || 1, A.prog.ouv || 1) }; ecris(localStorage, 'pigment.essai.v1', v); }
   sauve(S) { S['v' + REG] = { ...this.j.val }; }
   charge(S) { const l = S['v' + REG]; if (l) for (const k in l) if (k !== '__proto__' && l[k] > (this.j.val[k] || 0)) { this.j.val[k] = l[k]; this.j.evt('valeur', { cle: k, v: l[k], moi: false, vite: true }); } if (this.invite && this.j.prog && this.j.prog.cale) this.j.prog.cale(true); }
 

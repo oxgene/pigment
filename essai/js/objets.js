@@ -31,18 +31,18 @@ export const fLame = r => [1, 1.1, 1.22][r];
 
 export const MASQUES = {
   veilleur: { nom: 'Le Veilleur', v: [.35, .55, .8], l: v => `Parade et esquive restent ouvertes ${pc(v)} plus longtemps.`, yeux: 0x9fdcff },
-  affame: { nom: 'L’Affamé', v: [.35, .5, .7], l: v => `Chaque mort te rend ${v1(v)} pétale. Les fioles soignent moitié moins.`, yeux: 0xff5a4a },
+  affame: { nom: 'L’Affamé', v: [.35, .5, .7], l: v => `Chaque mort te rend ${v1(v)} pétale.`, prix: 'Fioles −50 %', yeux: 0xff5a4a },
   furieux: { nom: 'Le Furieux', v: [.35, .5, .7], l: v => `Sous un tiers de vie, tu frappes ${pc(v)} plus fort.`, yeux: 0xff2f2f },
   prudent: { nom: 'Le Prudent', v: [24, 19, 14], l: v => `Un coup reçu sur ta route est effacé, toutes les ${v} s.`, yeux: 0xe8f6ff },
-  moqueur: { nom: 'Le Moqueur', v: [.6, .9, 1.3], l: v => `Tes ripostes gagnent ${pc(v)}. Tes autres coups perdent 10 %.`, yeux: 0xff7fd0 },
-  avare: { nom: 'L’Avare', v: [.3, .45, .6], l: v => `${pc(v)} de pigment en plus. Deux pétales de vie en moins.`, yeux: 0xffb52e },
+  moqueur: { nom: 'Le Moqueur', v: [.6, .9, 1.3], l: v => `Tes ripostes gagnent ${pc(v)}.`, prix: 'Autres coups −10 %', yeux: 0xff7fd0 },
+  avare: { nom: 'L’Avare', v: [.3, .45, .6], l: v => `${pc(v)} de pigment en plus.`, prix: '−2 pétales de vie', yeux: 0xffb52e },
   fievreux: { nom: 'Le Fiévreux', v: [18, 26, 36], l: v => `Chaque blessure charge la Corolle de ${v} %.`, yeux: 0xffa416 },
   nocturne: { nom: 'Le Nocturne', v: [.25, .35, .5], l: v => `La nuit, tu frappes ${pc(v)} plus fort et tu cours plus vite.`, yeux: 0x8d6bff },
   vide: { nom: 'Le Sans-visage', v: [1, 1, 1], l: () => 'Légendaire. Parade et esquive restent ouvertes plus longtemps, chaque blessure charge la Corolle.', yeux: 0xffffff, reg: 5, et: { veilleur: .6, fievreux: 24 } }
 };
 export const AILES = {
   duvet: { nom: 'Ailes de duvet', v: [0, 0, 0], l: () => 'Légères et franches. Celles du réveil.', col: 0xffffff },
-  martinet: { nom: 'Ailes de martinet', v: [.12, .16, .22], l: v => `Tu voles et cours ${pc(v)} plus vite. Le piqué frappe 20 % moins fort.`, col: 0x3f63ff },
+  martinet: { nom: 'Ailes de martinet', v: [.12, .16, .22], l: v => `Tu voles et cours ${pc(v)} plus vite.`, prix: 'Piqué −20 %', col: 0x3f63ff },
   faucon: { nom: 'Ailes de faucon', v: [.35, .5, .7], l: v => `Le piqué frappe ${pc(v)} plus fort et ouvre un cratère plus large.`, col: 0xffa416 },
   libellule: { nom: 'Ailes de libellule', v: [.35, .45, .55], l: v => `Un battement de plus. L’esquive revient ${pc(v)} plus vite.`, col: 0x19dcc9 },
   phalene: { nom: 'Ailes de phalène', v: [14, 20, 28], l: v => `L’esquive laisse un nuage de couleur qui blesse (${v}).`, col: 0x9a5bff },
@@ -78,6 +78,7 @@ export const RELIQUES = {
 };
 export const GENRES = { lame: LAMES, masque: MASQUES, ailes: AILES };
 export const VIDES = { lame: 'petale', masque: '', ailes: 'duvet' };
+export const prix = (g, id) => GENRES[g] && GENRES[g][id] && GENRES[g][id].prix || '';
 export const effet = (g, id, r = 0, n = 1) => g === 'relique' ? RELIQUES[id].l(n) : g === 'lame' ? LAMES[id].l : GENRES[g][id].l(GENRES[g][id].v[r]);
 export const PLUS = { lame: 'force +8 %', masque: 'vie +0,4 pétale', ailes: 'vol et piqué +5 %' }; // ce que donne chaque amélioration
 

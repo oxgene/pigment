@@ -1,5 +1,5 @@
-import { REG, V3, TAU, clamp, rnd } from './core.js?v=c219a0d8';
-import { sol } from './world.js?v=c219a0d8';
+import { REG, V3, TAU, clamp, rnd } from './core.js?v=e61c0875';
+import { sol } from './world.js?v=e61c0875';
 const a = V3(), BLANCS = [0xffffff, 0xdfe6ff], VIFS = [0xff2f86, 0x19dcc9, 0xffa416];
 export const REGLE = { arme: 1.2, faible: 1.12, abri: .7, coups: 8, soin: .5 };
 const PORTE = REG === 3 ? 15 : 4.5, POSE = REG === 3 ? 15 : 7;
@@ -11,7 +11,7 @@ export class Peinture {
     P.avant = function (f, d, g) { let k = 1; if (me.sur && me.tC > 0) k = REGLE.arme; if (f.pos && !f.vole && !f.sceaux && j.monde.vivant(f.pos.x, f.pos.z) && f.pos.y - sol(f.pos.x, f.pos.z) < 4) k *= REGLE.faible; return g0.call(this, f, d, g) * k; };
   }
   charge(S) { this.dit = S.pei || {}; } sauve(S) { S.pei = this.dit; }
-  une(k, t, d = 4) { if (this.dit[k]) return; this.dit[k] = 1; this.j.dit(t, d); }
+  une(k, t, d = 4) { if (this.dit[k]) return; this.dit[k] = 1; this.j.crie(t, d); }
   combat() { const j = this.j; if (j.boss && !['erre', 'paix'].includes(j.boss.et) || j.boss2 && j.boss2.et === 'combat') return 2; for (const f of j.foes) if (!f.mort && f.pos.distanceToSquared(j.h.pos) < 1600) return 1; return 0; }
   efface(x, z, r, ami = true) { const j = this.j; if (!j.monde.vivant(x, z)) return 0; const n = j.monde.efface(x, z, r); if (n) { this.st.efface += n; a.set(x, sol(x, z) + .4, z); j.fx.gerbe(a, BLANCS, 10, 6, { h: 2 }); const c = j.coop; if (ami && j.duo && c && c.peint) c.peint.push([Math.round(x), Math.round(z), -Math.round(r), 1]); } return n; }
   recu(d, de) { if (!d || !this.sur) return; const j = this.j, h = j.h; this.st.sauve += d * (1 - REGLE.abri); let x = h.pos.x, z = h.pos.z; if (j.nuit > .5) { const an = de && de.x !== undefined ? Math.atan2(de.x - x, de.z - z) : rnd(TAU); x += Math.sin(an) * 8; z += Math.cos(an) * 8; } this.plus = [x, z]; }

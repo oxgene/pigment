@@ -1,8 +1,8 @@
-import { sol } from './world.js?v=c219a0d8';
-import { planche } from './foes.js?v=c219a0d8';
-import { Ruban } from './fx.js?v=c219a0d8';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, OR, ROUGE, COUL, TYPES, bx, pet, tour, tube, vif, porte } from './essaim-outils.js?v=c219a0d8';
-import { lerp, sst, rnd } from './core.js?v=c219a0d8';
+import { sol } from './world.js?v=e61c0875';
+import { planche } from './foes.js?v=e61c0875';
+import { Ruban } from './fx.js?v=e61c0875';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, OR, ROUGE, COUL, TYPES, bx, pet, tour, tube, vif, porte } from './essaim-outils.js?v=e61c0875';
+import { lerp, sst, rnd } from './core.js?v=e61c0875';
 const a = V3(), b = V3(), c = V3(), d = V3(), e_ = V3(), UP = V3(0, 1, 0), M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Quaternion(), RE = 0xc2331c;
 const LON = 184, PAS = 2, NS = 23, ESP = 8, COL = 45, RAN = 6;
 class Agrafe {
@@ -67,7 +67,7 @@ export class GrandeTraine {
     else if (s.genre === 'dos') { const n = this.dos.find(q => !q.mort); if (n) { n.actif = true; this.vA = 1.9; } else this.passe(3); } else { this.et = 'paix'; this.piq.length = 0; this.entre('rode'); this.Vb = 15; this.cou.doux = true; this.cou.derive = 0; this.cou.recul = 0; this.dosOn(true); this.bl.visible = false; j.fx.proj.length = 0; for (const f of j.foes) if (f.camp === this.camp && !f.mort) f.coup(999, UP, true, true); this.fin = 1; }
   }
   reprend(n) { this.voiles.forEach((s, i) => { s.hp = 0; s.actif = false; this.coupe[i] = 1; }); if (n > 2) this.dos.forEach(s => { s.hp = 0; s.actif = false; }); this.Vb = 21; this.passe(Math.min(3, n)); }
-  passe(n) { const j = this.j; this.phase = n; this.entre('rode'); this.tS = n === 3 ? 9 : 16; this.tH = 0; if (n === 2) { this.dos[0].actif = true; this.dosOn(true); this.vA = 0; this.vire = 6; this.Vb = 18; j.dit('Son dos ! Jette-toi dans son souffle, une nuée avec toi.', 4.5); } if (n === 3) { this.dosOn(false); this.piq.length = 0; this.cou.derive = 0; j.h.lache = 1; this.coeur.actif = true; this.Vb = 22; j.dit('Elle rentre dans l’œil. Elle veut te voir en face.', 4.5); this.nid(true); } }
+  passe(n) { const j = this.j; this.phase = n; this.entre('rode'); this.tS = n === 3 ? 9 : 16; this.tH = 0; if (n === 2) { this.dos[0].actif = true; this.dosOn(true); this.vA = 0; this.vire = 6; this.Vb = 18; j.crie('Son dos ! Jette-toi dans son souffle, une nuée avec toi.', 4.5); } if (n === 3) { this.dosOn(false); this.piq.length = 0; this.cou.derive = 0; j.h.lache = 1; this.coeur.actif = true; this.Vb = 22; j.crie('Elle rentre dans l’œil. Elle veut te voir en face.', 4.5); this.nid(true); } }
   nid() { const N = this.j.ess; if (this.nids) return; this.nids = [[0, 40, 62, 0], [36, -18, 70, 1], [-36, -20, 58, 2]].map(([x, z, y, k]) => N.ajoute(V3(x, y, z), k)); }
   sonne(f) { this.entre('sonnee'); this.tSon = 6 * f; this.coeur.pris = 0; this.j.snd.cri(.5); if (this.mk) { this.mk.t = .001; this.mk = null; } }
   repli() { this.defaites++; this.entre('rode'); this.tS = 22; this.piq.length = 0; this.pause = 3; this.bl.visible = false; this.mk = null; if (this.phase === 3) this.coeur.hp = Math.min(this.coeur.max, Math.ceil(this.coeur.hp / this.part) * this.part); for (const f of this.j.foes) if (f.camp === this.camp && !f.mort) f.fini(); this.cachee = false; }
@@ -92,7 +92,7 @@ export class GrandeTraine {
           if (C.hp < C.max * .55 && !this.appel) { this.appel = 1; this.cachee = true; this.camp = { pos: V3(0, 52, 0), n: 1 }; for (const t of ['voilier', 'frelon']) { const f = new TYPES[t](j, this.tete.x, this.tete.z, this.camp); f.pos.copy(this.tete); j.foes.push(f); } j.texte('Elle se cache derrière les siens', 2.4); } } } }
   }
   chevauche(dt) {
-    const j = this.j, h = j.h, C = this.cou, mont = h.dansC === C || h.tC > 0 && this.dessus; if (mont && !this.dessus) { this.nM = (this.nM || 0) + 1; if (this.nM === 1) j.dit('Tiens-toi au milieu. Quand elle vire, penche-toi de l’autre côté.', 4.5); this.vire = Math.max(this.vire || 0, 4); } this.dessus = mont; C.v = this.V;
+    const j = this.j, h = j.h, C = this.cou, mont = h.dansC === C || h.tC > 0 && this.dessus; if (mont && !this.dessus) { this.nM = (this.nM || 0) + 1; if (this.nM === 1) j.crie('Tiens-toi au milieu. Quand elle vire, penche-toi de l’autre côté.', 4.5); this.vire = Math.max(this.vire || 0, 4); } this.dessus = mont; C.v = this.V;
     C.vise = -1; if (mont) { const s = this.dos.find(q => q.actif && !q.mort); if (s) C.vise = Math.max(0, (LON - s.i * ESP - 3) / PAS - 3); } C.recul = Math.max(0, C.recul - dt); C.bond = Math.max(0, C.bond - dt);
     if (this.vA > 0) { const v0 = this.vA; this.vA -= dt; if (v0 > .95 && this.vA <= .95) { j.snd.arme(); if (mont) j.texte('Elle vrille. Saute !', 1.1); } if (this.vA < .95 && (this.vo_ = (this.vo_ || 0) - dt) <= 0) { this.vo_ = .13; const q = this.seg[clamp(Math.round((.95 - this.vA) * NS), 0, NS - 1)].p; j.fx.onde(q.x, q.y + 3, q.z, 13, ROUGE, .5); } if (this.vA <= 0) { this.vr = TAU; if (mont) { C.sens = 1; if (h.cy > .4) { this.vrOk = (this.vrOk || 0) + 1; C.bond = .7; h.cvy = Math.max(h.cvy, 14); h.jauge = Math.min(100, h.jauge + 12); j.snd.anneau(8); j.kick(6); j.vib(25, .8); j.texte('Par-dessus !', 1); } else { this.vrNon = (this.vrNon || 0) + 1; C.recul = 1; porte(j, h, 1, null, false); j.secoue(.6); } } } }
     this.vire = (this.vire || 0) - dt; if (j.meneur && this.vire <= 0 && !(this.vA > 0) && mont && !this.vs) { this.vs = Math.random() < .5 ? 1 : -1; this.tv = 0; j.snd.cri(.3); j.texte(this.vs > 0 ? 'Elle vire. Penche à gauche !' : 'Elle vire. Penche à droite !', 1.4); } if (this.vs) { this.tv += dt; const k = sst(.7, 1.3, this.tv) * sst(3, 2.5, this.tv); C.derive = this.vs * 10.5 * k; if (mont && Math.abs(h.cx) > 8.3) { h.lache = 1.1; h.vel.addScaledVector(this.seg[10].s, -this.vs * 12); h.vel.y = 8; h.et = 'plane'; this.ejecte = (this.ejecte || 0) + 1; j.snd.aie(); j.texte('Emportée ! Reviens dans son souffle', 1.8); j.secoue(.5); } if (this.tv > 3) { if (mont) this.vireOk = (this.vireOk || 0) + 1; this.vs = 0; C.derive = 0; this.vire = rnd(5.5, 8); } }

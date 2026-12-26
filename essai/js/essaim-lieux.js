@@ -1,8 +1,8 @@
-import { CT } from './core.js?v=c219a0d8';
-import { sol, LIEUX } from './world.js?v=c219a0d8';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=c219a0d8';
-import { planche } from './foes.js?v=c219a0d8';
-import { lerp, sst, rnd, dampA, wrap } from './core.js?v=c219a0d8';
+import { CT } from './core.js?v=e61c0875';
+import { sol, LIEUX } from './world.js?v=e61c0875';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=e61c0875';
+import { planche } from './foes.js?v=e61c0875';
+import { lerp, sst, rnd, dampA, wrap } from './core.js?v=e61c0875';
 const a = V3(), b = V3(), RE = 0xc2331c;
 let G; function geos() {
   if (G) return G; G = {}; const ru = (s = 1) => [.6, 1.1, 1.4, 1.45, 1.2, .8].map((r, i) => ({ g: new THREE.CylinderGeometry(r * s, [1.1, 1.4, 1.45, 1.2, .8, .4][i] * s, .5 * s, 10, 1, true), m: M4(0, (3 - i * .5) * s, 0), c: i % 2 ? JAUNE : IVOIRE }));
@@ -34,7 +34,7 @@ export class Lieux {
   maj(dt) {
     const j = this.j, h = j.h; this.t += dt; for (const L of this.l) { L.te = Math.max(0, L.te - dt); const d2 = L.p.distanceToSquared(h.pos); if (L.ob.length && (d2 < 40000) !== L.vis) { L.vis = !L.vis; for (const o of L.ob) if (o !== L.gr) o.visible = L.vis; L.gr && (L.gr.visible = L.vis && !L.fait); } if (d2 > 14000 && !L.f) continue;
       if (L.genre === 'gardien' && !L.fait) this.gardien(L, 'reine'); else if (L.genre === 'duel' && !L.fait) this.gardien(L, 'pale');
-      else if (L.genre === 'souvenir' || L.genre === 'vue') { if (!L.fait && d2 < 20) { j.texte(`${L.titre}. ${L.texte}`, 4.5); j.snd.niveau(); this.fini(L); if (L.genre === 'vue') j.dit('Quatre agrafes sur ses voiles, trois sur son dos. Le cœur, derrière le masque.', 5); } }
+      else if (L.genre === 'souvenir' || L.genre === 'vue') { if (!L.fait && d2 < 20) { j.texte(`${L.titre}. ${L.texte}`, 4.5); j.snd.niveau(); this.fini(L); if (L.genre === 'vue') j.crie('Quatre agrafes sur ses voiles, trois sur son dos. Le cœur, derrière le masque.', 5); } }
       if (L.gr) { if (L.genre === 'poids' && !L.fait) { L.po.position.y = damp(L.po.position.y, L.et === 'leve' ? L.yp + 3.6 : L.yp + Math.sin(this.t) * .1, 3, dt); if (L.et === 'leve') { if (L.te <= 0) { L.et = 'clos'; j.snd.tari(); } } } if (L.la) for (const e of L.la) if (e.t > 0 && !L.fait) { e.t -= dt; if (e.t <= 0) { e.f.material = this.eteinte; j.snd.tari(); } } const ou = L.fait || L.et === 'ouvert' || L.et === 'leve'; L.u = damp(L.u, ou ? 1 : 0, ou ? 4 : 7, dt); L.pe.forEach((q, i) => q.rotation.x = lerp(-.42, 1.35, L.u) + (L.et === 'leve' && L.te < 2 ? Math.sin(this.t * 30 + i) * .05 : 0)); L.gr.visible = !L.fait; L.gr.rotation.y += dt; L.gr.scale.setScalar(.8 + L.u * .5); if (!L.fait && L.u > .5 && d2 < 7.5) { j.fx.gerbe(L.gr.position, [JAUNE, RE, 0xffffff], 40, 12, { s: 1.4 }); L.et = 'ouvert'; this.fini(L); } }
     }
   }

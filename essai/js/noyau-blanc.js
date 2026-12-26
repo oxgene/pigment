@@ -1,12 +1,12 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=c219a0d8';
-import { sol } from './world.js?v=c219a0d8';
-import { TYPES } from './foes.js?v=c219a0d8';
-import { vif, contour } from './hero.js?v=c219a0d8';
-import { bx, pt } from './lieux.js?v=c219a0d8';
-import { tire } from './ville-parade.js?v=c219a0d8';
-import { Volante } from './volante.js?v=c219a0d8';
-import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=c219a0d8';
-import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=c219a0d8';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=e61c0875';
+import { sol } from './world.js?v=e61c0875';
+import { TYPES } from './foes.js?v=e61c0875';
+import { vif, contour } from './hero.js?v=e61c0875';
+import { bx, pt } from './lieux.js?v=e61c0875';
+import { tire } from './ville-parade.js?v=e61c0875';
+import { Volante } from './volante.js?v=e61c0875';
+import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=e61c0875';
+import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=e61c0875';
 const a = V3(), b = V3(), c0 = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], BL = 0xfffaf2, PA = 0xe9dde0, GR = 0xb9aab4, Y0 = () => sol(CX, CZ);
 const vers = (f, v, s) => { const h = f.cib; return v.set(h.pos.x, h.pos.y + 1, h.pos.z).sub(b).normalize().multiplyScalar(s); };
 const eventail = (f, n, ec, s, y, k = {}) => { for (let i = 0; i < n; i++) { b.set(f.pos.x, f.pos.y + y, f.pos.z); vers(f, a, s); const an = (i - (n - 1) / 2) * ec, c = Math.cos(an), q = Math.sin(an); a.set(a.x * c + a.z * q, a.y, a.z * c - a.x * q); tire(f, b.clone(), a.clone(), { s: 1.25, d0: 24, ...k }); } f.j.de(f.pos).tir(); };
@@ -132,13 +132,13 @@ export class Blanc {
   taches() { const s = this.tac = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { ...U, uR: { value: 1 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: GLSL + 'varying vec2 v; varying vec3 w; void main(){ v=position.xz; w=(modelMatrix*vec4(position,1.)).xyz; w.y=hg(w.xz)+.10; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }', fragmentShader: GLSL + 'uniform float uR; varying vec2 v; varying vec3 w; void main(){ float r=length(v), n=(fb(w.xz*.7)-.5)*.35+(fb(w.xz*2.3)-.5)*.12; float a=smoothstep(.92,.86,r+n); vec3 c=mix(vec3(.93,.90,.90),vec3(1.,.99,.97),smoothstep(.35,.65,fb(w.xz*.35))); gl_FragColor=vec4(brume(c,w),a);\n#include <colorspace_fragment>\n}' })); s.scale.setScalar(9); s.visible = false; s.renderOrder = 4; s.frustumCulled = false; this.j.scene.add(s); const me = this; this.reste = { r: 2.2, max: 0, boss: true, actif: false, mort: false, ouv: 0, ouvT: 0, hp: 0, centre: o => o.copy(me.lieu || me.pos).setY((me.lieu || me.pos).y + 1), coup: () => me.touche() }; this.sceaux.push(this.reste); this.nT = 0; this.tT = 0; }
   dans(p, R = 66) { return Math.hypot(p.x - CX, p.z - CZ) < R && p.y < Y0() + 40; }
   commence() { const j = this.j; j.monte('n.blanc', 1); }
-  scene(n) { const j = this.j; if (j.meneur) { this.pose(n); for (const f of this.F) { f.et = 'repos'; f.te = [0, 8, 5.4, 6][n]; f.att = [0, 2, 1, 4][n]; f.nu = 0; f.yaw = 0; } } j.h.inv = Math.max(j.h.inv, 9); j.vu.cineA('blanc' + n, [0, 7.5, 5, 5.5][n], this.pos); this.N.monde(); if (n === 1) { j.dit('Rendors-toi.', 3, 'Oriane'); j.dit('C’est lui. Et c’est elle qui l’a voulu.', 4); } if (n === 2) j.dit('Il a gardé un morceau de chacun.', 3.5); if (n === 3) j.dit('Tu cours comme lui.', 3.5, 'Oriane'); }
+  scene(n) { const j = this.j; if (j.meneur) { this.pose(n); for (const f of this.F) { f.et = 'repos'; f.te = [0, 8, 5.4, 6][n]; f.att = [0, 2, 1, 4][n]; f.nu = 0; f.yaw = 0; } } j.h.inv = Math.max(j.h.inv, 9); j.vu.cineA('blanc' + n, [0, 7.5, 5, 5.5][n], this.pos); this.N.monde(); if (n === 1) { j.crie('Rendors-toi.', 3, 'Oriane'); j.crie('C’est lui. Et c’est elle qui l’a voulu.', 4); } if (n === 2) j.crie('Il a gardé un morceau de chacun.', 3.5); if (n === 3) j.crie('Tu cours comme lui.', 3.5, 'Oriane'); }
   pose(st) {
     const j = this.j; this.st = st; this.F = []; if (!j.meneur) return; const met = (t, x, z) => { const f = new TYPES[t](j, x, z, this.camp); j.foes.push(f); this.F.push(f); return f; };
     if (st === 1) { met('blancD', CX - 20, CZ - 22); met('blancG', CX + 20, CZ - 22).te = 2.4; } else if (st === 2) { const f = met('blancC', CX, CZ - 18), q = this.qC | 0; if (q > 0) { f.q = q; f.hp = f.max * (1 - q / 4); } } else if (st === 3) met('blancO', CX, CZ - 12);
   }
   touche() { const j = this.j; if (this.et !== 'choix' || this.tT > 0 || j.cine) return; j.monte('n.tache', (j.val['n.tache'] || 0) + 1); }
-  couche(n, vite) { const j = this.j, p = this.lieu || this.pos; this.nT = n; this.tT = 2.1; if (vite) return; j.snd.goutte && j.snd.goutte(); j.snd.impact(); j.secoue(.3); j.fx.gerbe(a.copy(p).setY(p.y + 1), [0xff2f86, 0xffb52e, 0x19dcc9, 0x3f63ff], 50, 9, { h: 3 }); j.monde.fleurit(p.x, p.z, 10, 1.2, false); const l = [['Il avait sept ans.', 3], ['Il comptait les vagues. Il s’arrêtait à trente-deux.', 4], ['Émile.', 3]][n - 1]; if (l) j.dit(l[0], l[1], 'Oriane'); if (n >= 3 && j.meneur) this.fin = 2.6; }
+  couche(n, vite) { const j = this.j, p = this.lieu || this.pos; this.nT = n; this.tT = 2.1; if (vite) return; j.snd.goutte && j.snd.goutte(); j.snd.impact(); j.secoue(.3); j.fx.gerbe(a.copy(p).setY(p.y + 1), [0xff2f86, 0xffb52e, 0x19dcc9, 0x3f63ff], 50, 9, { h: 3 }); j.monde.fleurit(p.x, p.z, 10, 1.2, false); const l = [['Il avait sept ans.', 3], ['Il comptait les vagues. Il s’arrêtait à trente-deux.', 4], ['Émile.', 3]][n - 1]; if (l) j.crie(l[0], l[1], 'Oriane'); if (n >= 3 && j.meneur) this.fin = 2.6; }
 
   maj(dt) {
     const j = this.j, h = j.h, N = this.N; this.T += dt; this.image(dt); if (j.cine) return; const pr = j.joueurs().filter(q => q.et !== 'mort' && this.dans(q.pos));
@@ -147,7 +147,7 @@ export class Blanc {
       if (j.meneur) {
         if (!this.F.length) { const T = [0, Main, Corps, Oriane][this.st || 1]; this.F = j.foes.filter(f => f instanceof T && !f.mort); this.F.forEach(f => f.camp = this.camp); }
         const viv = this.F.filter(f => !f.mort); this.te -= dt; if (this.st === 2 && viv[0]) this.qC = viv[0].q | 0;
-        if (j.tousMorts() || !j.joueurs().some(q => this.dans(q.pos, 165))) { if (viv.length || this.F.length) { viv.forEach(f => f.fini()); this.F = []; if (j.tousMorts()) { this.camp.defaites++; if (this.camp.defaites % 2 === 0) j.dit(['', 'Sa main reste plantée après le coup. Fends-la d’en haut.', 'Chaque morceau s’ouvre comme avant. Regarde celui qui s’allume.', 'Laisse-la venir. Réponds seulement.'][this.st || 1], 5); } } this.te = 1.2; this.mu = 0; N.rv = -1; N.an = 0; return; }
+        if (j.tousMorts() || !j.joueurs().some(q => this.dans(q.pos, 165))) { if (viv.length || this.F.length) { viv.forEach(f => f.fini()); this.F = []; if (j.tousMorts()) { this.camp.defaites++; if (this.camp.defaites % 2 === 0) j.crie(['', 'Sa main reste plantée après le coup. Fends-la d’en haut.', 'Chaque morceau s’ouvre comme avant. Regarde celui qui s’allume.', 'Laisse-la venir. Réponds seulement.'][this.st || 1], 5); } } this.te = 1.2; this.mu = 0; N.rv = -1; N.an = 0; return; }
         if (!this.F.length) { if (this.te <= 0 && pr.length) this.pose(this.st || 1); return; }
         if (!viv.length && this.F.every(f => f.hp <= 0)) { this.F = []; this.te = .6; this.st++; j.monte('n.blanc', this.st); return; }
         if ((this.tS -= dt) <= 0) { this.tS = [0, 15, 17, 21][this.st]; j.monte('n.arene', (j.val['n.arene'] || 0) + 1); }
@@ -155,7 +155,7 @@ export class Blanc {
       }
       this.separe(dt); if (this.st === 3) for (const f of j.foes) if (f instanceof Oriane) this.or = f; return;
     }
-    if (this.et === 'choix') { this.tT = Math.max(0, this.tT - dt); this.te += dt; const p = this.lieu || this.pos; this.reste.actif = !this.fin && this.te > 1.5; if (this.fin > 0 && (this.fin -= dt) <= 0) { this.fin = 0; j.monte('n.fin', 1); return; } if (j.meneur && this.te > 3 && !this.fin && !(this.nT >= 3)) { let loin = 1e9; for (const q of j.joueurs()) loin = Math.min(loin, Math.hypot(q.pos.x - p.x, q.pos.z - p.z)); if (loin < 18) this.venu = 1; if (loin > 40 && this.venu) j.monte('n.fin', 2); } }
+    if (this.et === 'choix') { if (this.redit && !j.ecran && !j.cine && this.te > 1) { this.redit = 0; /* de retour au choix : ce qu'il veut dire est redit */ j.crie('Frappe le blanc et elle saura tout. Ou laisse-lui celui-là, et remonte.', 5.5); } this.tT = Math.max(0, this.tT - dt); this.te += dt; const p = this.lieu || this.pos; this.reste.actif = !this.fin && this.te > 1.5; if (this.fin > 0 && (this.fin -= dt) <= 0) { this.fin = 0; j.monte('n.fin', 1); return; } if (j.meneur && this.te > 3 && !this.fin && !(this.nT >= 3)) { let loin = 1e9; for (const q of j.joueurs()) loin = Math.min(loin, Math.hypot(q.pos.x - p.x, q.pos.z - p.z)); if (loin < 18) this.venu = 1; if (loin > 40 && this.venu) j.monte('n.fin', 2); } }
   }
   separe(dt) { const h = this.j.h; if (!(this.mu > 0)) { this.cote = 0; return; } if (this.mx === undefined) { const m = this.j.ami ? a.copy(h.pos).lerp((this.j.ami.pos || this.j.ami.h && this.j.ami.h.pos || h.pos), .5) : this.pos; this.mx = m.x; this.mz = m.z; } const nx = Math.sin(this.muA), nz = Math.cos(this.muA), d = (h.pos.x - this.mx) * nx + (h.pos.z - this.mz) * nz; if (!this.cote) { this.cote = Math.sign(d) || 1; this.j.snd.brise(); this.j.texte('Rejoignez-vous au mur', 2.4); } const s = d * this.cote, bas = h.pos.y - Y0() < 16; if (bas && s < 1.1 && s > -6) { h.pos.x += nx * this.cote * (1.1 - s); h.pos.z += nz * this.cote * (1.1 - s); } }
   image(dt) {
@@ -163,7 +163,7 @@ export class Blanc {
     const m = this.m, w = this.mu > 0 ? 1 : 0; m.material.uniforms.uA.value = damp(m.material.uniforms.uA.value, w, 4, dt); m.visible = m.material.uniforms.uA.value > .02; if (w) { m.position.set(this.mx === undefined ? CX : this.mx, Y0() + 7.5, this.mz === undefined ? CZ : this.mz); m.rotation.y = this.muA; } else if (!m.visible) this.mx = undefined;
     const s = this.tac; if (s.visible) { const r = this.nT >= 3 ? .01 : 9 - this.nT * 2.4; s.scale.setScalar(damp(s.scale.x, r, 1.8, dt)); if (s.scale.x < .1) s.visible = false; }
   }
-  choix(vite) { const j = this.j; this.et = 'choix'; this.te = 0; this.venu = 0; this.mu = 0; this.N.monde(); this.N.arret = true; const f = j.foes.find(q => q instanceof Oriane) || this.or; this.or = f; this.lieu = f ? f.pos.clone() : this.pos.clone(); this.lieu.y = sol(this.lieu.x, this.lieu.z); this.tac.position.set(this.lieu.x, this.lieu.y, this.lieu.z); this.tac.scale.setScalar(.2); this.tac.visible = true; if (vite) return; j.fx.proj.length = 0; j.h.hp = j.h.max; j.h.inv = 6; j.monde.fleurit(this.lieu.x, this.lieu.z, 80, 7, false); j.snd.source(); j.ralenti = 1.2; j.jauge_ = 0; j.vu.cineA('genou', 5.5, this.lieu); j.dit('Il en reste sur elle. La dernière couche.', 4); j.dit('Frappe le blanc et elle saura tout. Ou laisse-lui celui-là, et remonte.', 5.5); }
+  choix(vite) { const j = this.j; this.et = 'choix'; this.te = 0; this.venu = 0; this.mu = 0; this.N.monde(); this.N.arret = true; const f = j.foes.find(q => q instanceof Oriane) || this.or; this.or = f; this.lieu = f ? f.pos.clone() : this.pos.clone(); this.lieu.y = sol(this.lieu.x, this.lieu.z); this.tac.position.set(this.lieu.x, this.lieu.y, this.lieu.z); this.tac.scale.setScalar(.2); this.tac.visible = true; if (vite) { this.redit = 1; return; } j.fx.proj.length = 0; j.h.hp = j.h.max; j.h.inv = 6; j.monde.fleurit(this.lieu.x, this.lieu.z, 80, 7, false); j.snd.source(); j.ralenti = 1.2; j.jauge_ = 0; j.vu.cineA('genou', 5.5, this.lieu); j.crie('Il en reste sur elle. La dernière couche.', 4); j.crie('Frappe le blanc et elle saura tout. Ou laisse-lui celui-là, et remonte.', 5.5); }
   regard() { if (this.et !== 'combat' || this.st > 1) return null; let m = null, d = 1e9; for (const f of this.j.foes) if (f instanceof Main && !f.mort) { const e = f.pos.distanceTo(this.j.h.pos) - (f.plan > 0 || f.ouvr > 0 ? 40 : 0) - (f.et === 'arme' ? 20 : 0); if (e < d) { d = e; m = f; } } return m; }
 }
 export { Oriane, Main, Corps };

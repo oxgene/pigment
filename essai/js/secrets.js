@@ -1,8 +1,8 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=c219a0d8';
-import { sol, ART, LIEUX } from './world.js?v=c219a0d8';
-import { TYPES } from './foes.js?v=c219a0d8';
-import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=c219a0d8';
-import './gardiens.js?v=c219a0d8';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=e61c0875';
+import { sol, ART, LIEUX } from './world.js?v=e61c0875';
+import { TYPES } from './foes.js?v=e61c0875';
+import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=e61c0875';
+import './gardiens.js?v=e61c0875';
 const a = V3(), b = V3(), OR = 0xffb52e, ROUGE = 0xff1f4b;
 const mP = new THREE.Matrix4(), qP = new THREE.Quaternion(), eP = new THREE.Euler(), vP = V3(), sP = V3(), mP4 = (x, y, z, rx, ry, rz, s) => mP.compose(vP.set(x, y, z), qP.setFromEuler(eP.set(rx, ry, rz)), sP.set(s, s, s)); // la même matrice resservie : setMatrixAt en fait une copie
 export const matL = () => peint(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { brut: 1, voir: .85, rim: '.10,.12,.22', frag: 'float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)), sa=(mx-mn)/max(mx,.02)*smoothstep(.10,.35,mx); vec3 pa=mix(vec3(.20,.19,.25),vec3(.90,.87,.81),smoothstep(.03,.4,mx)); diffuseColor.rgb=mix(pa,diffuseColor.rgb,max(M,smoothstep(.45,.7,sa))); diffuseColor.rgb*=.86+.28*fb(vWp.xz*.6+vWp.y*.9);' });
@@ -49,7 +49,7 @@ class Lieu {
     const j = this.j, d = this.d, h = j.h, q = j.proche(this.pos), D = Math.hypot(q.pos.x - d.x, q.pos.z - d.z), dh = Math.hypot(h.pos.x - d.x, h.pos.z - d.z), dy = q.pos.y - d.y, et = this.et; this.t += dt;
     if (this.g) { const v = dh < (d.type === 'coffre' || d.type === 'stele' ? 210 : 430); if (this.g.visible !== v) this.g.visible = v; const s = dh < 90; if (this.m.castShadow !== s) this.m.castShadow = s; const p = dh < 75 || D < 75; if (p !== this.pr) { this.pr = p; for (const o of this.B) o.actif = p; if (this.bm) this.bm.actif = p && this.mur.visible; } }
     if (d.type === 'coeur') { // à mi-chemin, le fleuve s'arrête de battre : il faut remonter le relancer
-      const A = j.art, U = j.vu && j.vu.U; if (!A || !U) return; if (et < 1 && j.meneur && A.ch < 0 && !j.tube && A.milieu(d)) { this.monte(2); return; } const stop = et === 2; if (stop) { U.uDec.value -= ART.V * dt; if (!this.vuA) { this.vuA = 1; j.snd.tari(); j.snd.cri(.5); j.secoue(.5); j.texte('Le fleuve s’est tu', 3); j.dit('Il s’est arrêté. Un cœur a lâché, en amont. Remonte, à pied s’il le faut.', 5); } } this.S.noir = stop; if (et >= 3 && this.vuA === 1) { this.vuA = 2; j.fx.onde(this.pos.x, this.pos.y + 2, this.pos.z, 90, 0xff2a44, 2); j.snd.sceau(); }
+      const A = j.art, U = j.vu && j.vu.U; if (!A || !U) return; if (et < 1 && j.meneur && A.ch < 0 && !j.tube && A.milieu(d)) { this.monte(2); return; } const stop = et === 2; if (stop) { U.uDec.value -= ART.V * dt; if (!this.vuA) { this.vuA = 1; j.snd.tari(); j.snd.cri(.5); j.secoue(.5); j.texte('Le fleuve s’est tu', 3); j.dit(`Il s’est arrêté. Un cœur a lâché, ${A.po2.ou()}. Plus de vague : va à pied s’il le faut.`, 5); } } this.S.noir = stop; if (et >= 3 && this.vuA === 1) { this.vuA = 2; j.fx.onde(this.pos.x, this.pos.y + 2, this.pos.z, 90, 0xff2a44, 2); j.snd.sceau(); }
     } else if (et < 1 && D < 165) this.monte(1); if (et < 2 && d.type !== 'coeur' && D < d.r + 12 && Math.abs(dy) < 45) this.monte(2);
     if (d.type === 'trace') return this.trace(dt, dh, et); const gr = d.type === 'grotte', dedans = gr && D < mesures(d).F + 4 && dy < 9.5;
     if (et < 3 && (d.garde || d.qui) && j.meneur && !j.cine && !(j.treve > 0) && (d.type !== 'coeur' || et === 2)) { if (!this.f && !this.net && (gr ? dedans && (!this.mur || !this.mur.visible) : D < (d.qui ? 34 : 38) && dy < 30) && !j.tousMorts()) this.peuple(); else if (this.f) { if (this.f.every(f => f.mort && f.hp <= 0)) { this.net = true; this.f = null; if (d.type === 'gardien') this.monte(3); else { j.texte('La place est libre', 1.8); j.snd.eclot(true); j.monde.fleurit(d.x, d.z, 30, 2); } } else if (D <= (d.qui ? 80 : 70) && !j.tousMorts()) this.rappel(dt, D, gr); else { if (j.tousMorts()) this.def = (this.def || 0) + 1; this.f.forEach(f => f.mort || f.fini()); this.f = null; } } }

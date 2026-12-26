@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import R3 from './reg3.js?v=c219a0d8';
-import R4 from './reg4.js?v=c219a0d8';
-import R5 from './reg5.js?v=c219a0d8';
+import R3 from './reg3.js?v=e61c0875';
+import R4 from './reg4.js?v=e61c0875';
+import R5 from './reg5.js?v=e61c0875';
 export { THREE };
 export const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -29,11 +29,11 @@ function texBruit() {
   const c = 24, Q = Array.from({ length: c * c }, () => [r(), r()]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * c / n, y = j * c / n, a = x | 0, b = y | 0; let m = 9, m2 = 9; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const q = Q[(b + v + c) % c * c + (a + u + c) % c], e = (a + u + q[0] - x) ** 2 + (b + v + q[1] - y) ** 2; if (e < m) { m2 = m; m = e; } else if (e < m2) m2 = e; } const o = (j * n + i) * 4; d[o] = clamp((Math.sqrt(m2) - Math.sqrt(m)) * 330, 0, 255); d[o + 1] = G[j * n + i] * 255; d[o + 2] = clamp(127.5 + (G[j * n + (i + 1) % n] - G[j * n + (i + n - 1) % n]) * 900, 0, 255); d[o + 3] = clamp(127.5 + (G[(j + 1) % n * n + i] - G[(j + n - 1) % n * n + i]) * 900, 0, 255); }
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
-export const U = { uT: { value: 0 }, uMask: { value: null }, uHgt: { value: null }, uSun: { value: SUN }, uHero: { value: V3() }, uCam: { value: V3() }, uVie: { value: 0 }, uVoir: { value: 0 }, uFar: { value: 1 }, uAur: { value: 0 }, uDec: { value: 0 },
+export const U = { uT: { value: 0 }, uMask: { value: null }, uHgt: { value: null }, uSun: { value: SUN }, uHero: { value: V3() }, uFoe: { value: new THREE.Vector4() }, uCam: { value: V3() }, uVie: { value: 0 }, uVoir: { value: 0 }, uFar: { value: 1 }, uAur: { value: 0 }, uDec: { value: 0 },
   uBr: { value: texBruit() }, uNuit: { value: 0 }, uOnd: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uOmb: { value: null }, uOmbM: { value: new THREE.Matrix4() }, uReb: { value: new THREE.Color(...PAL.rebond) } };
 
 export const GLSL = `
-uniform float uT, uVie, uFar, uVoir, uNuit; uniform sampler2D uMask, uHgt, uBr; uniform vec3 uSun, uHero, uCam, uReb; uniform vec4 uOnd[3];
+uniform float uT, uVie, uFar, uVoir, uNuit; uniform sampler2D uMask, uHgt, uBr; uniform vec3 uSun, uHero, uCam, uReb; uniform vec4 uOnd[3], uFoe;
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
 vec4 br(vec2 p){ return texture2D(uBr,p*.0625); }
@@ -66,7 +66,7 @@ export function peint(mat, o = {}) {
     s.fragmentShader = 'varying vec3 vWp; varying vec3 vWn;\n' + GLSL + (o.fHead || '') + '\n' + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 wN=normalize(vWn), nB=wN; float cd=distance(vWp,uCam);
-        ${o.voir === 0 ? '' : `if(uVoir>.5){ vec3 ax=uHero+vec3(0.,1.1,0.)-uCam; float La=length(ax), tt=dot(vWp-uCam,ax)/(La*La); if(tt>0.&&tt<1.){ float R=1.15+1.9*tt, dd=length(vWp-uCam-ax*tt); float kv=(1.-smoothstep(R*.6,R,dd))*smoothstep(.35,.95,La*(1.-tt))*(1.-smoothstep(.6,.85,wN.y)); kv=max(kv,${o.sol ? '0.' : '(1.-smoothstep(2.4,6.4,cd))*(1.-smoothstep(.5,.8,wN.y))'}); if(kv*${(o.voir || .9).toFixed(2)}>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }`} float gr=(br(vWp.xz*2.7+vWp.y*1.9).g-.5)*smoothstep(70.,8.,cd)*1.3;
+        ${o.voir === 0 ? '' : `if(uVoir>.5){ ${o.sol ? '' : 'float gM=step(1.5,uFoe.w);'} vec3 ax=uHero+vec3(0.,1.1,0.)-uCam; float La=length(ax), tt=dot(vWp-uCam,ax)/(La*La); if(tt>0.&&tt<1.){ float R=${o.sol ? '1.15+1.9*tt' : 'mix(1.15+1.9*tt,2.6+3.4*tt,gM)'}, dd=length(vWp-uCam-ax*tt); float kv=(1.-smoothstep(R*.6,R,dd))*smoothstep(.35,.95,La*(1.-tt))*${o.sol ? '(1.-smoothstep(.6,.85,wN.y))' : 'max(min(uFoe.w,1.),1.-smoothstep(.6,.85,wN.y))'}; ${o.sol ? '' : 'float pF=1.-gM*(1.-smoothstep(1.4,2.2,distance(vWp,uFoe.xyz)));'} kv=max(kv,${o.sol ? '0.' : 'mix((1.-smoothstep(2.4,6.4,cd))*(1.-smoothstep(.5,.8,wN.y)),1.-smoothstep(4.,9.,cd),gM)*smoothstep(1.2,2.4,distance(vWp,uHero))'}); if(kv*${o.sol ? (o.voir || .9).toFixed(2) : `mix(${(o.voir || .9).toFixed(2)},.94,gM)*pF`}>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } ${o.sol ? '' : 'if(uFoe.w>.5){ vec3 af=uFoe.xyz-uCam; float Lf=length(af), tf=dot(vWp-uCam,af)/(Lf*Lf); if(tf>0.&&tf<1.){ float R=mix(1.6+1.6*tf,2.4+3.2*tf,gM); float kf=(1.-smoothstep(R*.65,R,length(vWp-uCam-af*tf)))*mix(smoothstep(4.,5.2,Lf*(1.-tf)),smoothstep(1.4,2.4,Lf*(1.-tf)),gM); if(kf*.92>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }'} }`} float gr=(br(vWp.xz*2.7+vWp.y*1.9).g-.5)*smoothstep(70.,8.,cd)*1.3;
         float M=${o.fixe !== undefined ? o.fixe.toFixed(2) : 'mk(vWp.xz)'}; M=smoothstep(.32,.62,M+gr*.22+(fb(vWp.xz*.35)-.5)*.22);
         ${o.frag || ''}
         ${o.brut ? '' : `float lum=dot(diffuseColor.rgb,vec3(.3,.5,.2)); vec3 blanc=mix(vec3(.62,.62,.70),vec3(.97,.94,.88),smoothstep(-.05,.5,lum)); diffuseColor.rgb=mix(blanc,diffuseColor.rgb,M);`}`)

@@ -1,6 +1,6 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, sst, damp, seeded, rnd, peint, merge, petale } from './core.js?v=c219a0d8';
-import { sol, LIEUX } from './world.js?v=c219a0d8';
-import { arbres } from './flore.js?v=c219a0d8';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, sst, damp, seeded, rnd, peint, merge, petale } from './core.js?v=e61c0875';
+import { sol, LIEUX } from './world.js?v=e61c0875';
+import { arbres } from './flore.js?v=e61c0875';
 const a = V3(), b = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], HO = (CT && CT.HOULE) || {};
 export const IV = 0xf7f1e4, NO = 0x140b16, OR = 0xffb52e, RO = 0xf0305a, ROUGE = 0xff1f4b, BR = 0xff5a1c, P_ = 3.4;
 export const phase = () => { const t = (U.uT.value + U.uDec.value) % P_; return t < 0 ? t + P_ : t; };
@@ -65,10 +65,10 @@ export class Noyau {
   sang() { const V = this.j.monde.vie; for (let i = 0; i < 65536; i++) { const d = Math.hypot((i & 255) * 4 - 510 - CX, (i >> 8) * 4 - 510 - CZ); if (d > 66 && d < 190 && (i & 255) < 202) V[i] = 1; } this.refait(); }
   arene() { this.maxi = 64; this.vit = 26; this.bord = 5; this.an = 1.7; this.rv = -1; this.j.snd.gronde(1.6); this.j.snd.arme(false); this.j.fx.onde(CX, sol(CX, CZ) + .3, CZ, 9, ROUGE, 1.6); }
   monde() { this.maxi = 680; this.vit = 46; this.bord = 40; this.rv = -1; this.an = 0; }
-  annonce(vite) { if (vite) return; const j = this.j; this.an = 3; this.nV++; j.snd.gronde(2.6); j.snd.arme(false); if (this.nV === 1) j.dit('Il inspire. Saute par-dessus son souffle, puis repeins en plongeant.', 5); else j.texte('Le Blanc souffle', 1.8); }
+  annonce(vite) { if (vite) return; const j = this.j; this.an = 3; this.nV++; j.snd.gronde(2.6); j.snd.arme(false); if (this.nV === 1) j.crie('Il inspire. Saute par-dessus son souffle, puis repeins en plongeant.', 5); else j.texte('Le Blanc souffle', 1.8); }
   respire(dt, ho) {
     const j = this.j, h = j.h, p = h.pos; if (h.et === 'mort' || j.cine) { this.souf = 1; return; } if ((this.tC = (this.tC || 0) - dt) <= 0) { this.tC = .12; this.sur = ho || this.fini || this.colore(p.x, p.z) || this.protege(p.x, p.z); } const bas = p.y - sol(p.x, p.z) < 2.6; this.s0 = this.souf;
-    this.souf = clamp(this.souf + (this.sur ? dt / 1.6 : bas ? -dt / (this.dur || 15) : h.et === 'plane' ? dt / 14 : 0), 0, 1); if (!this.sur && bas && this.souf < .55 && !this.dit1) { this.dit1 = 1; j.dit('Repeins sous tes pieds. Un plongeon suffit.', 3.5); }
+    this.souf = clamp(this.souf + (this.sur ? dt / 1.6 : bas ? -dt / (this.dur || 15) : h.et === 'plane' ? dt / 14 : 0), 0, 1); if (!this.sur && bas && this.souf < .55 && !this.dit1) { this.dit1 = 1; j.crie('Repeins sous tes pieds. Un plongeon suffit.', 3.5); }
     if (this.souf <= 0) { if ((this.tP -= dt) <= 0) { this.tP = 2.6; j.texte('Sans souffle', 1.2); h.blesse(.3, null, { rouge: true }); } } else this.tP = 0;
   }
   image(dt) {

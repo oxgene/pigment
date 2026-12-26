@@ -1,10 +1,10 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=c219a0d8';
-import { sol, ART, LIEUX } from './world.js?v=c219a0d8';
-import { vif } from './hero.js?v=c219a0d8';
-import { Rieur } from './rieur.js?v=c219a0d8';
-import { Bras } from './arteres-lieux.js?v=c219a0d8';
-import { Pouls } from './arteres-pouls.js?v=c219a0d8';
-import { Trouvailles } from './arteres-trouvailles.js?v=c219a0d8';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=e61c0875';
+import { sol, ART, LIEUX } from './world.js?v=e61c0875';
+import { vif } from './hero.js?v=e61c0875';
+import { Rieur } from './rieur.js?v=e61c0875';
+import { Bras } from './arteres-lieux.js?v=e61c0875';
+import { Pouls } from './arteres-pouls.js?v=e61c0875';
+import { Trouvailles } from './arteres-trouvailles.js?v=e61c0875';
 const a = V3(), b = V3(), c = V3(), d1 = V3(), m4 = new THREE.Matrix4(), NOIR = 0x0c0710, ROUGE = 0xff2a44;
 const cal0 = (j, p) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < 30);
 const PAL = [['pigment pur', 40, 'Le pigment pur'], ['or', 45, 'L’or'], ['argent', 54, 'L’argent']];
@@ -69,7 +69,7 @@ export class Arteres {
     const sort = (b, t) => [[t, 0, b.a], [b.L - t, b.L, b.b]]; if (A.br && A.br === B.br) return br(A.br, A.t, B.t); const L = []; const de = A.br ? sort(A.br, A.t) : [[0, 0, A.s]], a2 = B.br ? sort(B.br, B.t) : [[0, 0, B.s]];
     for (const [d0, t0, s0] of de) for (const [d1, t1, s1] of a2) L.push([d0 + Math.abs(s0 - s1) + d1, t0, s0, s1]); L.sort((x, y) => x[0] - y[0]); const [d, t0, s0, s1] = L[0]; let q; if (A.br && Math.abs(t0 - A.t) > 14) q = br(A.br, A.t, t0); else if (Math.abs(s0 - s1) > 14) q = fl(s0, s1); else q = B.br ? br(B.br, s1 === B.br.a ? 0 : B.br.L, B.t) : fl(A.s, B.s); return { d, p: q.p };
   }
-  milieu(d) { const j = this.j, n = j.sources.filter(s => s.et === 'libre').length; return n > 0 && !j.sources.some(s => s.et === 'combat' || s.et === 'pret') && this.r.et === 'dort' && (n === 2 || n < 3 && !this.br && this.s > d.arret && this.s < d.arret + 90); }
+  milieu(d) { const j = this.j, n = j.sources.filter(s => s.et === 'libre').length; if (n !== this.nL) { this.nL = n; this.tN = j.tps; } /* on laisse finir ce que la source vient de dire */ return n > 0 && j.tps - this.tN > 9 && !j.sources.some(s => s.et === 'combat' || s.et === 'pret') && this.r.et === 'dort' && (n === 2 || n < 3 && !this.br && this.s > d.arret && this.s < d.arret + 90); }
   maj(dt) {
     const j = this.j, h = j.h, p = h.pos, lib = j.sources.some(s => s.et === 'libre'); this.t += dt; this.tr.maj(dt); U.uFar.value = 1.15; if (j.cine || h.et === 'mort') { this.bras.maj(dt); this.anime(dt, lib); return; }
     const I = this.ic = ART.ici(p.x, p.z); this.po2.maj(dt, I); this.bras.maj(dt); if (this.r.ventre) { this.surf = 0; this.r.colle(dt); this.anime(dt, lib); return; } this.br = I.br; if (I.br) return this.dansBras(dt, I, lib); const q = this.ou(), s = q.s, av = this.s; this.s = s; const y0 = ART.y(s);
@@ -79,7 +79,7 @@ export class Arteres {
     const fini = this.r.et === 'paix'; this.fantome(dt, fini); if (fini && s < 26) { this.ch = 0; this.tr = []; } else if (this.ch >= 0) { this.ch += dt; if (s > ART.L - 58) { const t = this.ch, r = this.rec || 1e9; this.ch = -1; if (t > 20 && t < 300) { const m = t < r; if (m) { this.rec = t; this.fan = this.tr; } const f = x => x.toFixed(1).replace('.', ','), g = PAL.find(q => t <= q[1]), v = PAL.filter(q => q[1] < Math.min(t, r)).sort((x, y) => y[1] - x[1])[0]; j.texte(`${m && r < 1e9 ? 'Record ! ' : ''}${f(t)} s${g && m ? ', ' + g[0] : ''}. ${v ? `${v[2]} est à ${f(v[1])}` : m ? 'Plus personne devant toi' : `Ton record est à ${f(r)}`}`, 6); j.refaire(() => j.jaillit()); j.snd.source(); if (m) { j.gagne(15); h.jauge = 100; j.fx.essence(p, 10); } j.vu.sauve(); } } }
     if (this.capillaire(dt)) return;
     const ph = ART.phase(s), lit = q.d < 10.5 && haut < 16, bas = p.y - sol(p.x, p.z) < 6, o = ART.a(s), aval = h.vel.x * o.tx + h.vel.z * o.tz; if (lit && bas && h.et === 'plane') h.rive = .15;
-    const sur = this.surf > 0, com = this.r.et === 'combat' || !sur && cal0(j, p), fl = lit && p.y - sol(p.x, p.z) < 20 && !com; if (lit && h.surSol && !com && ph > -3 && ph < 7 && s < ART.L - 90 && (!this.v1 || j.I.mag > .3) && h.att <= 0) { const y = Math.atan2(o.tx, o.tz); h.yaw = y; h.et = 'plane'; h.surSol = false; h.sup = null; h.vit = 32; h.vel.set(o.tx * 32, 3, o.tz * 32); p.y += .5; h.bat = .4; h.skim = .4; h.tasse(6); this.v1 = 1; }
+    const sur = this.surf > 0, tu = !!(j.secrets && j.secrets.noir), com = tu || this.r.et === 'combat' || !sur && cal0(j, p), fl = lit && p.y - sol(p.x, p.z) < 20 && !com; if (lit && h.surSol && !com && ph > -3 && ph < 7 && s < ART.L - 90 && (!this.v1 || j.I.mag > .3) && h.att <= 0) { const y = Math.atan2(o.tx, o.tz); h.yaw = y; h.et = 'plane'; h.surSol = false; h.sup = null; h.vit = 32; h.vel.set(o.tx * 32, 3, o.tz * 32); p.y += .5; h.bat = .4; h.skim = .4; h.tasse(6); this.v1 = 1; }
     if (!sur && fl && (ph < -12 || ph > 30)) U.uDec.value += 32 * dt; if (fl && this.ph0 > -7 && ph <= -7 && this.ph0 < 20 && !sur) { this.rat = (this.rat || 0) + 1; if (this.rat === 2 && !this.vu) { this.vu = 1; j.dit('Descends au ras du fleuve, devant la crête : elle te portera.', 4); } } if (fl && !sur && this.ph0 > 34 && ph <= 34) j.snd.riviere(); this.ph0 = ph;
     const hs = p.y - sol(p.x, p.z), porte = !com && lit && hs < (sur ? 9 : 6.5) && h.et === 'plane' && ph > (sur ? -18 : -12) && ph < (sur ? 40 : 30) && aval > 10; if (fl && !h.surSol) { this.tF = (this.tF || 0) + dt; if (sur) this.tS = (this.tS || 0) + dt; } if (sur && !porte && !this.lac) { this.lac = 1; const c = !lit ? 'lit' : hs >= 9 ? 'haut' : h.et !== 'plane' ? h.et : ph >= 40 ? 'devant' : ph <= -18 ? 'derriere' : com ? 'combat' : 'lent'; (this.per = this.per || {})[c] = (this.per[c] || 0) + 1; } if (porte) this.lac = 0;
     const eV = -(p.x - o.x) * o.tz + (p.z - o.z) * o.tx, or = this.trace(dt, s, eV, h), Ai = (this.tS || 0) > 20 ? .4 : 1;
@@ -98,7 +98,7 @@ export class Arteres {
   }
   anime(dt, lib) {
     const j = this.j; if (j.sous) return; let ym = false; this.yeux.forEach((e, i) => { const k = e.o;  e.o = damp(e.o, e.ou ? 1 : 0, 10, dt); e.n.scale.y = .07 + .5 * e.o; e.i.scale.setScalar(Math.max(.001, e.o)); if (e.o > .1) { a.copy(j.h.pos); e.g.worldToLocal(a); a.setZ(0).normalize(); e.i.position.x = a.x * .3; e.i.position.y = a.y * .12; } if (e.k < 0 || Math.abs(k - e.o) > .0005 || e.o > .05) { e.k = 1; ym = true; e.g.updateMatrixWorld(true); this.iY[1].setMatrixAt(i, e.n.matrixWorld); this.iY[2].setMatrixAt(i, e.i.matrixWorld); } }); if (ym) this.iY[1].instanceMatrix.needsUpdate = this.iY[2].instanceMatrix.needsUpdate = true;
-    const hp = j.h.pos; for (const m of this.mach) { m.g.visible = Math.hypot(m.g.position.x - hp.x, m.g.position.z - hp.z) < 330; const o = lib ? 1 - sst(16, 50, Math.abs(ART.phase(m.s) - 4)) : 0; m.o = damp(m.o, o, 9, dt); m.h.position.y = 20 + 17 * m.o; m.q.position.y = -1 - 13 * m.o; }
+    const hp = j.h.pos; for (const m of this.mach) { m.g.visible = Math.hypot(m.g.position.x - hp.x, m.g.position.z - hp.z) < 330; const o = j.secrets && j.secrets.noir ? 1 : lib ? 1 - sst(16, 50, Math.abs(ART.phase(m.s) - 4)) : 0; m.o = damp(m.o, o, 9, dt); m.h.position.y = 20 + 17 * m.o; m.q.position.y = -1 - 13 * m.o; }
     this.po.forEach((e, i) => { const k = e.p ? 0 : 1; e.k = damp(e.k, k, 10, dt); if (Math.abs(e.s - this.s) < 260) { m4.makeRotationY(this.t * 2 + e.s).scale(c.setScalar(Math.max(.001, e.k))).setPosition(e.x); this.im.setMatrixAt(i, m4); } }); this.im.instanceMatrix.needsUpdate = true; const f = j.monde.matF.uniforms.uV; f.value = damp(f.value, .4 + .2 * j.sources.filter(s => s.et === 'libre').length, 1, dt);
   }
   rend(m) { this.max = m; for (let s = 0; s < m; s += 26) { const o = this.pt(s, 0, 0); this.j.monde.fleurit(o.x, o.z, 48, .05, false); } }
