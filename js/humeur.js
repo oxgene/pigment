@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { V3, clamp, damp, sst, teinte } from './monde.js?v=5c00f99a'; import { Ruban } from './heroine.js?v=5c00f99a';
+import * as THREE from 'three'; import { V3, clamp, damp, sst, teinte } from './monde.js?v=b70538d5'; import { Ruban } from './heroine.js?v=b70538d5';
 // Ce que la Danseuse ressent, de 0 à 1 : méfiance, colère, paix. Rien ne s'affiche : on le lit sur elle.
 const DEP = { m: .6, c: 0, p: 0 };
 export class Humeur {

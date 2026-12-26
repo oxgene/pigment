@@ -4,7 +4,7 @@ let g0 = 7; export const alea = () => (g0 = (g0 * 16807) % 2147483647) / 2147483
 const hs = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const bruit = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sst(0, 1, x - i), v = sst(0, 1, y - j); return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - v) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * v; }, fbm = (x, y) => (bruit(x, y) + bruit(x * 2.1, y * 2.1) * .5 + bruit(x * 4.3, y * 4.3) * .25) / 1.75 - .5;
 export const SOLEIL = V3(-.17, .23, -.96).normalize();
-export const U = { uO: { value: V3() }, uR: { value: -60 }, uK: { value: 0 }, uB: { value: 0 }, uS: { value: SOLEIL }, uT: { value: 0 }, uD: { value: 0 }, uV: { value: new THREE.Vector2(1, 1) } };
+export const U = { uO: { value: V3() }, uR: { value: -60 }, uK: { value: 0 }, uB: { value: 0 }, uS: { value: SOLEIL }, uT: { value: 0 }, uD: { value: 0 }, uV: { value: new THREE.Vector2(1, 1) }, uL: { value: new THREE.Vector4(0, 0, 1, 0) } };
 // ciel et brume : une seule fonction, pour que les lointains se fondent sans couture
 const CIEL = `uniform vec3 uS,uO; uniform float uR,uK,uB,uT;
 vec3 ciel(vec3 d){float h=max(d.y,0.),s=max(dot(d,uS),0.);vec3 a=mix(vec3(.5,.54,.62),vec3(.56,.66,.95),uK),b=mix(vec3(.13,.155,.21),vec3(.012,.04,.3),uK);vec3 c=mix(a,b,1.-exp(-h*3.2));return c+vec3(1.,.93,.8)*(pow(s,7.)*.34+pow(s,60.)*.7);}
@@ -21,12 +21,11 @@ export function traces(dt) { for (let i = taches.length - 1; i >= 0; i--) { cons
 // ce qui reste d'un passage à l'autre : la vallée se souvient, plus pâle
 const CT = 'pigment.trace.v1'; export const encrier = () => encre;
 export function pale(f) { taches.length = 0; for (let i = 0; i < TD.length; i++) TD[i] *= i & 1 ? 0 : f; encre = 0; sale = 1; }
-// les carrés de vallée : 40 m de côté. Peint aux six dixièmes, un carré finit tout seul et éclot d'un coup
-export const CARRES = { n: 0, total: 0, fait: new Uint8Array(384), quand: null }; const bon = (i, j) => { const x = i * 40 - 300, z = j * 40 - 460; return Math.abs(x) <= 180 && z >= -220 && z <= 300 && Math.hypot(x, z + 32) > 84; }; for (let c = 0; c < 384; c++) if (bon(c % 16, c / 16 | 0)) CARRES.total++;
-const plein = c => { const i0 = c % 16 * 16, j0 = (c / 16 | 0) * 16; let n = 0; for (let j = 1; j < 16; j += 2) for (let i = 1; i < 16; i += 2) if (TD[((j0 + j) * TL + i0 + i) * 2] > 170) n++; return n / 64; };
-let tCa = 0; export function carres(dt, muet) { tCa += dt; if (tCa < .3 && !muet) return; tCa = 0; for (let c = 0; c < 384; c++) { if (CARRES.fait[c] || !bon(c % 16, c / 16 | 0) || plein(c) < .6) continue; CARRES.fait[c] = 1; CARRES.n++; if (!muet) { const p = { x: c % 16 * 40 - 300, z: (c / 16 | 0) * 40 - 460 }; p.y = sol(p.x, p.z); teinte({ x: p.x, y: 0, z: p.z }, 31, 1, 1.2); CARRES.quand && CARRES.quand(p); } } }
+// part peinte d'un disque de vallée ; et ce qui est peint en un point
+export const couvert = (x, z, r) => { let n = 0, s = 0; for (let v = z - r; v <= z + r; v += 4) for (let u = x - r; u <= x + r; u += 4) if (Math.hypot(u - x, v - z) < r) { n++; s += peint(u, v); } return s / n; };
+export const peint = (x, z) => { const i = (x + 320) / 2.5 | 0, j = (z + 480) / 2.5 | 0; return i < 0 || j < 0 || i >= TL || j >= TH ? 0 : TD[(j * TL + i) * 2] > 150 ? 1 : 0; };
 export function garde() { try { let s = ''; for (let i = 0; i < TD.length; i += 2) s += String.fromCharCode(TD[i]); localStorage.setItem(CT, btoa(s)); } catch (_) {} }
-export function retrouve() { try { const s = atob(localStorage.getItem(CT) || ''); if (s.length === TL * TH) { for (let i = 0; i < s.length; i++) TD[i * 2] = s.charCodeAt(i); pale(1); carres(0, 1); return true; } } catch (_) {} return false; }
+export function retrouve() { try { const s = atob(localStorage.getItem(CT) || ''); if (s.length === TL * TH) { for (let i = 0; i < s.length; i++) TD[i * 2] = s.charCodeAt(i); pale(1); return true; } } catch (_) {} return false; }
 // genre : rien, GEANTE, HEROS (ailes nervurées, contre-jour), SOL (grain de terre), HERBE (touffes autour du joueur), HERBEDOS
 export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -75,7 +74,7 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       #if defined(GEANTE)||defined(HEROS)
       vT=tg;
       #endif`);
-    s.fragmentShader = D + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uM,uTr;\n#if defined(GEANTE)||defined(HEROS)\nvarying vec3 vT;\n#endif\n#ifdef TOUFFE\nvarying float vh;\n#endif\nvarying vec3 vW;uniform float uD;uniform vec2 uV;\n' + CIEL).replace('#include <color_fragment>', `
+    s.fragmentShader = D + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uM,uTr;\n#if defined(GEANTE)||defined(HEROS)\nvarying vec3 vT;\n#endif\n#ifdef TOUFFE\nvarying float vh;\n#endif\nvarying vec3 vW;uniform float uD;uniform vec2 uV;uniform vec4 uL;\n' + CIEL).replace('#include <color_fragment>', `
       // ce qui passe entre la caméra et l'héroïne s'efface, sauf le sol
       { float pr=distance(vW,cameraPosition); if(pr<uD-2.4){ vec3 nn=normalize(cross(dFdx(vW),dFdy(vW))); vec2 q=(gl_FragCoord.xy-uV*vec2(.5,.46))/uV.y; float op=max(smoothstep(.3,.62,length(q)),step(.62,nn.y)); if(op<.995&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=op) discard; } }
       vec3 cc=vColor; float hM=0.; vec3 nG=vec3(0.);
@@ -98,12 +97,12 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       #ifdef TOUFFE
       cc*=.12+1.05*vh*vh;
       #endif
-      float bo=0.,mur=0.;
+      float bo=0.,mur=0.,qS=0.;
       #ifdef SOL
       { vec3 fN=normalize(cross(dFdx(vW),dFdy(vW))); vec2 w1=vec2(vW.x*.8+vW.z*.6,vW.y); float ro=texture2D(uM,w1/11.).r*.6+texture2D(uM,w1/3.7).g*.4, st=texture2D(uM,vec2(w1.x*.006,vW.y*.085)).g; mur=1.-smoothstep(.5,.72,abs(fN.y)+(ro-.5)*.4); vec3 rc=vec3(.17,.18,.25)*(.3+1.3*ro)*(.45+1.1*st); cc=mix(cc,rc,mur); hM=mix(hM,ro,mur); }
       #endif
       float gg=dot(cc,vec3(.35,.5,.15)); float rr=distance(vW,uO), k=smoothstep(uR,uR-46.,rr), an=smoothstep(uR+5.,uR,rr)*smoothstep(uR-34.,uR,rr);
-      { vec2 tr=texture2D(uTr,(vW.xz+vec2(320.,480.))/vec2(640.,960.)).rg; float q=mix(tr.r,tr.g,smoothstep(38.,50.,vW.y)*step(length(vW.xz+vec2(0.,32.)),112.)); if(q>.01){ float n=texture2D(uM,vW.xz*.061).g*.6+texture2D(uM,vW.xz*.21).g*.4; q=smoothstep(.5,.66,q*.85+n*.42); bo=smoothstep(.02,.35,q)*(1.-smoothstep(.45,1.,q))*(1.-k); cc*=1.+.55*q*(1.-k); k=max(k,q); } }
+      { vec2 tr=texture2D(uTr,(vW.xz+vec2(320.,480.))/vec2(640.,960.)).rg; float q=mix(tr.r,tr.g,smoothstep(38.,50.,vW.y)*step(length(vW.xz+vec2(0.,32.)),112.)); if(q>.01){ float n=texture2D(uM,vW.xz*.061).g*.6+texture2D(uM,vW.xz*.21).g*.4; q=smoothstep(.5,.66,q*.85+n*.42); qS=q; bo=smoothstep(.02,.35,q)*(1.-smoothstep(.45,1.,q))*(1.-k); cc*=1.+.55*q*(1.-k); k=max(k,q); } }
       #ifdef SOL
       { float b1=texture2D(uM,vW.xz/53.).g, b2=texture2D(uM,vW.zx/87.+.4).g, tr=texture2D(uM,vec2((vW.x+vW.z)*.011,(vW.x-vW.z)*.12)).r; vec3 vi=mix(vec3(.018,.045,.36),vec3(.05,.17,.85),smoothstep(.36,.66,b1)); vi=mix(vi,vec3(.36,.55,1.),smoothstep(.54,.7,tr)*.75*exp(-distance(vW,cameraPosition)/240.)); vi=mix(vi,vec3(.01,.42,.44),smoothstep(.5,.64,b2)*.75); vi=mix(vi,vec3(.4,.03,.2),mur*.75); cc=mix(cc,vi*(.45+1.1*hM),k*.88); }
       #endif
@@ -136,6 +135,9 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       outgoingLight+=vec3(.62,.0,.03)*sang*(k*.55+uB*.35)+vec3(.35,.5,1.)*an*.9*step(0.,uR);
       #if defined(SOL)||defined(GEANTE)
       outgoingLight+=vec3(1.,.10,.42)*bo*.85;
+      #endif
+      #ifdef SOL
+      if(uL.w>.01){ float dl=distance(vW.xz,uL.xy); outgoingLight+=vec3(1.,.42,.66)*uL.w*(1.-k)*(smoothstep(1.1,.0,abs(dl-uL.z))*.4+step(dl,uL.z)*(1.-qS)*smoothstep(.3,1.,uL.w)*(.17+.1*sin(uT*4.488))); }
       #endif
       vec3 dv=vW-cameraPosition; float D=length(dv); dv/=D; float H=26.,y0=max(cameraPosition.y,-10.),dy=vW.y-y0; float it=abs(dy)<.5?exp(-y0/H):H*(exp(-y0/H)-exp(-vW.y/H))/dy;
       float f=1.-exp(-D*(.0011+.0062*clamp(it,0.,1.4))*(1.-.5*uK)); 
