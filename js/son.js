@@ -2,6 +2,7 @@
 let C, M, RV, bru, vent, gron, gg; const now = () => C.currentTime;
 const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
 export const S = {
+  get noeuds() { return C && { C, M, RV }; },
   pret: () => !!C && C.state === 'running',
   ouvre() { if (C) { C.state !== 'running' && C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; C = new A(); if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {} const co = C.createDynamicsCompressor(); co.threshold.value = -14; co.ratio.value = 5; co.connect(C.destination); M = C.createGain(); M.gain.value = .9; M.connect(co);
     const n = C.sampleRate * 3; bru = C.createBuffer(1, n, C.sampleRate); const d = bru.getChannelData(0); let b = 0; for (let i = 0; i < n; i++) { b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; }
@@ -14,9 +15,9 @@ export const S = {
   voix(v = .3, base = 55, d = 5) { if (!C) return; const t = now(); for (const [m, w] of [[1, 1], [1.5, .6], [2.01, .55], [2.99, .3], [4.02, .22]]) { const o = C.createOscillator(), p = C.createBiquadFilter(), g = C.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(base * m * .94, t); o.frequency.linearRampToValueAtTime(base * m, t + d * .4); o.detune.value = Math.random() * 14 - 7; p.frequency.setValueAtTime(140, t); p.frequency.linearRampToValueAtTime(900, t + d * .45); p.frequency.linearRampToValueAtTime(160, t + d); p.Q.value = 3; env(g, t, d * .35, v * w, d * .65); o.connect(p); p.connect(g); g.connect(M); g.connect(RV); o.start(t); o.stop(t + d + .2); } },
   note(f, v, d, r = 0) { if (!C) return; const t = now() + r; for (const [m, w] of [[1, 1], [2.76, .3], [5.4, .12]]) { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f * m; env(g, t, .004, v * w, d / m ** .5); o.connect(g); g.connect(M); g.connect(RV); o.start(t); o.stop(t + d + .1); } },
   souffle(v, f, d) { if (!C) return; const t = now(), s = C.createBufferSource(), p = C.createBiquadFilter(), g = C.createGain(); s.buffer = bru; p.type = 'bandpass'; p.Q.value = .9; p.frequency.setValueAtTime(f * .5, t); p.frequency.linearRampToValueAtTime(f, t + d * .4); p.frequency.linearRampToValueAtTime(f * .4, t + d); env(g, t, d * .25, v * 2, d * .75); s.connect(p); p.connect(g); g.connect(M); s.start(t, Math.random() * 2, d + .2); },
-  pas(v, bois) { const g = .85 + Math.random() * .3; this.coup((bois ? 120 : 82) * g, .1 * v, .06, 1.3, (bois ? 1500 : 950) * g); },
+  pas(v, bois) { const g = .85 + Math.random() * .3; this.coup((bois ? 120 : 82) * g, .17 * v, .06, 1.3, (bois ? 1500 : 950) * g); },
   saut() { this.souffle(.3, 900, .22); this.coup(130, .12, .07, .8, 1400); },
   aile() { this.souffle(.75, 520, .3); this.souffle(.3, 1900, .14); this.coup(62, .3, .16, .7, 380); },
   lame(v = 1, n = 1) { const f = [0, 2300, 2800, 1700][n] || 2300; this.souffle(.55 * v, f, .13); this.souffle(.25 * v, f * 1.9, .09); this.note(f * .92, .025 * v, .25); },
-  couleur() { [110, 164.8, 220, 277.2, 329.6, 440, 554.4, 659.3, 880].forEach((f, i) => this.note(f, .2, 4.5, i * .16)); this.voix(.3, 110, 7); }
+  couleur() { [110, 164.8, 220, 277.2, 329.6, 440, 554.4, 659.3, 880].forEach((f, i) => this.note(f, .11, 4.5, i * .16)); this.voix(.3, 110, 7); }
 };
