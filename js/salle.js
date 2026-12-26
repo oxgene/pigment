@@ -1,5 +1,5 @@
 // L'accueil à plusieurs et le plein écran, pour la page publique
-import { Liaison, nouveauCode, propre } from './liaison.js?v=80996a48';
+import { Liaison, nouveauCode, propre } from './liaison.js?v=5c00f99a';
 export function salle(RES, mot, enJeu) {
   const $ = i => document.getElementById(i), dehors = /\.github\.io$|^localhost$/.test(location.hostname); if (!dehors) return; let L = null, invite = false, t0 = 0, vus = 0;
   const seul = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, pomme = /iP(hone|od|ad)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1;

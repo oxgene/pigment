@@ -1,9 +1,9 @@
-import * as THREE from 'three'; import { V3, clamp, damp, sst, teinte } from './monde.js?v=80996a48'; import { Ruban } from './heroine.js?v=80996a48';
+import * as THREE from 'three'; import { V3, clamp, damp, sst, teinte } from './monde.js?v=5c00f99a'; import { Ruban } from './heroine.js?v=5c00f99a';
 // Ce que la Danseuse ressent, de 0 à 1 : méfiance, colère, paix. Rien ne s'affiche : on le lit sur elle.
 const DEP = { m: .6, c: 0, p: 0 };
 export class Humeur {
   constructor(sc) { this.r = [0, 1, 2].map(i => new Ruban(sc, 90, i ? 0x0d1020 : 0xd40020)); this.sil = []; this.zero(); }
-  zero() { Object.assign(this, DEP, { eto: 0, ebr: -1, fig: null, dits: {}, danses: 0 }); this.sil.length = 0; }
+  zero() { Object.assign(this, DEP, { eto: 0, ebr: -1, fig: null, dits: {}, danses: 0, vis: 0, face: 0, tour: 0, offert: 0 }); this.sil.length = 0; }
   sent(n, k = 1) { const f = { parade: [-.12, -.05, .1], parfait: [-.25, -.15, .22], vide: [.03, .09, -.04], coupee: [.05, .24, -.15], doigt: [-.6, -.3, .5], danse: [-.4, -.5, .45], fleur: [-.1, 0, .1], saute: [-.05, -.1, .12], doux: [-.05, -.06, .07] }[n]; if (!f) return; this.m = clamp(this.m + f[0] * k, 0, 1); this.c = clamp(this.c + f[1] * k, 0, 1); this.p = clamp(this.p + f[2] * k, 0, 1); if (n === 'parade' || n === 'parfait') this.eto = n === 'parfait' ? 1.3 : .8; }
   maj(dt) { this.eto = Math.max(0, this.eto - dt); this.c = Math.max(0, this.c - .035 * dt); this.m = damp(this.m, .3 + .5 * this.c, .05, dt); this.p = damp(this.p, .15, .015, dt); }
   // ---- la figure : elle dessine un grand geste dans l'air ; son sillage porte qui le suit
