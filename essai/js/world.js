@@ -1,6 +1,6 @@
-import { terrasse, pris } from './lieux.js?v=cad13fd6';
-import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=cad13fd6';
-import { flore, arbres } from './flore.js?v=cad13fd6';
+import { terrasse, pris } from './lieux.js?v=c219a0d8';
+import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=c219a0d8';
+import { flore, arbres } from './flore.js?v=c219a0d8';
 
 export const LIEUX = CT ? CT.LIEUX : REG === 2 ? { depart: [0, 415], s1: [0, 0], s2: [0, 0], s3: [0, 0], arene: [0, 0], neko: [0, 0] } : { depart: [0, 398], s1: [-45, 262], s2: [255, 20], s3: [-265, -175], arene: [0, -95], neko: [-265, -175] };
 const N = 513, H = new Float32Array(N * N);
@@ -72,6 +72,7 @@ export class Monde {
     const max = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
     this.bM = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...max, vertexShader: 'attribute vec4 aB; attribute vec2 aT; varying vec2 v; varying vec4 b; varying vec2 t; void main(){ v=position.xy*aB.z*1.22; b=aB; t=aT; gl_Position=vec4((aB.xy+v)/512.,0.,1.); }',
       fragmentShader: 'varying vec2 v; varying vec4 b; varying vec2 t; float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} void main(){ float r=b.z, d=length(v)*(1.+.30*(n(v/r*3.4+b.w)-.5))+(n(v*.33+b.w)-.5)*min(r*.3,3.); float e=clamp(t.x/t.y,0.,1.), R=r*(1.-pow(1.-e,3.)), w=min(.36*r,4.2); float k=1.-smoothstep(R-w,R,d); float x=clamp(d/r,0.,.999), ta=t.y*(1.-pow(1.-x,.3333)); float g=(1.-smoothstep(r-w,r,d))*clamp((t.x-ta)/1.05,0.,1.); gl_FragColor=vec4(k,g,0.,1.); }' })); this.bM.frustumCulled = false; this.mSc.add(this.bM);
+    this.eff = []; this.eM = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...max, blendEquation: THREE.MinEquation, uniforms: { uE: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -1, 0)) } }, vertexShader: 'varying vec2 v; void main(){ v=position.xy*512.; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'uniform vec4 uE[8]; varying vec2 v; void main(){ float k=1.; for(int i=0;i<8;i++){ vec4 e=uE[i]; if(e.z>0.){ vec2 q=v-e.xy; float a=atan(q.x,q.y); k=min(k,smoothstep(e.z-1.6,e.z+.4,length(q)+sin(a*5.+e.x)*.35+sin(a*9.+e.y)*.25)); } } gl_FragColor=vec4(k,k,0.,1.); }' })); this.eM.frustumCulled = false; this.eM.renderOrder = 9; this.eM.visible = false; this.mSc.add(this.eM);
     this.vie = new Uint8Array(256 * 256); this.neuf = true; this.blooms = []; this.ond = [0, 1, 2].map(() => ({ t: 1, dur: 1, r: 0, f: 0 })); this.terres = null;
     this.tT = new THREE.DataTexture(new Uint8Array(256 * 256), 256, 256, THREE.RedFormat); this.tT.minFilter = this.tT.magFilter = THREE.LinearFilter; this.tM = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...max, uniforms: { uT: { value: this.tT } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D uT; void main(){ float k=smoothstep(.25,.65,texture2D(uT,v).r); gl_FragColor=vec4(k,k,0.,1.); }' })); this.tM.frustumCulled = false; this.tM.visible = false; this.mSc.add(this.tM);
   }
@@ -82,13 +83,18 @@ export class Monde {
     let nv = 0; const k = 4, R = Math.max(r * .88, 2.5), i1 = Math.min(255, (x + R + HALF) / k | 0), j1 = Math.min(255, (z + R + HALF) / k | 0); for (let j = Math.max(0, (z - R + HALF) / k | 0); j <= j1; j++) for (let i = Math.max(0, (x - R + HALF) / k | 0); i <= i1; i++) { const q = j * 256 + i; if (!this.vie[q] && Math.hypot(i * k + 2 - HALF - x, j * k + 2 - HALF - z) < R) { this.vie[q] = 1; nv++; } }
     if (dur > .1 && this.surPeint) this.surPeint(x, z, r, dur, nv); return nv;
   }
+  efface(x, z, r) {
+    let nv = 0; const R = Math.max(r * .8, 2.3), i0 = Math.max(0, (x - R + HALF) / 4 | 0), j0 = Math.max(0, (z - R + HALF) / 4 | 0); for (let j = j0; j <= Math.min(255, (z + R + HALF) / 4 | 0); j++) for (let i = i0; i <= Math.min(255, (x + R + HALF) / 4 | 0); i++) { const q = j * 256 + i; if (this.vie[q] && Math.hypot(i * 4 + 2 - HALF - x, j * 4 + 2 - HALF - z) < R) { this.vie[q] = 0; nv++; } }
+    if (!nv) return 0; if (this.eff.length > 7) this.eff.shift(); this.eff.push({ x, z, r, t: 0 }); for (let i = this.blooms.length - 1; i >= 0; i--) { const b = this.blooms[i]; if (b.r < 12 && Math.hypot(b.x - x, b.z - z) < r) this.blooms.splice(i, 1); } return nv;
+  }
   vivant(x, z) { const i = (x + HALF) / 4 | 0, j = (z + HALF) / 4 | 0; return i >= 0 && j >= 0 && i < 256 && j < 256 && this.vie[j * 256 + i] === 1; }
   part() { if (!this.terres) { const l = []; for (let j = 0; j < 256; j += 2) for (let i = 0; i < 256; i += 2) if (sol(i * 4 + 2 - HALF, j * 4 + 2 - HALF) > 1) l.push(j * 256 + i); this.terres = Uint32Array.from(l); } let s = 0; for (const q of this.terres) s += this.vie[q]; return s / (this.terres.length || 1); }
   trace() { let s = ''; for (let i = 0; i < 65536; i += 8) { let o = 0; for (let b = 0; b < 8; b++) o |= this.vie[i + b] << b; s += String.fromCharCode(o); } return btoa(s); }
   retrace(t) { try { const s = atob(t || ''); if (s.length !== 8192) return false; const d = this.tT.image.data; for (let i = 0; i < 65536; i++) if (s.charCodeAt(i >> 3) >> (i & 7) & 1) { this.vie[i] = 1; d[i] = 255; } this.tT.needsUpdate = true; this.tM.visible = true; return true; } catch (e) { return false; } }
   masque(ren, dt) {
     for (let i = 0; i < 3; i++) { const o = this.ond[i], v = U.uOnd.value[i]; o.t = Math.min(o.dur, o.t + dt); const e = o.t / o.dur; v.set(o.x || 0, o.z || 0, o.r * (1 - (1 - e) ** 3), o.f * (1 - e * e)); }
-    const n = this.blooms.length; if (!n && !this.neuf && !this.tM.visible) return; const A = this.bA.array, T = this.bT.array; for (let i = 0; i < n; i++) { const b = this.blooms[i]; b.t += dt; A[i * 4] = b.x; A[i * 4 + 1] = b.z; A[i * 4 + 2] = b.r; A[i * 4 + 3] = b.s; T[i * 2] = b.dur <= .1 ? 99 : b.t; T[i * 2 + 1] = b.dur; } this.bA.needsUpdate = this.bT.needsUpdate = true; this.bG.instanceCount = n; this.bM.visible = n > 0;
+    const E = this.eff, vE = this.eM.material.uniforms.uE.value; for (let i = 0; i < 8; i++) { const e = E[i]; if (e) { e.t += dt; vE[i].set(e.x, e.z, e.r * Math.min(1, e.t / .5), 0); } else vE[i].z = -1; } this.eM.visible = E.length > 0; while (E.length && E[0].t > .8) E.shift();
+    const n = this.blooms.length; if (!n && !this.neuf && !this.tM.visible && !this.eM.visible) return; const A = this.bA.array, T = this.bT.array; for (let i = 0; i < n; i++) { const b = this.blooms[i]; b.t += dt; A[i * 4] = b.x; A[i * 4 + 1] = b.z; A[i * 4 + 2] = b.r; A[i * 4 + 3] = b.s; T[i * 2] = b.dur <= .1 ? 99 : b.t; T[i * 2 + 1] = b.dur; } this.bA.needsUpdate = this.bT.needsUpdate = true; this.bG.instanceCount = n; this.bM.visible = n > 0;
     const ac = ren.autoClear; ren.autoClear = false; ren.setRenderTarget(this.rt); if (this.neuf) { this.neuf = false; const c = ren.getClearColor(new THREE.Color()), a = ren.getClearAlpha(); ren.setClearColor(0, 1); ren.clear(); ren.setClearColor(c, a); } ren.render(this.mSc, this.mCam); ren.setRenderTarget(null); ren.autoClear = ac; this.tM.visible = false;
     for (let i = n - 1; i >= 0; i--) { const b = this.blooms[i]; if (b.dur <= .1 || b.t > b.dur + 1.1) { this.blooms[i] = this.blooms[this.blooms.length - 1]; this.blooms.pop(); } }
   }
@@ -224,7 +230,7 @@ export class Monde {
   maj(dt, hero, cam) {
     U.uT.value += dt; for (const c of this.ch) { const d = Math.max(Math.abs(cam.x - c.x), Math.abs(cam.z - c.z)), n = d < [98, 140, 210][this.q] ? 0 : d < [230, 300, 420][this.q] ? 1 : 2; c.a.visible = n === 0; c.b.visible = n === 1; c.c.visible = n === 2 && !c.noye; }
     for (const c of this.courants) { c.a = Math.min(1, c.a + dt * .35); c.m.uniforms.uA.value = c.a; }
-    for (const a of this.ascend) { a.t -= dt; a.m.uniforms.uA.value = clamp(a.t, 0, 1); } this.ascend = this.ascend.filter(a => { if (a.t > 0) return true; this.scene.remove(a.o); a.m.dispose(); return false; });
+    for (const a of this.ascend) { a.t -= dt; a.m.uniforms.uA.value = clamp(a.t, 0, 1); } for (let i = this.ascend.length - 1; i >= 0; i--) { const a = this.ascend[i]; if (!(a.t > 0)) { this.scene.remove(a.o); a.m.dispose(); this.ascend.splice(i, 1); } }
     for (const b of this.obb) if (b.mob) this.suis(b);
   }
 }

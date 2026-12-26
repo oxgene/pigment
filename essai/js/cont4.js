@@ -1,12 +1,12 @@
-import { THREE, CT, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=cad13fd6';
-import { sol, LIEUX } from './world.js?v=cad13fd6';
-import { TYPES } from './foes.js?v=cad13fd6';
-import { vif, contour } from './hero.js?v=cad13fd6';
-import { Ville } from './ville-monde.js?v=cad13fd6';
-import { VLIEUX } from './ville-lieux.js?v=cad13fd6';
-import { pose, memoire } from './ville-ombres.js?v=cad13fd6';
-import { Double } from './ville-double.js?v=cad13fd6';
-import { Signes } from './signes.js?v=cad13fd6';
+import { THREE, CT, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=c219a0d8';
+import { sol, LIEUX } from './world.js?v=c219a0d8';
+import { TYPES } from './foes.js?v=c219a0d8';
+import { vif, contour } from './hero.js?v=c219a0d8';
+import { Ville } from './ville-monde.js?v=c219a0d8';
+import { VLIEUX } from './ville-lieux.js?v=c219a0d8';
+import { pose, memoire } from './ville-ombres.js?v=c219a0d8';
+import { Double } from './ville-double.js?v=c219a0d8';
+import { Signes } from './signes.js?v=c219a0d8';
 const a = V3(), JOUR = 330, NUIT = 115, PRIX = [['relique', 6000, 'Relique'], ['masque', 9000, 'Masque'], ['ailes', 9000, 'Ailes'], ['lame', 14000, 'Lame']];
 export class Contree {
   constructor(j) {
@@ -41,7 +41,7 @@ export class Contree {
       if (l.genre === 'lampes') { if (l.g) { if (l.g.every(f => f.mort)) { if (l.g.every(f => f.hp <= 0)) { j.dit(l.texte, 5, l.titre); j.monte(l.cle, 1); } l.g = null; } else if (j.tousMorts() || d > 45) { l.g.forEach(f => f.mort || f.fini()); l.g = null; } } else if (d < 8 && dy < 4 && j.meneur) j.prog.action('v-toile', 'Lever la toile', () => { l.g = ['copie', 'duelliste', 'copie'].map((t, i) => { const f = new TYPES[t](j, l.x + (i - 1) * 5, l.z - 6, this.camp); j.foes.push(f); j.fx.gerbe(f.centre(a), [0x0c0810, 0xffb768], 24, 8); return f; }); }, 2); }
       if (l.genre === 'gardien') { if (l.f && l.f.mort && !l.fait && l.f.hp > 0) l.f = null; if (!l.f && d < 13 && dy < 5 && h.surSol && j.meneur && !j.tousMorts()) { const f = l.f = new TYPES[l.type](j, l.x, l.z - 6, { defaites: l.def || 0, vaincu: () => j.monte(l.cle, 1) }); j.foes.push(f); j.vu.carte(l.titre, 'Gardien', 3); j.snd.cri(.5); } if (l.f && !l.f.mort && j.tousMorts()) { l.def = (l.def || 0) + 1; this.lache(l); } } } }
   lache(l) { for (const f of [l.f, l.f.d2]) if (f && !f.mort) f.fini(); l.f = null; }
-  prend(l, vite) { const j = this.j; l.fait = l.vu = true; if (l.genre === 'brasero') { const [x, z, y] = l.vent; j.monde.vent(x, z, sol(x, z), y, 5.5); if (!vite) { j.fx.gerbe(a.copy(l.p).setY(l.p.y + 1.6), [0xff7a2c, 0xffd08a], 60, 12, { h: 9 }); j.snd.ressource(1); j.monde.fleurit(l.x, l.z, 18, 1.4); } } if (vite) return; if (l.gain) j.prog.butin(l.gain, l.o ? a.copy(l.p).add(V3(0, .4, 1.6)).clone() : l.p.clone()); if (l.genre !== 'souvenir') { a.copy(l.p).y += 1; j.fx.gerbe(a, [0xffb52e, 0xffffff, 0xc9152c], 30, 9, { h: 4 }); j.snd.anneau(5); j.vib(30, .6); } if (l.genre === 'gardien') { j.monde.fleurit(l.x, l.z, 40, 2.5); if (l.id === 'v-bourreau') j.dit('Il était volontaire. C’est écrit sur le billot.', 4); } j.vu.sauve(); }
+  prend(l, vite) { const j = this.j; l.fait = l.vu = true; if (l.genre === 'brasero') { const [x, z, y] = l.vent; j.monde.vent(x, z, sol(x, z), y, 5.5); if (!vite) { j.fx.gerbe(a.copy(l.p).setY(l.p.y + 1.6), [0xff7a2c, 0xffd08a], 60, 12, { h: 9 }); j.snd.ressource(1); j.monde.fleurit(l.x, l.z, 18, 1.4); } } if (vite) return; if (l.gain) j.prog.butin(l.gain, l.o ? a.copy(l.p).add(V3(0, .4, 1.6)).clone() : l.p.clone()); else { j.gagne(10); if (l.genre === 'souvenir') j.monde.fleurit(l.x, l.z, 14, 1.6); } if (l.genre !== 'souvenir') { a.copy(l.p).y += 1; j.fx.gerbe(a, [0xffb52e, 0xffffff, 0xc9152c], 30, 9, { h: 4 }); j.snd.anneau(5); j.vib(30, .6); } if (l.genre === 'gardien') { j.monde.fleurit(l.x, l.z, 40, 2.5); if (l.id === 'v-bourreau') j.dit('Il était volontaire. C’est écrit sur le billot.', 4); } j.vu.sauve(); }
   etal(l, p) { const P = this.j.prog; let m = null, b = 2; PRIX.forEach(([g, c, n], i) => { const d = Math.hypot(l.x - 2.1 + i * 1.4 - p.x, l.z - p.z); if (d < b) { b = d; m = [g, c, n, i]; } }); if (!m || (l.pris || (l.pris = {}))[m[3]]) return; P.action('v-etal' + m[3], `${m[2]}, ${m[1].toLocaleString('fr-FR')}`, () => { if (P.pigment < m[1]) { this.j.texte('Il te manque du pigment', 1.4); return; } P.pigment -= m[1]; P.sale = .1; l.pris[m[3]] = 1; P.donne(m[0], '', p.clone(), m[0] === 'relique' ? undefined : 2); this.j.snd.anneau(6); this.j.vu.sauve(); }, 1); if (!l.salue) { l.salue = 1; this.j.dit('Je ne rends pas ce que les autres ont laissé. Je le vends.', 4.5, 'Le Prêteur'); } }
   portes() { const j = this.j, p = j.h.pos; for (const q of this.V.P) { if (q.ok) continue; if (j.val['v.' + q.id]) { q.ok = true; if (this.h > 42) { j.snd.riviere(); j.secoue(.2); j.vu.sauve(); } continue; } const dx = p.x - q.x, dz = p.z - q.z, b = dx * Math.sin(q.ry) + dz * Math.cos(q.ry), c = Math.abs(dx * Math.cos(q.ry) - dz * Math.sin(q.ry)); if (Math.abs(b) > 4 || c > q.w / 2 || Math.abs(p.y - q.y) > 5) continue; if (b > 0) j.prog.action('v-porte', 'Lever la barre', () => j.monte('v.' + q.id, 1), 2); else if (!(this.tF > this.h - 6)) { this.tF = this.h; j.texte('Barrée de l’autre côté', 1.6); } } }
   but() { const j = this.j; if (this.fini) return null; const l = this.vraies.filter(s => s.et !== 'libre'); if (l.length) { if (this.faux.et !== 'libre') l.push(this.faux); let m = null, d = 1e9; for (const s of l) { const e = s.pos.distanceTo(j.h.pos) * (s.et === 'blanc' ? 1 : .3); if (e < d) { d = e; m = s; } } return { p: m.pos, y: 7, t: m.nom }; } const B = this.boss; if (B.et === 'combat') { const r = B.reflets[0]; return r ? { p: r.pos, y: 2.6, t: '' } : null; } if (j.h.pos.z > -200) return { p: this.but0, y: 9, t: 'Le palais' }; return { p: a.copy(this.V.miroir.position).clone(), y: 8, t: 'Le miroir' }; }

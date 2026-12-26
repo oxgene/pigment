@@ -1,8 +1,8 @@
-import { CT } from './core.js?v=cad13fd6';
-import { sol, LIEUX } from './world.js?v=cad13fd6';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=cad13fd6';
-import { planche } from './foes.js?v=cad13fd6';
-import { lerp, sst, rnd, dampA, wrap } from './core.js?v=cad13fd6';
+import { CT } from './core.js?v=c219a0d8';
+import { sol, LIEUX } from './world.js?v=c219a0d8';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=c219a0d8';
+import { planche } from './foes.js?v=c219a0d8';
+import { lerp, sst, rnd, dampA, wrap } from './core.js?v=c219a0d8';
 const a = V3(), b = V3(), RE = 0xc2331c;
 let G; function geos() {
   if (G) return G; G = {}; const ru = (s = 1) => [.6, 1.1, 1.4, 1.45, 1.2, .8].map((r, i) => ({ g: new THREE.CylinderGeometry(r * s, [1.1, 1.4, 1.45, 1.2, .8, .4][i] * s, .5 * s, 10, 1, true), m: M4(0, (3 - i * .5) * s, 0), c: i % 2 ? JAUNE : IVOIRE }));
@@ -29,7 +29,7 @@ export class Lieux {
   prise(L, k, p, f, act) { const o = { p, r: 1.4, loin: 60, get actif() { return act ? act() : !L.fait && L.et === 'clos'; }, centre: q => q.copy(p), nuee: f }; this.j.ess.prises.push(o); return o; }
   puits(L) { this.j.monde.vent(L.x, L.z, L.p.y, L.p.y + 92, 4.5); if (L.pu) L.pu.scale.y = .3; }
   ouvre(L) { const j = this.j; if (L.et === 'ouvert') return; L.et = 'ouvert'; j.snd.sceau(); j.fx.gerbe(a.copy(L.p).setY(L.p.y + 2), [JAUNE, IVOIRE, TURQ], 40, 12, { h: 5 }); j.monde.fleurit(L.x, L.z, 26, 1.6); }
-  fini(L) { const j = this.j; if (L.fait) return; L.fait = true; if (L.gain) { j.prog.butin(L.gain, a.copy(L.p).setY(L.p.y + 1.5).clone()); j.snd.source(); } j.evt('lieu', L); j.vu.sauve(); }
+  fini(L) { const j = this.j; if (L.fait) return; L.fait = true; if (L.gain) { j.prog.butin(L.gain, a.copy(L.p).setY(L.p.y + 1.5).clone()); j.snd.source(); } else { j.gagne(10); j.monde.fleurit(L.x, L.z, 16, 2); j.fx.gerbe(a.copy(L.p).setY(L.p.y + 1.5), [JAUNE, 0xffffff, TURQ], 24, 8, { h: 4 }); } j.evt('lieu', L); j.vu.sauve(); }
   gardien(L, type) { const j = this.j, h = j.h, d = h.pos.distanceTo(L.p); if (L.f) { if (L.f.mort) { if (L.f.hp <= 0) this.fini(L); L.f = null; L.te = 6; } else if (d > 95 || h.et === 'mort') { for (const f of j.foes) if (f.camp === L.k && !f.mort) f.fini(); L.f = null; L.te = 3; } return; } if (L.te <= 0 && d < 34 && Math.abs(h.pos.y - L.p.y) < 30 && j.ct.boss.et !== 'combat') { L.k = { pos: L.p, n: 1 }; L.f = new TYPES[type](j, L.x, L.z, L.k); j.foes.push(L.f); j.vu.carte(L.titre, type === 'reine' ? 'Ses nuées ne lui obéissent plus que par peur' : 'Il portait ton masque avant toi', 3.5); j.snd.cri(.6); } }
   maj(dt) {
     const j = this.j, h = j.h; this.t += dt; for (const L of this.l) { L.te = Math.max(0, L.te - dt); const d2 = L.p.distanceToSquared(h.pos); if (L.ob.length && (d2 < 40000) !== L.vis) { L.vis = !L.vis; for (const o of L.ob) if (o !== L.gr) o.visible = L.vis; L.gr && (L.gr.visible = L.vis && !L.fait); } if (d2 > 14000 && !L.f) continue;

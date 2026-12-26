@@ -1,9 +1,9 @@
-import { THREE, U, GLSL, V3, M4, TAU, REG, CT, CONTREES, clamp, lerp, damp, rnd, merge, petale } from './core.js?v=cad13fd6';
-import { sol, LIEUX } from './world.js?v=cad13fd6';
-import { vif, contour } from './hero.js?v=cad13fd6';
-import { TYPES } from './foes.js?v=cad13fd6';
-import * as O from './objets.js?v=cad13fd6';
-import { emb, trait } from './emblemes.js?v=cad13fd6';
+import { THREE, U, GLSL, V3, M4, TAU, REG, CT, CONTREES, clamp, lerp, damp, rnd, merge, petale } from './core.js?v=c219a0d8';
+import { sol, LIEUX } from './world.js?v=c219a0d8';
+import { vif, contour } from './hero.js?v=c219a0d8';
+import { TYPES } from './foes.js?v=c219a0d8';
+import * as O from './objets.js?v=c219a0d8';
+import { emb, trait } from './emblemes.js?v=c219a0d8';
 const $ = i => document.getElementById(i), a = V3(), b = V3(), a0 = V3(), num = n => Math.round(n).toLocaleString('fr-FR').replace(/ |,/g, ' ');
 const NOMR = { 1: 'La Houle', 2: 'Les Artères' }, GEN = ['lame', 'masque', 'ailes'], SLOT = { lame: 'Lame', masque: 'Masque', ailes: 'Ailes' };
 
@@ -142,7 +142,7 @@ export class Progres {
     for (let i = this.sols.length - 1; i >= 0; i--) { const o = this.sols[i]; o.t += dt; o.k.rotation.y += dt * 1.5; const D = Math.hypot(o.x - p.x, o.z - p.z), s = Math.min(1, o.t * 2.2); if (o.don && o.t > 3.5 && D < 70 && h.et !== 'mort') { const k = Math.min(1, dt * 14 / Math.max(D, .5)); o.x += (p.x - o.x) * k; o.z += (p.z - o.z) * k; o.y += (p.y - o.y) * Math.min(1, k * 2); o.m.position.x = o.x; o.m.position.z = o.z; } o.m.position.y = o.y + Math.sin(Math.min(1, o.t * 1.6) * Math.PI) * 2.2 + Math.sin(this.temps * 2 + i) * .08 + .15; o.m.scale.setScalar(1.15 * s); if (o.t > .7 && D < 2.6 && Math.abs(o.y - p.y) < 4 && h.et !== 'mort' && h.surSol) this.prend(o); } this.distribue(dt);
     if (this.perte && this.perte.reg === REG) { if (!this.pm) this.tacheM(); const q = this.pm; q.rotation.y += dt * .3; const t = this.perte.p; if (Math.hypot(t[0] - p.x, t[2] - p.z) < 3.2 && Math.abs(t[1] - p.y) < 5 && h.et !== 'mort') { const n = this.perte.n; this.perte = null; this.tacheM(); this.pigment += n; this.sale = .1; j.snd.parfait(); j.vib(40, .7); j.fx.gerbe(a.copy(p).setY(p.y + 1), [0xff2f86, 0xffffff, 0xffb52e], 50, 11); j.texte(`${num(n)} de pigment repris`, 1.8); } }
     for (const k of this.rod) { if (k.ok) continue; const D = Math.hypot(k.x - p.x, k.z - p.z); if (!k.l && !(j.art && j.art.r.et === 'combat') && D < 36 && p.y - sol(k.x, k.z) < 20) k.l = k.t.map((t, i) => { const f = new TYPES[t](j, k.x + Math.sin(i * 2.1) * 3, k.z + Math.cos(i * 2.1) * 3, k); j.foes.push(f); return f; }); else if (k.l && k.l.every(f => f.mort && f.hp <= 0)) { k.ok = true; k.l = null; } else if (k.l && (D > 85 || h.et === 'mort')) { k.l.forEach(f => f.mort || f.fini()); k.l = null; } }
-    if (h.surSol && h.et !== 'mort' && h.att <= 0) { const s = this.source(); if (s && !j.foes.some(f => !f.mort && f.pos.distanceTo(p) < 24)) this.action('repos', 'Se reposer', () => this.repos(s), 1); }
+    if (h.surSol && h.et !== 'mort' && h.att <= 0) { const s = this.source(); if (s && !j.foes.some(f => !f.mort && f.pos.distanceTo(p) < 24)) this.action('repos', this.pigment >= this.cout ? 'Grandir' : 'Se reposer', () => this.repos(s), 1); }
     if (this.sale > 0 && (this.sale -= dt) <= 0) { if (j.vu && h.et !== 'mort') j.vu.sauve(); else this.sale = .5; }
   }
   tacheM() { if (this.pm) { this.pm.removeFromParent(); this.pm = null; } if (!this.perte || this.perte.reg !== REG) return; if (!this.mP) { this.mP = colonne(0xff2f86, .9); this.mF = new THREE.MeshBasicMaterial({ color: 0xff2f86, side: 2, polygonOffset: true, polygonOffsetFactor: -2 }); } const G = this.pm = new THREE.Group(), c = new THREE.Mesh(gPerte, this.mP); c.renderOrder = 8; G.add(c); for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(gFlaque, this.mF); m.rotation.y = i * TAU / 7; m.scale.setScalar(.8 + (i % 3) * .28); G.add(m); } G.position.fromArray(this.perte.p).y += .25; this.j.scene.add(G); }

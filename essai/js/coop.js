@@ -1,10 +1,10 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=cad13fd6';
-import { sol, LIEUX, ART } from './world.js?v=cad13fd6';
-import { TYPES } from './foes.js?v=cad13fd6';
-import { Heros } from './hero.js?v=cad13fd6';
-import { LAMES } from './objets.js?v=cad13fd6';
-import { geoLame } from './progres.js?v=cad13fd6';
-import { Salle } from './salle.js?v=cad13fd6';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=c219a0d8';
+import { sol, LIEUX, ART } from './world.js?v=c219a0d8';
+import { TYPES } from './foes.js?v=c219a0d8';
+import { Heros } from './hero.js?v=c219a0d8';
+import { LAMES } from './objets.js?v=c219a0d8';
+import { geoLame } from './progres.js?v=c219a0d8';
+import { Salle } from './salle.js?v=c219a0d8';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
 const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|fin|fini5|pos)$/;
@@ -31,7 +31,7 @@ export class Coop {
   get h() { return this.j.h; }
   branche() {
     const j = this.j, me = this, h = j.h;
-    j.joueurs = () => me.present ? [h, me.f.h] : [h];
+    const seul = [h], deux = [h, null]; j.joueurs = () => { if (!me.present) return seul; deux[1] = me.f.h; return deux; };
     j.isole = () => { if (!me.present) return h; const f = me.f.h, d = q => { let m = 1e9; for (const s of j.sources) if (s.et === 'libre') m = Math.min(m, s.pos.distanceTo(q.pos)); return m; }; return f.et === 'mort' || f.abs ? h : h.et === 'mort' ? f : d(f) > d(h) ? f : h; };
     j.tousMorts = () => j.joueurs().every(q => q.et === 'mort' && !(q.aterre > 0));
     j.proche = p => { let m = h, d = 1e9; for (const q of j.joueurs()) if (q.et !== 'mort' && !q.abs) { const e = q.pos.distanceToSquared(p); if (e < d) { d = e; m = q; } } return m; };
@@ -108,7 +108,7 @@ export class Coop {
   lisV(v) { return v && v.isVector3 ? { p: [r2(v.x), r2(v.y), r2(v.z)] } : typeof v === 'number' ? Math.round(v * 1000) / 1000 : v === undefined || typeof v === 'object' || typeof v === 'function' ? null : v; }
   boss() { const j = this.j; return [j.boss, j.boss2].filter(Boolean); }
 
-  de(id, p) { if (id !== this.idA) { this.idA = id; this.recu = 0; this.tR = undefined; this.dec = null; this.ech.length = 0; this.lie = false; } this.recoit(p); }
+  de(id, p) { if (id !== this.idA) { if (this.lie && !this.j.meneur && !this.j.pars) this.prendsLaSuite(); /* il recharge : le monde ne reste pas figé en l'attendant */ this.idA = id; this.recu = 0; this.tR = undefined; this.dec = null; this.ech.length = 0; this.lie = false; } this.recoit(p); }
   recoit(p) {
     if (!p || p.V !== 2 || !fini(p.t) || !this.j) return; const j = this.j, T = this.T = this.heure();
     this.salle.voit(p); if (p.d || p.M || !this.salle.prete) return; if (p.z || p.a) { this.dort = true; this.vu = T; if (this.lie && !j.meneur) this.prendsLaSuite(); return; } this.dort = false;
@@ -144,7 +144,7 @@ export class Coop {
     else if (y === 'a') this.appelle(d);
     else if (y === 'x') this.suisPorte(d[0], d[1]);
   }
-  peins(q, vite) { const F = this.j.monde.fait; for (let i = F.length - 1; i >= 0; i--) if (Math.abs(F[i][0] - q[0]) < 4 && Math.abs(F[i][1] - q[1]) < 4 && F[i][2] >= q[2] - 2) return; this.j.monde.fleurit(q[0], q[1], clamp(q[2], 1, 900), vite ? .6 : clamp(q[3] || 1, .1, 14)); }
+  peins(q, vite) { if (q[2] < 0) { this.j.peinture && this.j.peinture.efface(q[0], q[1], clamp(-q[2], 2, 9), false); return; } const F = this.j.monde.fait; for (let i = F.length - 1; i >= 0; i--) if (Math.abs(F[i][0] - q[0]) < 4 && Math.abs(F[i][1] - q[1]) < 4 && F[i][2] >= q[2] - 2) return; this.j.monde.fleurit(q[0], q[1], clamp(q[2], 1, 900), vite ? .6 : clamp(q[3] || 1, .1, 14)); }
 
   valeurs() { const j = this.j, V = j.vu, l = {}; j.sources.forEach((s, i) => { if (s.et === 'libre') l['s' + i] = 1; }); V.CAMPS.forEach((k, i) => { if (k.ok) l['c' + i] = 1; }); V.rivieres.forEach((k, i) => { if (k.fait) l['r' + i] = 1; }); V.fleurs.forEach((k, i) => { if (k.pris) l['f' + i] = 1; }); if (j.vic && REG === 1) l.w = 1; if (j.vic2 && REG === 1) l.W = 1; if (j.art) { l.m = Math.floor((j.art.max || 0) / 10) * 10; if (j.art.r.choix) l.y = j.art.r.choix; } for (const k in j.val) l['k:' + k] = j.val[k]; return l; }
   compare() { if (!this.j.vu || this.j.cine === 'titre') return; const l = this.valeurs(); for (const k in l) if (!(this.va[k] >= l[k])) { this.va[k] = l[k]; if (!k.startsWith('k:')) this.dis('v', [k, l[k]]); } }

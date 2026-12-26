@@ -1,13 +1,18 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=cad13fd6';
-import { sol, ART, LIEUX } from './world.js?v=cad13fd6';
-import { TYPES } from './foes.js?v=cad13fd6';
-import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=cad13fd6';
-import './gardiens.js?v=cad13fd6';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=c219a0d8';
+import { sol, ART, LIEUX } from './world.js?v=c219a0d8';
+import { TYPES } from './foes.js?v=c219a0d8';
+import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=c219a0d8';
+import './gardiens.js?v=c219a0d8';
 const a = V3(), b = V3(), OR = 0xffb52e, ROUGE = 0xff1f4b;
 const mP = new THREE.Matrix4(), qP = new THREE.Quaternion(), eP = new THREE.Euler(), vP = V3(), sP = V3(), mP4 = (x, y, z, rx, ry, rz, s) => mP.compose(vP.set(x, y, z), qP.setFromEuler(eP.set(rx, ry, rz)), sP.set(s, s, s)); // la même matrice resservie : setMatrixAt en fait une copie
 export const matL = () => peint(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { brut: 1, voir: .85, rim: '.10,.12,.22', frag: 'float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)), sa=(mx-mn)/max(mx,.02)*smoothstep(.10,.35,mx); vec3 pa=mix(vec3(.20,.19,.25),vec3(.90,.87,.81),smoothstep(.03,.4,mx)); diffuseColor.rgb=mix(pa,diffuseColor.rgb,max(M,smoothstep(.45,.7,sa))); diffuseColor.rgb*=.86+.28*fb(vWp.xz*.6+vWp.y*.9);' });
 const COMPO = { 1: [null, null, ['goutte', 'guetteur', 'goutte'], ['ecorce', 'goutte'], ['masque', 'nuee'], null, ['belier'], ['ecorce', 'masque'], ['veilleuse', 'goutte', 'goutte', 'ecorce'], ['belier', 'nuee'], ['guetteur', 'pantin', 'guetteur'], ['veilleuse', 'pantin', 'nuee']] };
-const HEX = c => '#' + c.toString(16).padStart(6, '0'), $ = s => document.getElementById(s);
+const hex = {}, HEX = c => hex[c] || (hex[c] = '#' + c.toString(16).padStart(6, '0')), $ = s => document.getElementById(s);
+const formes = {}, forme = type => {
+  const x = new Path2D(), P = (...p) => { p.forEach(([u, v], i) => i ? x.lineTo(u, v) : x.moveTo(u, v)); x.closePath(); };
+  if (type === 'ruine') P([-1, 1], [-1, -.8], [-.4, -.8], [-.4, 1], [.4, 1], [.4, -.4], [1, -.4], [1, 1]); else if (type === 'camp') P([-1, 1], [-1, -.2], [-.5, -1], [0, -.2], [.5, -1], [1, -.2], [1, 1]); else if (type === 'grotte') { x.arc(0, .3, 1, Math.PI, 0); x.closePath(); } else if (type === 'tour') P([-.5, 1], [-.35, -.5], [-.9, -1], [.9, -1], [.35, -.5], [.5, 1]); else if (type === 'stele') P([-.5, 1], [-.4, -1], [.5, -.8], [.5, 1]); else if (type === 'gardien' || type === 'porteur') P([-.9, -.7], [0, -1.1], [.9, -.7], [.7, .4], [0, 1.2], [-.7, .4]); else if (type === 'source') { for (let i = 0; i < 6; i++) { const t = i * TAU / 6; x.moveTo(0, 0); x.quadraticCurveTo(Math.cos(t - .5), Math.sin(t - .5), Math.cos(t) * 1.2, Math.sin(t) * 1.2); x.quadraticCurveTo(Math.cos(t + .5), Math.sin(t + .5), 0, 0); } } else P([0, -1], [.9, 0], [0, 1], [-.9, 0]);
+  return x;
+};
 
 class Lieu {
   constructor(S, d) {
@@ -55,7 +60,7 @@ class Lieu {
     if (d.type === 'stele' && D < 4.6 && Math.abs(dy) < 5) this.monte(3);
     if (d.type === 'fresque' && this.c.distanceTo(q.pos) < 7) this.monte(3);
     if (d.type === 'tour' && D < 6.5 && dy > this.haut - 1 && dy < this.haut + 9) this.monte(3);
-    if (d.type === 'autel') { const k = d.petit ? .7 : 1; for (let i = 0; i < 2; i++) { this.ici((i ? 5.5 : -5.5) * k, 0, 0, a); const on = j.joueurs().some(o => Math.hypot(o.pos.x - a.x, o.pos.z - a.z) < 2.4 && Math.abs(o.pos.y - d.y) < 3); if (on && this.pl[i] < .9) { j.snd.anneau(i * 3 + 2); j.fx.onde(a.x, d.y + .4, a.z, 5, i ? 0x19dcc9 : 0xff2f86, .6); } this.pl[i] = on ? 1 : Math.max(0, this.pl[i] - dt / 1.5); if (this.pl[i] > 0 && dh < 60 && (this.pt = (this.pt || 0) - dt) <= 0) { this.pt = .08; j.fx.gerbe(a.setY(d.y + .8), [i ? 0x19dcc9 : 0xff2f86], 2, 4 * this.pl[i], { g: -5 }); } } if (this.pl[0] > 0 && this.pl[1] > 0) this.monte(3); }
+    if (d.type === 'autel') { const k = d.petit ? .7 : 1; for (let i = 0; i < 2; i++) { this.ici((i ? 5.5 : -5.5) * k, 0, 0, a); let on = false; for (const o of j.joueurs()) if (Math.hypot(o.pos.x - a.x, o.pos.z - a.z) < 2.4 && Math.abs(o.pos.y - d.y) < 3) on = true; if (on && this.pl[i] < .9) { j.snd.anneau(i * 3 + 2); j.fx.onde(a.x, d.y + .4, a.z, 5, i ? 0x19dcc9 : 0xff2f86, .6); } this.pl[i] = on ? 1 : Math.max(0, this.pl[i] - dt / 1.5); if (this.pl[i] > 0 && dh < 60 && (this.pt = (this.pt || 0) - dt) <= 0) { this.pt = .08; j.fx.gerbe(a.setY(d.y + .8), [i ? 0x19dcc9 : 0xff2f86], 2, 4 * this.pl[i], { g: -5 }); } } if (this.pl[0] > 0 && this.pl[1] > 0) this.monte(3); }
   }
   rappel(dt, D, gr) {
     if (this.d.qui || this.S.sansRappel) return; const d = this.d, q = this.j.proche(this.pos), M = gr ? mesures(d) : null; if (D > d.r + 14) return;
@@ -64,7 +69,7 @@ class Lieu {
   }
   coffre() { const G = geoCoffre(), g = this.cg = new THREE.Group(); g.position.copy(this.c); g.position.y = Math.max(this.pos.y, this.d.type === 'grotte' ? 0 : sol(this.c.x, this.c.z)); g.rotation.y = this.d.cap; g.scale.setScalar(1.25); const m = new THREE.Mesh(G.bas, this.S.mat); m.castShadow = true; this.ch = new THREE.Mesh(G.haut, this.S.mat); this.ch.position.set(0, 1, -.55); this.cf = new THREE.Mesh(G.fl, this.S.mat); g.add(m, this.ch, this.cf); this.j.scene.add(g); }
   trace(dt, dh, et) {
-    const but = this.S.L.find(l => l.id === this.d.vers); if (!but) return; if (!this.im) { const n = this.n = Math.min(40, Math.round(Math.hypot(but.pos.x - this.pos.x, but.pos.z - this.pos.z) / 7)); this.im = new THREE.InstancedMesh(this.S.gT, this.S.mT, n + 6); this.im.frustumCulled = false; this.j.scene.add(this.im); this.P = Array.from({ length: n }, (_, i) => { const k = i / n, x = lerp(this.pos.x, but.pos.x, k) + Math.sin(i * .7 + this.d.i) * 6 * Math.sin(k * Math.PI), z = lerp(this.pos.z, but.pos.z, k) + Math.cos(i * .6) * 6 * Math.sin(k * Math.PI); return V3(x, Math.max(1.5, sol(x, z)) + .15, z); }); }
+    const but = this.vB || (this.vB = this.S.L.find(l => l.id === this.d.vers)); if (!but) return; if (!this.im) { const n = this.n = Math.min(40, Math.round(Math.hypot(but.pos.x - this.pos.x, but.pos.z - this.pos.z) / 7)); this.im = new THREE.InstancedMesh(this.S.gT, this.S.mT, n + 6); this.im.frustumCulled = false; this.j.scene.add(this.im); this.P = Array.from({ length: n }, (_, i) => { const k = i / n, x = lerp(this.pos.x, but.pos.x, k) + Math.sin(i * .7 + this.d.i) * 6 * Math.sin(k * Math.PI), z = lerp(this.pos.z, but.pos.z, k) + Math.cos(i * .6) * 6 * Math.sin(k * Math.PI); return V3(x, Math.max(1.5, sol(x, z)) + .15, z); }); }
     const v = dh < 420 || but.pos.distanceTo(this.j.h.pos) < 200; this.im.visible = v && et < 3; if (et < 3 && but.et >= 2) return this.monte(3); if (!this.im.visible) return; if ((this.rt = (this.rt || 0) - dt) > 0) return; this.rt = .05; this.k = damp(this.k || 5, et >= 2 ? this.n : 5, 1.4, .05); this.fu = damp(this.fu === undefined ? 1 : this.fu, et >= 2 ? .3 : 1, 1.4, .05); let i = 0; for (; i < this.n; i++) { const p = this.P[i], q = this.P[Math.min(this.n - 1, i + 1)], on = i < this.k, s = on ? 1.5 + .5 * Math.sin(this.t * 4 - i * .7) : 0; this.im.setMatrixAt(i, mP4(p.x, p.y + .2, p.z, 1.15, Math.atan2(q.x - p.x, q.z - p.z), 0, s)); } for (let e = 0; e < 6; e++) { const s = (3 + e * .9) * clamp((this.j.cam.position.distanceTo(this.pos) - 5) / 14, .12, 1); this.im.setMatrixAt(i + e, mP4(this.pos.x, this.P[0].y + e * 3.2, this.pos.z, .1 * Math.sin(this.t + e), this.t * .4 + e * 1.1, .12 * Math.sin(this.t * 1.3 + e), s * .8 * this.fu)); } this.im.instanceMatrix.needsUpdate = true;
   }
 }
@@ -101,9 +106,8 @@ export class Secrets {
     const f = this.tous().filter(l => l.d.type !== 'trace' && l.d.genre !== 'marchand'), ok = f.filter(l => l.et >= 3).length; if (!this.sel) { this.ct.textContent = 'Carte'; this.cp.textContent = `${ok} lieu${ok > 1 ? 'x' : ''} rendu${ok > 1 ? 's' : ''} sur ${f.length}. La terre en couleur protège la nuit. Touche un signe pour y poser un repère.`; }
   }
   signe(x, X, Y, type, et, col, r) {
-    x.save(); x.translate(X, Y); x.lineWidth = 5; x.strokeStyle = '#0d0c24'; x.fillStyle = et >= 3 ? '#fff' : et >= 2 ? HEX(col) : '#0d0c24'; x.beginPath(); const P = (...p) => { p.forEach(([u, v], i) => i ? x.lineTo(u * r, v * r) : x.moveTo(u * r, v * r)); x.closePath(); };
-    if (type === 'ruine') P([-1, 1], [-1, -.8], [-.4, -.8], [-.4, 1], [.4, 1], [.4, -.4], [1, -.4], [1, 1]); else if (type === 'camp') P([-1, 1], [-1, -.2], [-.5, -1], [0, -.2], [.5, -1], [1, -.2], [1, 1]); else if (type === 'grotte') { x.arc(0, .3 * r, r, Math.PI, 0); x.closePath(); } else if (type === 'tour') P([-.5, 1], [-.35, -.5], [-.9, -1], [.9, -1], [.35, -.5], [.5, 1]); else if (type === 'stele') P([-.5, 1], [-.4, -1], [.5, -.8], [.5, 1]); else if (type === 'gardien' || type === 'porteur') P([-.9, -.7], [0, -1.1], [.9, -.7], [.7, .4], [0, 1.2], [-.7, .4]); else if (type === 'source') { for (let i = 0; i < 6; i++) { const t = i * TAU / 6; x.moveTo(0, 0); x.quadraticCurveTo(Math.cos(t - .5) * r, Math.sin(t - .5) * r, Math.cos(t) * r * 1.2, Math.sin(t) * r * 1.2); x.quadraticCurveTo(Math.cos(t + .5) * r, Math.sin(t + .5) * r, 0, 0); } } else P([0, -1], [.9, 0], [0, 1], [-.9, 0]);
-    x.stroke(); x.fill(); if (et < 2) { x.fillStyle = '#fff'; x.font = '800 ' + r * 1.7 + 'px Syne,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 0, r * .1); } x.restore();
+    x.save(); x.translate(X, Y); x.lineWidth = 5; x.strokeStyle = '#0d0c24'; x.fillStyle = et >= 3 ? '#fff' : et >= 2 ? HEX(col) : '#0d0c24'; const t = formes[type] || (formes[type] = forme(type)); x.lineWidth = 5 / r; x.scale(r, r); x.stroke(t); x.fill(t); x.scale(1 / r, 1 / r);
+    if (et < 2) { x.fillStyle = '#fff'; x.font = '800 ' + r * 1.7 + 'px Syne,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 0, r * .1); } x.restore();
   }
   touche(X, Y, r) { let m = null, d = 44 / (r.width / 680); for (const l of [...this.tous().filter(l => l.et >= 1 && l.d.type !== 'trace'), ...this.j.sources]) { const e = Math.hypot(this.px(l.pos.x) - X, this.px(l.pos.z) - Y); if (e < d) { d = e; m = l; } } if (!m) { this.pin = null; this.sel = null; this.dessine(); return; } this.sel = m; this.pin = m.pos.clone(); const v = m.d ? m.et : 2; this.pinT = v >= 2 ? (m.d ? m.d.nom : m.nom) : 'Aperçu'; this.ct.textContent = this.pinT; this.cp.textContent = (m.d ? ['', 'Quelque chose, là-bas.', 'Pas encore rendu.', 'Rendu.'][v] : m.et === 'libre' ? 'Libre.' : 'Encore blanche.') + ' ' + Math.round(m.pos.distanceTo(this.j.h.pos)) + ' m. Le repère est posé.'; this.j.snd.menu(1); this.dessine(); }
   hud(dt) {

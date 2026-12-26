@@ -1,10 +1,10 @@
-import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=cad13fd6';
-import { sol } from './world.js?v=cad13fd6';
-import { vif } from './hero.js?v=cad13fd6';
-import { TYPES } from './foes.js?v=cad13fd6';
-import { Plaine } from './gardiens.js?v=cad13fd6';
-import { matL } from './secrets.js?v=cad13fd6';
-import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=cad13fd6';
+import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=c219a0d8';
+import { sol } from './world.js?v=c219a0d8';
+import { vif } from './hero.js?v=c219a0d8';
+import { TYPES } from './foes.js?v=c219a0d8';
+import { Plaine } from './gardiens.js?v=c219a0d8';
+import { matL } from './secrets.js?v=c219a0d8';
+import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=c219a0d8';
 const a = V3(), b = V3(), NO = 0x08070e, IV = 0xfaf6ee, RO = 0xf0305a, ROUGE = 0xff1f4b, OR = 0xffb52e;
 export const JOUR = 360, ANNONCE = 20, NUIT = 150;
 const AN = REG === 1 || REG === 2 || !!(CT && CT.nuit); // une contrée 3 à 5 qui veut ce cycle écrit nuit: true dans son regN.js
@@ -62,11 +62,11 @@ export class Survie {
     this.j = j; j.survie = this; this.t = 0; this.n = 0; this.dit = {}; this.ex = 0; this.mortN = false; this.pale = 0; this.tues = 0; this.so = 0; this.tS = 3; this.cN = {}; this.pasN = 0; if (!AN) return;
     this.col = SITES[REG] ? new Colline(j) : null; this.lum = j.scene.children.filter(l => l.isLight).map(l => ({ l, i: l.intensity, c: l.color.clone() })); this.froid = new THREE.Color(0x8fa4ff);
     const m0 = j.snd.mode; j.snd.mode = m => m0.call(j.snd, j.nuit > .5 && (m === 'calme' || m === 'combat') ? this.ch && !this.ch.mort && this.ch.dh < 60 ? 'traque' : 'nuit' : m);
-    j.suit('nuit', () => this.t + this.n * 1000, v => { const n = Math.floor(v / 1000), t = v - n * 1000; if (n !== this.n || Math.abs(t - this.t) > 2) { this.n = n; this.t = t; } });
+    j.suit('nuit', () => this.t + this.n * 1000, v => { const n = Math.floor(v / 1000), t = v - n * 1000; if (n !== this.n || Math.abs(t - this.t) > 2) { if (n > this.n) this.veille = 0; this.n = n; this.t = t; } });
     const st = document.createElement('style'); st.textContent = '#cad{position:absolute;right:calc(170px + env(safe-area-inset-right));top:calc(20px + env(safe-area-inset-top));width:34px;height:34px;opacity:0;transition:opacity .6s}#cad.on{opacity:1}#cad svg{width:34px;height:34px;overflow:visible;filter:drop-shadow(0 1px 3px #0008)}#froid{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 26px #e8eeff;transition:opacity .5s}'; document.head.append(st);
     const f = this.fr = document.createElement('div'); f.id = 'froid'; const c = this.cd = document.createElement('div'); c.id = 'cad'; c.innerHTML = '<svg viewBox="-20 -20 40 40"><circle r="15" fill="#0d0c2499"/><circle id="caA" r="15" fill="none" stroke="#ffb52e" stroke-width="4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)" stroke-linecap="round"/><path id="caP" d="M0-8C5-3 6 1 0 8C-6 1-5-3 0-8z" fill="#ffb52e"/></svg>'; const H = document.getElementById('hud'); H.prepend(f); H.append(c); this.cA = c.querySelector('#caA'); this.cP = c.querySelector('#caP');
   }
-  get lance() { return this.j.sources.some(s => s.et === 'libre'); }
+  get lance() { for (const s of this.j.sources) if (s.et === 'libre') return true; return false; }
   libre() { const j = this.j; if (!AN || !this.lance || j.ecran || j.tube) return false; if (j.boss && !['erre', 'paix'].includes(j.boss.et)) return false; if (j.boss2 && ['combat', 'cours', 'chute'].includes(j.boss2.et)) return false; if (j.ess && j.ess.et === 'cours' || j.mar && j.mar.et === 'cours') return false; if (this.t < JOUR && j.sources.some(s => s.et === 'combat') || j.secrets && j.secrets.noir) return false; return true; }
   abri(x, z) { const M = this.j.monde; if (!M.vivant(x, z)) return false; let n = 0; for (let i = 0; i < 8; i++) if (M.vivant(x + Math.sin(i * TAU / 8) * 6, z + Math.cos(i * TAU / 8) * 6)) n++; return n > 4; }
   une(k, t, d = 4) { if (this.dit[k]) return false; this.dit[k] = 1; this.j.dit(t, d); return true; }
@@ -79,8 +79,8 @@ export class Survie {
   maj(dt) {
     if (!AN || this.j.treve > 0) return; const j = this.j, h = j.h, M = j.monde, sauf = this.sauf = this.abri(h.pos.x, h.pos.z); this.actif = this.libre();
     if (this.actif) { const t0 = this.t; this.t += dt; const pas = s => t0 < s && this.t >= s;
-      if (pas(JOUR - ANNONCE)) { j.texte('Le jour baisse', 3); j.snd.cri(.25); this.une('an', 'La nuit vient. Peins large, maintenant : ta couleur sera ton abri.', 5); }
-      if (pas(JOUR)) { this.mortN = false; this.pale = this.tues = this.rode = this.dort = 0; this.eff = false; this.vC = 1; this.bout = 0; this.rv = undefined; this.gl = 0; this.ex = -4; j.texte('Nuit blanche', 3); j.snd.cri(.6); j.secoue(.3); j.kick(6); if (!this.dit.n1) this.une('n1', sauf ? 'La couleur te tient. Dehors, quelque chose cherche.' : 'Tu es à découvert. Frappe : chaque coup peint ton abri.', 5); }
+      if (pas(JOUR - ANNONCE)) { j.texte('Le jour baisse', 3); j.snd.cri(.25); this.une('an', 'La nuit vient. Peins large autour de toi : chaque pas de couleur affaiblira ce qui arrive.', 5); }
+      if (pas(JOUR)) { this.mortN = false; this.pale = this.tues = this.rode = this.dort = 0; this.eff = false; this.vC = 1; { const g = j.peinture ? j.peinture.large(h.pos.x, h.pos.z) : 0; this.grand = g; if (g > .15) { this.vC = 1 - .4 * clamp((g - .15) / .6, 0, 1); this.une('gr', 'Ta couleur est large. Il la sent, et il faiblit déjà.', 4); } } this.bout = 0; while (this.bout < 3 && this.vC <= [.78, .56, .34][this.bout]) this.bout++; this.rv = undefined; this.gl = 0; this.ex = -4; j.texte('Nuit blanche', 3); j.snd.cri(.6); j.secoue(.3); j.kick(6); if (!this.dit.n1) this.une('n1', sauf ? 'La couleur te tient. Dehors, quelque chose cherche.' : 'Tu es à découvert. Frappe : chaque coup peint ton abri.', 5); }
       if (this.t >= JOUR + NUIT) this.fin(); }
     const T = this.t, noir = j.secrets && j.secrets.noir, cible = Math.max(noir ? .92 : 0, sst(JOUR - 14, JOUR + 2, T) * (1 - sst(JOUR + NUIT - 7, JOUR + NUIT, T))); j.nuit = this.actif || cible === 0 || noir ? damp(j.nuit, cible, 2.5, dt) : j.nuit; if (j.nuit < .002) j.nuit = 0; const N = j.nuit; if (j.vu) j.vu.U.uNuit.value = N; for (const q of this.lum) { q.l.intensity = q.i * (1 - N * .1); q.l.color.copy(q.c).lerp(this.froid, N * .75); }
     if (this.col) { const k = clamp((T - JOUR) / (NUIT - 8), 0, 1); if (T < JOUR && this.kT !== this.n || T >= JOUR) { this.kT = T < JOUR ? this.n : -1; this.colL = this.col.pose(this.n, k); } const g = this.col.g.position, d = Math.hypot(h.pos.x - g.x, h.pos.z - g.z); if (this.colL > .3 && d < 170) { const s = Math.floor(k * 260 / Math.PI); if (s !== this.pasN) { this.pasN = s; j.snd.pasGeant(clamp(1 - d / 170, 0, 1) * .6); if (d < 80) j.secoue(.22); } if (d < 130) this.une('mar', 'La colline. Elle s’est levée.', 4); } if (d < 9.5 && h.surSol && h.pos.y > g.y + 12 && !j.val.colline) j.monte('colline', 1); }

@@ -1,8 +1,8 @@
-import { sol } from './world.js?v=cad13fd6';
-import { planche } from './foes.js?v=cad13fd6';
-import { Ruban } from './fx.js?v=cad13fd6';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, OR, ROUGE, COUL, TYPES, bx, pet, tour, tube, vif, porte } from './essaim-outils.js?v=cad13fd6';
-import { lerp, sst, rnd } from './core.js?v=cad13fd6';
+import { sol } from './world.js?v=c219a0d8';
+import { planche } from './foes.js?v=c219a0d8';
+import { Ruban } from './fx.js?v=c219a0d8';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, OR, ROUGE, COUL, TYPES, bx, pet, tour, tube, vif, porte } from './essaim-outils.js?v=c219a0d8';
+import { lerp, sst, rnd } from './core.js?v=c219a0d8';
 const a = V3(), b = V3(), c = V3(), d = V3(), e_ = V3(), UP = V3(0, 1, 0), M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Quaternion(), RE = 0xc2331c;
 const LON = 184, PAS = 2, NS = 23, ESP = 8, COL = 45, RAN = 6;
 class Agrafe {
@@ -76,8 +76,8 @@ export class GrandeTraine {
     const j = this.j, L = j.h, h = j.proche(this.tete), hv = h.vel || Z0, ph = this.phase; if (this.ac !== this.acV) { this.acV = this.ac; this.neuf = true; } this.ta += dt; this.pause = Math.max(0, (this.pause || 0) - dt); const n0 = this.neuf; this.neuf = false; const dT = this.tete.distanceTo(h.pos), sur = this.dessus; this.tS -= sur ? dt * .25 : dt; this.tH = sur ? 0 : (this.tH || 0) + dt;
     if (this.cachee && !j.foes.some(f => f.camp === this.camp && !f.mort)) { this.cachee = false; j.texte('Son masque est seul', 1.6); }
     if (this.ac === 'rode') { this.regard = damp(this.regard, ph === 3 ? 1 : 0, 2, dt); if (!j.meneur || j.tousMorts() || this.pause > 0) return;
-      this.tSol = h.surSol && !h.sup ? (this.tSol || 0) + dt : 0; if (this.tS <= 0 && !sur && dT < 170) { this.tS = ph === 3 ? 21 : 24; this.entre('gonfle'); return; } if (this.tSol > 4) { this.tSol = 0; this.entre('ecrase'); return; }
-      const att = ph === 3 ? 1.7 : 2.3; if (this.ta > att && !sur && j.jeton(this)) { this.nA++; if (ph === 3) this.entre(this.nA % 3 === 1 ? 'recule' : this.nA % 3 === 2 ? 'plumes' : 'claque'); else { const q = this.proche(e_).distanceTo(h.pos); this.entre(q < 26 && this.nA % 2 ? 'claque' : 'plumes'); } } }
+      this.tSol = h.surSol && !h.sup ? (this.tSol || 0) + dt : 0; if (this.tS <= 0 && !sur && dT < 170) { this.tS = ph === 3 ? 18 : 20; this.entre('gonfle'); return; } if (this.tSol > 4) { this.tSol = 0; this.entre('ecrase'); return; }
+      const att = (ph === 3 ? 1.5 : 1.95) + Math.min(.6, .3 * (this.defaites || 0)); /* elle presse ; chaque défaite lui rend un peu de lenteur */ if (this.ta > att && !sur && j.jeton(this)) { this.nA++; if (ph === 3) this.entre(this.nA % 3 === 1 ? 'recule' : this.nA % 3 === 2 ? 'plumes' : 'claque'); else { const q = this.proche(e_).distanceTo(h.pos); this.entre(q < 26 && this.nA % 2 ? 'claque' : 'plumes'); } } }
     else if (this.ac === 'plumes') { // or : une volée de plumes, à parer, à renvoyer ou à faire avaler par la nuée
       if (n0) { j.snd.pret(); j.de(this.tete).arme(); this.or = 1; } this.regard = damp(this.regard, 1, 4, dt); this.tI = 1 - clamp(this.ta / 1, 0, 1); if (this.ta > 1) { const nb = ph === 3 ? 13 : 9; if (this.np === undefined) this.np = 0; while (this.np < nb && this.ta > 1 + this.np * .07) { const s = ph === 3 ? this.tete : this.seg[(this.np * 2 + 1) % NS].p; b.copy(h.pos).setY(h.pos.y + 1).sub(s); const T = b.length() / 36; b.addScaledVector(hv, T * .85).normalize(); const an = (this.np / (nb - 1) - .5) * (ph === 3 ? 1.1 : .5), x = b.x; b.x = x * Math.cos(an) + b.z * Math.sin(an); b.z = b.z * Math.cos(an) - x * Math.sin(an); if (s.distanceTo(h.pos) < 130) j.fx.tir(s, b.multiplyScalar(36), { h: .8, l: 5, s: 1.6, c: OR }); if (this.np % 3 === 0) j.de(s).tir(); this.np++; } if (this.np >= nb) { this.np = undefined; this.or = 0; this.entre('rode'); } } }
     else if (this.ac === 'claque') { // rouge : tout son flanc se tend, puis claque ; il faut s'en écarter

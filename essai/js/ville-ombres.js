@@ -1,7 +1,7 @@
-import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=cad13fd6';
-import { sol } from './world.js?v=cad13fd6';
-import { TYPES } from './foes.js?v=cad13fd6';
-import { tire } from './ville-parade.js?v=cad13fd6';
+import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=c219a0d8';
+import { sol } from './world.js?v=c219a0d8';
+import { TYPES } from './foes.js?v=c219a0d8';
+import { tire } from './ville-parade.js?v=c219a0d8';
 export const Etre = Object.getPrototypeOf(TYPES.masque); const a = V3(), b = V3(), c = V3();
 const N = 0x17111a, N2 = 0x2c1a22, RO = 0xc9152c, RS = 0x7d0c1b, IV = 0xf4e8d4, OR = 0xe8a83c, CE = 0xb9aeb0, AC = 0xe9eef5, BO = 0x4a2622;
 let M = null; export const pose = m => M = m; // le maçon de la ville : murs et toits, pour marcher juste

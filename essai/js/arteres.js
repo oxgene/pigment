@@ -1,9 +1,10 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=cad13fd6';
-import { sol, ART, LIEUX } from './world.js?v=cad13fd6';
-import { vif } from './hero.js?v=cad13fd6';
-import { Rieur } from './rieur.js?v=cad13fd6';
-import { Bras } from './arteres-lieux.js?v=cad13fd6';
-import { Pouls } from './arteres-pouls.js?v=cad13fd6';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=c219a0d8';
+import { sol, ART, LIEUX } from './world.js?v=c219a0d8';
+import { vif } from './hero.js?v=c219a0d8';
+import { Rieur } from './rieur.js?v=c219a0d8';
+import { Bras } from './arteres-lieux.js?v=c219a0d8';
+import { Pouls } from './arteres-pouls.js?v=c219a0d8';
+import { Trouvailles } from './arteres-trouvailles.js?v=c219a0d8';
 const a = V3(), b = V3(), c = V3(), d1 = V3(), m4 = new THREE.Matrix4(), NOIR = 0x0c0710, ROUGE = 0xff2a44;
 const cal0 = (j, p) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < 30);
 const PAL = [['pigment pur', 40, 'Le pigment pur'], ['or', 45, 'L’or'], ['argent', 54, 'L’argent']];
@@ -29,7 +30,7 @@ export class Arteres {
       const g = new THREE.TubeGeometry(this.cu, 90, 5.2, 12, false), N = g.attributes.position.count, co = new Float32Array(N * 3), z = new THREE.Color(); for (let i = 0; i < N; i++) { const r = Math.floor(i / 13), t = i % 13; z.set((t + r) % 12 < 1 ? 0xffb52e : r % 6 < 2 ? 0xff2a44 : r % 2 ? 0x8a0d26 : 0x6b0a20); co[i * 3] = z.r; co[i * 3 + 1] = z.g; co[i * 3 + 2] = z.b; } g.setAttribute('color', new THREE.BufferAttribute(co, 3)); this.tu = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })); this.tu.visible = false; sc.add(this.tu);
       const cils = merge([{ g: new THREE.TorusGeometry(5.4, .8, 7, 26), c: 0x0c0710 }, ...Array.from({ length: 11 }, (_, i) => ({ g: petale(2.6, .8, .2, 5), m: M4(Math.cos(i / 11 * TAU) * 5.6, Math.sin(i / 11 * TAU) * 5.6, .2, 0, 0, i / 11 * TAU - Math.PI / 2), c: i % 3 ? 0xf1e3c6 : ROUGE }))]), trou = new THREE.CircleGeometry(5, 26), mT = new THREE.MeshBasicMaterial({ color: 0x1a0410 }); this.lu = new THREE.MeshBasicMaterial({ color: 0xffb52e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
       this.bo = [P, Q].map((q, i) => { const o = new THREE.Group(); o.position.copy(q.x); o.rotation.y = q.an; o.add(new THREE.Mesh(cils, mat), new THREE.Mesh(trou, mT)); if (!i) { const l = new THREE.Mesh(new THREE.RingGeometry(4.6, 9.5, 30), this.lu); l.position.z = .4; o.add(l); } sc.add(o); return o; }); this.cP = P.x; }
-    this.r = new Rieur(j); this.paliers = [30, 345, 660, 1005, 1320]; this.bras = new Bras(this); this.po2 = new Pouls(this);
+    this.r = new Rieur(j); this.paliers = [30, 345, 660, 1005, 1320]; this.bras = new Bras(this); this.po2 = new Pouls(this); this.tr = new Trouvailles(this);
   }
   dents(l) { const g = new THREE.InstancedMesh(l[0].g, this.mat, l.length); l.forEach((e, i) => g.setMatrixAt(i, e.m)); g.frustumCulled = false; return g; }
   capillaire(dt) {
@@ -70,7 +71,7 @@ export class Arteres {
   }
   milieu(d) { const j = this.j, n = j.sources.filter(s => s.et === 'libre').length; return n > 0 && !j.sources.some(s => s.et === 'combat' || s.et === 'pret') && this.r.et === 'dort' && (n === 2 || n < 3 && !this.br && this.s > d.arret && this.s < d.arret + 90); }
   maj(dt) {
-    const j = this.j, h = j.h, p = h.pos, lib = j.sources.some(s => s.et === 'libre'); this.t += dt; U.uFar.value = 1.15; if (j.cine || h.et === 'mort') { this.bras.maj(dt); this.anime(dt, lib); return; }
+    const j = this.j, h = j.h, p = h.pos, lib = j.sources.some(s => s.et === 'libre'); this.t += dt; this.tr.maj(dt); U.uFar.value = 1.15; if (j.cine || h.et === 'mort') { this.bras.maj(dt); this.anime(dt, lib); return; }
     const I = this.ic = ART.ici(p.x, p.z); this.po2.maj(dt, I); this.bras.maj(dt); if (this.r.ventre) { this.surf = 0; this.r.colle(dt); this.anime(dt, lib); return; } this.br = I.br; if (I.br) return this.dansBras(dt, I, lib); const q = this.ou(), s = q.s, av = this.s; this.s = s; const y0 = ART.y(s);
     const R = this.r; if (R.et === 'dort' && j.sources.every(q => q.et === 'libre') && !(j.secrets && j.secrets.noir) && s > ART.L - 95 && !(this.ch >= 0) && (this.att = (this.att || 0) + dt) > 3) { R.eveille(); j.eveilR && j.eveilR(); const o = this.pt(ART.L - 62, 0, 5); j.repos = [o.x, o.y, o.z]; this.pal = 1e4; } R.colle(dt);
     for (const k of this.paliers) if (s > k + 4 && s < k + 60 && (+this.pal || 0) < k && p.y > y0) { this.pal = k; const o = this.pt(k + 12, 0, 5); j.repos = [o.x, o.y, o.z]; j.vu && j.vu.sauve(); }

@@ -1,6 +1,8 @@
-import { THREE, U, CLE, REG, PAL, TAU, clamp, damp, lerp } from './core.js?v=cad13fd6';
-import { sol } from './world.js?v=cad13fd6';
-import { Qualite, NIVEAUX } from './qualite.js?v=cad13fd6';
+import { THREE, U, CLE, REG, PAL, TAU, clamp, damp, lerp } from './core.js?v=c219a0d8';
+import { sol } from './world.js?v=c219a0d8';
+import { Qualite, NIVEAUX } from './qualite.js?v=c219a0d8';
+import { mZ } from './gardiens.js?v=c219a0d8';
+const LOURDS = new Set(['cloche', 'jumelle', 'pale', 'reine', 'juge', 'bourreau', 'jumeaux', 'blancD', 'blancG', 'blancC', 'blancO', 'copie']); // les grands se préparent pendant leur entrée
 const tmp = new THREE.Vector3();
 export class Rendu {
   constructor(j, ren, cam, soleil, W, Q, taille, SND) {
@@ -18,7 +20,17 @@ export class Rendu {
   front(dt) { const F = this.fr; if (!F || F.t >= F.dur) return; F.t += dt; const e = Math.min(1, F.t / F.dur), R = F.r * (1 - (1 - e) ** 3), C = this.cam, X = C.position.x, Z = C.position.z, k = C.matrixWorld.elements, vue = Math.atan2(-k[8], -k[10]), dans = Math.hypot(X - F.x, Z - F.z) < R; F.n += dt * 40; while (F.n >= 1) { F.n--; const a = (dans ? vue : Math.atan2(X - F.x, Z - F.z)) + (Math.random() - .5) * Math.min(TAU, 80 / (R + 4) + .5), x = F.x + Math.sin(a) * R, z = F.z + Math.cos(a) * R, d = Math.hypot(x - X, z - Z), y = sol(x, z); if (y < 1 || d > 150) continue; tmp.set(x, y + .6, z); this.j.fx.gerbe(tmp, PAL.eclats, 2, 3, { h: 7, g: 3, l: 2.2, s: 1 + d * .022 }); } }
   sentier() { const j = this.j, h = j.h, p = h.pos; if (!h.surSol || j.nuit > .4 || j.cine || h.et === 'mort') { this.pX = p.x; this.pZ = p.z; return; } const d = Math.hypot(p.x - this.pX, p.z - this.pZ); if (!(d < 40)) { this.pX = p.x; this.pZ = p.z; } else if (d > 1.7) { this.pX = p.x; this.pZ = p.z; j.monde.fleurit(p.x, p.z, 2.7, .4, false); if (h.vel && !j.monde.vieux) j.fx.leve(p.x, p.z, 1.2, .16); } }
   sauve(S) { S['tr' + REG] = this.j.monde.trace(); } charge(S) { const t = S['tr' + REG]; if (t) this.j.monde.retrace(t); }
-  prepare() { try { this.ren.compile(this.j.scene, this.cam); } catch (e) { console.warn(e); } }
+  prepare() {
+    const j = this.j, V = j.vu, l = [], ote = [], vus = new Set(), mats = f => j.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) f(m); }); try {
+      mats(m => vus.add(m));
+      const T = new Set(['chasseur']); for (const c of V.CAMPS) for (const t of c.t) T.add(t); for (const s of V.sources) for (const v of s.vagues || []) for (const t of v) T.add(t);
+      for (const t of T) if (V.TYPES[t] && !LOURDS.has(t)) try { const f = new V.TYPES[t](j, 0, 0, null); l.push(f); if (l.length === 1 && f.couronne) { f.eq = .5; f.couronne(.001); } } catch (e) {}
+      const z = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mZ()); j.scene.add(z); ote.push(z); const n = j.monde.ascend.length; j.monde.vent(0, 0, -90, -80, 1, 0); for (const a of j.monde.ascend.splice(n)) ote.push(a.o); const c = j.monde.courants.length; j.monde.courant([[0, -90, 0], [0, -90, 9], [0, -90, 18]]); ote.push(j.scene.children[j.scene.children.length - 1]); j.monde.courants.length = c;
+      mats(m => { if (!vus.has(m)) m.dispose = () => {}; }); // un exemplaire de chaque reste en mémoire : jeté, il emporterait son programme
+      this.ren.compile(j.scene, this.cam); this.retient();
+    } catch (e) { console.warn(e); } for (const f of l) try { f.fini(); } catch (e) {} for (const o of ote) j.scene.remove(o);
+  }
+  retient() { const L = this.ren.info.programs; if (!L || L.length === this.nP) return; for (const p of L) if (!p.garde) { p.garde = true; p.usedTimes++; } this.nP = L.length; }
   avant(dt) {
     if ((this.tR = (this.tR || 0) - dt) <= 0) { this.tR = .4; const p = this.j.h.pos; this.SND.refuge(this.j.monde.vivant(p.x, p.z)); }
     this.sentier(); this.front(dt); const n = U.uNuit.value = Math.abs(U.uNuit.value - (this.j.nuit || 0)) < .004 ? this.j.nuit || 0 : damp(U.uNuit.value, this.j.nuit || 0, 3, dt), J = this.jour, s = this.soleil, h = this.hemi;
@@ -26,7 +38,7 @@ export class Rendu {
   }
   image(dt) {
     const { ren, cam, j } = this, M = j.monde; if ((this.tS -= dt) <= 0) { this.tS = .1; cam.updateMatrixWorld(); for (const q of M.semis) q.maj(cam); if (M.semisA) M.semisA.maj(cam); }
-    M.masque(ren, dt); if (this.nI++ % this.niv.ombre === 0) ren.shadowMap.needsUpdate = true; ren.info.autoReset = false; ren.info.reset(); ren.render(j.scene, cam); this.tri = ren.info.render.triangles; this.des = ren.info.render.calls;
+    M.masque(ren, dt); if (this.nI++ % this.niv.ombre === 0) ren.shadowMap.needsUpdate = true; ren.info.autoReset = false; ren.info.reset(); ren.render(j.scene, cam); this.retient(); this.tri = ren.info.render.triangles; this.des = ren.info.render.calls;
     const sh = this.soleil.shadow; if (sh.map && U.uOmb.value !== sh.map.texture) { U.uOmb.value = sh.map.texture; U.uOmbM.value = sh.matrix; }
   }
   mesure(d, actif) {
