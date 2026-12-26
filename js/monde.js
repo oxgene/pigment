@@ -12,11 +12,22 @@ float grain(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+fract(uT))*4375
 // herbe : place du joueur, souffle de la géante et onde des chocs, heure, carte des hauteurs
 export const UH = { uH: { value: V3() }, uG: { value: V3() }, uTe: { value: 0 }, uAlt: { value: null } };
 export const MAILLE = { value: null };
+// la trace : ce que l'héroïne a touché garde sa couleur. Deux étages (sol, dos de la géante), une case tous les 2,5 m
+const TL = 256, TH = 384, TD = new Uint8Array(TL * TH * 2); export const TRACE = { value: new THREE.DataTexture(TD, TL, TH, THREE.RGFormat, THREE.UnsignedByteType) }; TRACE.value.magFilter = TRACE.value.minFilter = THREE.LinearFilter; TRACE.value.needsUpdate = true;
+const taches = []; let sale = 0, tTr = 0, encre = 0;
+function depose(x, z, e, r, f) { const u = (x + 320) / 2.5 - .5, v = (z + 480) / 2.5 - .5, q = r / 2.5 + 1, i0 = Math.max(0, Math.ceil(u - q)), i1 = Math.min(TL - 1, Math.floor(u + q)), j0 = Math.max(0, Math.ceil(v - q)), j1 = Math.min(TH - 1, Math.floor(v + q)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = clamp((q - Math.hypot(i - u, j - v)) / Math.max(1, q * .5), 0, 1) * 255 * f, k = (j * TL + i) * 2 + e; if (n > TD[k]) { encre += n - TD[k]; TD[k] = n; sale = 1; } } }
+export const teinte = (p, r, f = 1, d = 0) => { const e = p.y > 45 && Math.hypot(p.x, p.z + 32) < 112 ? 1 : 0; if (d) taches.push({ x: p.x, z: p.z, e, r, f, d, t: 0 }); else depose(p.x, p.z, e, r, f); };
+export function traces(dt) { for (let i = taches.length - 1; i >= 0; i--) { const q = taches[i]; q.t += dt; const k = Math.min(1, q.t / q.d); depose(q.x, q.z, q.e, q.r * (1 - (1 - k) ** 3), q.f); if (k >= 1) taches.splice(i, 1); } tTr += dt; if (sale && tTr > .05) { TRACE.value.needsUpdate = true; sale = tTr = 0; } }
+// ce qui reste d'un passage à l'autre : la vallée se souvient, plus pâle
+const CT = 'pigment.trace.v1'; export const encrier = () => encre;
+export function pale(f) { taches.length = 0; for (let i = 0; i < TD.length; i++) TD[i] *= i & 1 ? 0 : f; encre = 0; sale = 1; }
+export function garde() { try { let s = ''; for (let i = 0; i < TD.length; i += 2) s += String.fromCharCode(TD[i]); localStorage.setItem(CT, btoa(s)); } catch (_) {} }
+export function retrouve() { try { const s = atob(localStorage.getItem(CT) || ''); if (s.length === TL * TH) { for (let i = 0; i < s.length; i++) TD[i * 2] = s.charCodeAt(i); pale(.6); return true; } } catch (_) {} return false; }
 // genre : rien, GEANTE, HEROS (ailes nervurées, contre-jour), SOL (grain de terre), HERBE (touffes autour du joueur), HERBEDOS
 export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U); s.uniforms.uM = MAILLE; Object.assign(s.uniforms, UH); const D = genre ? `#define ${genre}\n` + (/HERBE/.test(genre) ? '#define TOUFFE\n' : '') : '';
+    Object.assign(s.uniforms, U); s.uniforms.uM = MAILLE; s.uniforms.uTr = TRACE; Object.assign(s.uniforms, UH); const D = genre ? `#define ${genre}\n` + (/HERBE/.test(genre) ? '#define TOUFFE\n' : '') : '';
     s.vertexShader = D + s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\n#if defined(GEANTE)||defined(HEROS)\nattribute vec3 tg;varying vec3 vT;\n#endif\n#ifdef TOUFFE\nattribute vec4 ih;uniform vec3 uH,uG;uniform float uTe;uniform sampler2D uAlt;varying float vh;\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef TOUFFE
       { float r1=ih.z,r2=ih.w; vec3 b; float t=0.; float ec=1.;
@@ -40,7 +51,7 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       #if defined(GEANTE)||defined(HEROS)
       vT=tg;
       #endif`);
-    s.fragmentShader = D + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uM;\n#if defined(GEANTE)||defined(HEROS)\nvarying vec3 vT;\n#endif\n#ifdef TOUFFE\nvarying float vh;\n#endif\nvarying vec3 vW;uniform float uD;uniform vec2 uV;\n' + CIEL).replace('#include <color_fragment>', `
+    s.fragmentShader = D + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uM,uTr;\n#if defined(GEANTE)||defined(HEROS)\nvarying vec3 vT;\n#endif\n#ifdef TOUFFE\nvarying float vh;\n#endif\nvarying vec3 vW;uniform float uD;uniform vec2 uV;\n' + CIEL).replace('#include <color_fragment>', `
       // ce qui passe entre la caméra et l'héroïne s'efface, sauf le sol
       { float pr=distance(vW,cameraPosition); if(pr<uD-2.4){ vec3 nn=normalize(cross(dFdx(vW),dFdy(vW))); vec2 q=(gl_FragCoord.xy-uV*vec2(.5,.46))/uV.y; float op=max(smoothstep(.3,.62,length(q)),step(.62,nn.y)); if(op<.995&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=op) discard; } }
       vec3 cc=vColor; float hM=0.; vec3 nG=vec3(0.);
@@ -50,7 +61,7 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       { vec3 tx=texture2D(uM,vT.xy).rgb; float gros=texture2D(uM,vT.xy*.23+.37).r; cc*=cc;
         if(gv>1.5){ hM=tx.b; float cou=texture2D(uM,vec2(vT.y*.03,vT.x*.42)).r; cc=mix(vec3(.045,.042,.05)*(.5+2.5*hM),cc*(.3+.95*hM)*(.68+.4*smoothstep(.3,.66,cou)),smoothstep(.34,.46,hM)); }
         else if(gv>.5){ hM=tx.g; cc*=.3+1.4*hM; }
-        else { hM=tx.r; cc*=(.25+1.45*hM)*(.4+1.1*smoothstep(.36,.7,gros))*mix(.46,.8,mon); }
+        else { hM=tx.r; cc*=(.25+1.45*hM)*(.4+1.1*smoothstep(.36,.7,gros))*mix(.2,.62,mon); }
         if(gv<.5||gv>1.5){ float no=texture2D(uM,vW.xz*.043+vW.y*.021).g*.65+tx.g*.35, mo=smoothstep(.5,.66,fN.y*.62+no*.62-(gv>1.5?.3:0.)); cc=mix(cc,vec3(.1,.15,.34)*(.35+1.3*no),mo*.92); hM=mix(hM,no,mo); } }
       #endif
       #ifdef HEROS
@@ -64,6 +75,7 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       cc*=.12+1.05*vh*vh;
       #endif
       float gg=dot(cc,vec3(.35,.5,.15)); float rr=distance(vW,uO), k=smoothstep(uR,uR-46.,rr), an=smoothstep(uR+5.,uR,rr)*smoothstep(uR-34.,uR,rr);
+      { vec2 tr=texture2D(uTr,(vW.xz+vec2(320.,480.))/vec2(640.,960.)).rg; float q=mix(tr.r,tr.g,smoothstep(38.,50.,vW.y)*step(length(vW.xz+vec2(0.,32.)),112.)); if(q>.01){ float n=texture2D(uM,vW.xz*.061).g*.6+texture2D(uM,vW.xz*.21).g*.4; q=smoothstep(.5,.66,q*.85+n*.42); cc*=1.+.55*q*(1.-k); k=max(k,q); } }
       float sang=step(.3,cc.r-cc.g); diffuseColor.rgb*=mix(vec3(gg)*vec3(.95,.98,1.06),cc,k);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       #ifdef TOUFFE
       normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
