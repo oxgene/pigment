@@ -1,5 +1,5 @@
 // L'héroïne : squelette, poses calculées, robe et ailes à ressort, traînées. Aucun geste enregistré : tout suit l'état du jeu.
-import * as THREE from 'three'; import { V3, clamp, damp, sst, wrap, TAU, MATH } from './monde.js?v=9c4cff9c'; import { OS, NV, NI, ECH, DON } from './heroine-corps.js?v=9c4cff9c';
+import * as THREE from 'three'; import { V3, clamp, damp, sst, wrap, TAU, MATH } from './monde.js?v=1179939d'; import { OS, NV, NI, ECH, DON } from './heroine-corps.js?v=1179939d';
 const GEO = (() => { const b = atob(DON), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer), f = () => new Float32Array(NV * 3), p = f(), n = f(), c = f(), t = f(), si = new Uint16Array(NV * 4), sw = new Float32Array(NV * 4); let o = 0; for (let i = 0; i < NV; i++, o += 28) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = v.getInt16(o + k * 2, true) * ECH; n[i * 3 + k] = v.getInt8(o + 8 + k) / 127; c[i * 3 + k] = v.getUint8(o + 12 + k) / 255; t[i * 3 + k] = v.getInt8(o + 16 + k) / 127; } let s = 0; for (let k = 0; k < 4; k++) { si[i * 4 + k] = v.getUint8(o + 20 + k); s += sw[i * 4 + k] = v.getUint8(o + 24 + k); } for (let k = 0; k < 4; k++) sw[i * 4 + k] /= s; } const id = new Uint16Array(NI); for (let i = 0; i < NI; i++, o += 2) id[i] = v.getUint16(o, true); const g = new THREE.BufferGeometry(); for (const [k, a, m] of [['position', p, 3], ['normal', n, 3], ['color', c, 3], ['tg', t, 3], ['skinIndex', si, 4], ['skinWeight', sw, 4]]) g.setAttribute(k, new THREE.BufferAttribute(a, m)); g.setIndex(new THREE.BufferAttribute(id, 1)); return g; })();
 // une traînée : une bande qui suit deux points et s'efface
 export class Ruban {
@@ -45,7 +45,10 @@ export class Heroine {
       mix('avantD', L(-1.1, -.12)); mix('mainD', 0); s('lame', L(.4, 1.35)); if (sol && !E.roule) { mix('cuisseG', -.85); mix('tibiaG', .75); mix('cuisseD', .45); mix('tibiaD', .35); py -= .1 * w; } tr = t < .19 ? 1 : 0;
     } else if (!E.elan) s('lame', .5);
     // les ailes se replient pendant le coup : on voit la lame
-    if (at && at.n < 4 && at.t < .3) { wk = 34; for (let i = 0; i < 4; i++) this.aile(i, -.35 - i * .3, 1.2, tps); }
+    if (at && at.n === 4 && (plane || pique)) { px = .3; s('cuisseG', -.75); s('tibiaG', .9); s('cuisseD', .1); s('tibiaD', .6); }
+    if (at && at.t < .3) { wk = 34; for (let i = 0; i < 4; i++) this.aile(i, -.35 - i * .3, 1.2, tps); }
+    // la vraie chute : ailes arrachées vers le haut, membres et robe qui battent
+    if (!sol && !pique && !at && !(E.recu > 0) && !(E.bat > 0) && vy < -11) { const m = sst(-11, -22, vy); px = px * (1 - m) - .45 * m; wk = 26; k = 26; C.forEach((c, i) => { const d = i ? -1 : 1, o = Math.sin(tps * 19 + i * 2.1) * m; s('cuisse' + c, -.7 * m + .16 * o, 0, d * .22); s('tibia' + c, .8 * m + .3 * o); s('bras' + c, -2.1 * m, 0, d * (.6 + .16 * o)); s('avant' + c, -.4 + .3 * o); }); s('tete', .3 * m); for (let i = 0; i < 4; i++) this.aile(i, .95 + i * .1 + .09 * Math.sin(tps * 31 + i * 1.7) * m, 1.25 * m + .13 * Math.sin(tps * 37 + i * 2.3) * m, tps); }
     // la main vers le doigt tendu
     if (E.tend && !at) { s('brasD', plane ? -2.5 : -1.5, 0, -.1); s('avantD', -.08); s('mainD', -.25); }
     // touchée : le corps se plie autour du choc dès la première image, puis se rouvre

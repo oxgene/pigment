@@ -1,11 +1,11 @@
-import * as THREE from 'three'; import { V3, clamp, damp, sst, wrap, TAU, Amas, goutte, arbre, alea, entre, fbm, sol, MAT, MATG, MAILLE, herbeDos, GEO } from './monde.js?v=9c4cff9c'; import { PIECES, DONNEES } from './geante.js?v=9c4cff9c';
+import * as THREE from 'three'; import { V3, clamp, damp, sst, wrap, TAU, Amas, goutte, arbre, alea, entre, fbm, sol, MAT, MATG, MAILLE, herbeDos, GEO } from './monde.js?v=1179939d'; import { PIECES, DONNEES } from './geante.js?v=1179939d';
 // Relevée sur la sculpture DANSE MASK, en pixels de la photo
 const K = .19, PX = l => l.map(([x, y]) => [(x - 320) * K, (470 - y) * K]);
 const NOIR = [.022, .024, .034], BLANC = [.82, .8, .76], ROUGE = [.8, .015, .06], TERRE = [.1, .14, .4], HAUT = 62, FOND = -82;
 // ---- les pièces taillées dans Blender (art/geante.py)
 { const b = atob(DONNEES), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); let o = 0; for (const [nom, n, m, s] of PIECES) { const p = new Float32Array(n * 3), no = new Float32Array(n * 3), c = new Float32Array(n * 3), t = new Float32Array(n * 3); for (let i = 0; i < n; i++, o += 20) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = v.getInt16(o + k * 2, true) * s; no[i * 3 + k] = v.getInt8(o + 8 + k) / 127; c[i * 3 + k] = v.getUint8(o + 12 + k) / 255; } t[i * 3] = v.getInt16(o + 16, true) / 700; t[i * 3 + 1] = v.getInt16(o + 18, true) / 700; t[i * 3 + 2] = v.getInt16(o + 6, true); } const id = new Uint32Array(m); for (let i = 0; i < m; i++, o += 4) id[i] = v.getUint32(o, true); const g = GEO[nom] = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('tg', new THREE.BufferAttribute(t, 3)); g.setIndex(new THREE.BufferAttribute(id, 1)); } }
 const taillee = nom => { const m = new THREE.Mesh(GEO[nom], MATG); m.castShadow = m.receiveShadow = true; return m; };
-MAILLE.value = new THREE.TextureLoader().load('geante.webp?v=9c4cff9c'); MAILLE.value.wrapS = MAILLE.value.wrapT = THREE.RepeatWrapping; MAILLE.value.anisotropy = 4;
+MAILLE.value = new THREE.TextureLoader().load('geante.webp?v=1179939d'); MAILLE.value.wrapS = MAILLE.value.wrapT = THREE.RepeatWrapping; MAILLE.value.anisotropy = 4;
 // repère : l'axe z vers d, y du côté de r
 const base = (d, r) => { const z = d.clone().normalize(), x = V3().crossVectors(r, z).normalize(), y = V3().crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); }, HAUTV = V3(0, 1, 0);
 // les gestes de la main : écart des doigts, pli de chaque doigt (milieu, côtés), pli des griffes
