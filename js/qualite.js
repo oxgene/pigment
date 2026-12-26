@@ -1,5 +1,5 @@
 // La qualité suit la vitesse de l'appareil. Du plus discret au plus visible ; l'héroïne et les gestes ne changent jamais.
-export const NIVEAUX = [{ nom: 'pleine', herbe: 1, dos: 1, ombre: true, H: 590 }, { nom: 'herbe allégée', herbe: .55, dos: .5, ombre: true, H: 590 }, { nom: 'décor allégé', herbe: .28, dos: .2, ombre: false, H: 590 }, { nom: 'définition 500', herbe: .28, dos: .2, ombre: false, H: 500 }, { nom: 'définition 430', herbe: .2, dos: .1, ombre: false, H: 430 }];
+export const NIVEAUX = [{ nom: 'fine', herbe: 1, dos: 1, ombre: true, H: 750 }, { nom: 'pleine', herbe: 1, dos: 1, ombre: true, H: 590 }, { nom: 'herbe allégée', herbe: .55, dos: .5, ombre: true, H: 590 }, { nom: 'décor allégé', herbe: .28, dos: .2, ombre: false, H: 590 }, { nom: 'définition 500', herbe: .28, dos: .2, ombre: false, H: 500 }, { nom: 'définition 430', herbe: .2, dos: .1, ombre: false, H: 430 }];
 export class Qualite {
   constructor(applique) { this.applique = applique; this.zero(); }
   zero() { this.n = 0; this.t = 0; this.lent = 0; this.bien = 0; this.plafond = 0; this.avant = 0; this.ici = -1; this.sans = 0; this.monte = 0; this.pause = 3; this.bas = 0; }

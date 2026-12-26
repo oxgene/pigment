@@ -21,22 +21,46 @@ export function traces(dt) { for (let i = taches.length - 1; i >= 0; i--) { cons
 // ce qui reste d'un passage à l'autre : la vallée se souvient, plus pâle
 const CT = 'pigment.trace.v1'; export const encrier = () => encre;
 export function pale(f) { taches.length = 0; for (let i = 0; i < TD.length; i++) TD[i] *= i & 1 ? 0 : f; encre = 0; sale = 1; }
+// les carrés de vallée : 40 m de côté. Peint aux six dixièmes, un carré finit tout seul et éclot d'un coup
+export const CARRES = { n: 0, total: 0, fait: new Uint8Array(384), quand: null }; const bon = (i, j) => { const x = i * 40 - 300, z = j * 40 - 460; return Math.abs(x) <= 180 && z >= -220 && z <= 300 && Math.hypot(x, z + 32) > 84; }; for (let c = 0; c < 384; c++) if (bon(c % 16, c / 16 | 0)) CARRES.total++;
+const plein = c => { const i0 = c % 16 * 16, j0 = (c / 16 | 0) * 16; let n = 0; for (let j = 1; j < 16; j += 2) for (let i = 1; i < 16; i += 2) if (TD[((j0 + j) * TL + i0 + i) * 2] > 170) n++; return n / 64; };
+let tCa = 0; export function carres(dt, muet) { tCa += dt; if (tCa < .3 && !muet) return; tCa = 0; for (let c = 0; c < 384; c++) { if (CARRES.fait[c] || !bon(c % 16, c / 16 | 0) || plein(c) < .6) continue; CARRES.fait[c] = 1; CARRES.n++; if (!muet) { const p = { x: c % 16 * 40 - 300, z: (c / 16 | 0) * 40 - 460 }; p.y = sol(p.x, p.z); teinte({ x: p.x, y: 0, z: p.z }, 31, 1, 1.2); CARRES.quand && CARRES.quand(p); } } }
 export function garde() { try { let s = ''; for (let i = 0; i < TD.length; i += 2) s += String.fromCharCode(TD[i]); localStorage.setItem(CT, btoa(s)); } catch (_) {} }
-export function retrouve() { try { const s = atob(localStorage.getItem(CT) || ''); if (s.length === TL * TH) { for (let i = 0; i < s.length; i++) TD[i * 2] = s.charCodeAt(i); pale(.6); return true; } } catch (_) {} return false; }
+export function retrouve() { try { const s = atob(localStorage.getItem(CT) || ''); if (s.length === TL * TH) { for (let i = 0; i < s.length; i++) TD[i * 2] = s.charCodeAt(i); pale(1); carres(0, 1); return true; } } catch (_) {} return false; }
 // genre : rien, GEANTE, HEROS (ailes nervurées, contre-jour), SOL (grain de terre), HERBE (touffes autour du joueur), HERBEDOS
 export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U); s.uniforms.uM = MAILLE; s.uniforms.uTr = TRACE; Object.assign(s.uniforms, UH); const D = genre ? `#define ${genre}\n` + (/HERBE/.test(genre) ? '#define TOUFFE\n' : '') : '';
-    s.vertexShader = D + s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\n#if defined(GEANTE)||defined(HEROS)\nattribute vec3 tg;varying vec3 vT;\n#endif\n#ifdef TOUFFE\nattribute vec4 ih;uniform vec3 uH,uG;uniform float uTe;uniform sampler2D uAlt;varying float vh;\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(s.uniforms, U); s.uniforms.uM = MAILLE; s.uniforms.uTr = TRACE; Object.assign(s.uniforms, UH); const D = genre ? `#define ${genre}\n` + (/HERBE|FLEUR|FEUILLE/.test(genre) ? '#define TOUFFE\n' : '') + (genre === 'FLEUR' ? '#define HERBE\n' : '') + (/FLEUR|FEUILLE/.test(genre) ? '#define PETALE\n' : '') : '';
+    s.vertexShader = D + s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;\n#if defined(GEANTE)||defined(HEROS)\nattribute vec3 tg;varying vec3 vT;\n#endif\n#ifdef TOUFFE\nattribute vec4 ih;uniform vec3 uH,uG;uniform float uTe;uniform sampler2D uAlt,uTr;uniform vec3 uO;uniform float uR;varying float vh;
+      // l'éclosion : 0 tant que rien n'a été touché, dépasse 1 un instant, puis se pose
+      float eclot(vec3 w,float r){ vec2 tr=texture2D(uTr,(w.xz+vec2(320.,480.))/vec2(640.,960.)).rg; float q=mix(tr.r,tr.g,smoothstep(38.,50.,w.y)*step(length(w.xz+vec2(0.,32.)),112.)); float x=max(smoothstep(.5,.95,q+(r-.5)*.3),1.-smoothstep(uR-30.,uR-4.,distance(w,uO)+r*10.)); return x*(1.+.6*sin(3.1416*x)); }
+      vec3 petale(float r){ return r<.34?vec3(1.,.10,.42):r<.6?vec3(.03,.78,.68):r<.84?vec3(.95,.93,.9):r<.93?vec3(1.,.42,.05):vec3(.12,.2,.95); }\n#endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef TOUFFE
-      { float r1=ih.z,r2=ih.w; vec3 b; float t=0.; float ec=1.;
+      { float r1=ih.z,r2=ih.w,E=0.; vec3 b; float t=0.; float ec=1.;
         #ifdef HERBE
-        const float R=62.; vec2 q=uH.xz+(fract(ih.xy-uH.xz/R+.5)-.5)*R; vec2 uv=vec2((q.x+320.)/640.,(q.y+480.)/960.); vec4 al=texture2D(uAlt,uv); b=vec3(q.x,al.r,q.y); float d=distance(q,uH.xz); t=al.g*smoothstep(R*.5,R*.36,d); t*=smoothstep(.7,2.6,distance(b,cameraPosition)); ec=1.+d*.05;
+        const float R=62.; vec2 q=uH.xz+(fract(ih.xy-uH.xz/R+.5)-.5)*R; vec2 uv=vec2((q.x+320.)/640.,(q.y+480.)/960.); vec4 al=texture2D(uAlt,uv); b=vec3(q.x,al.r,q.y); float d=distance(q,uH.xz); t=al.g*smoothstep(R*.5,R*.36,d); E=eclot(b,r2);
+        #ifdef FLEUR
+        t=al.b*smoothstep(R*.5,R*.36,d)*step(.05,E);
         #else
-        b=ih.xyz; r1=fract(ih.x*7.3+ih.z*3.1); t=1.;
+        t=max(t,min(E,1.)*al.b*smoothstep(R*.5,R*.36,d)*.8);
+        #endif
+        t*=smoothstep(.7,2.6,distance(b,cameraPosition)); ec=1.+d*.05;
+        #else
+        b=ih.xyz; r1=fract(ih.x*7.3+ih.z*3.1); r2=fract(ih.w); t=1.; E=eclot((modelMatrix*vec4(b,1.)).xyz,r2);
         #endif
         float a=r1*40.+position.z*2.4; float h=position.y; vh=h; float ht=(.45+.8*r2*r2+.35*fract(a*3.7))*t; vec2 di=vec2(sin(a),cos(a)); vec3 v=vec3(0.); vec2 lar=vec2(di.y,-di.x)*position.x*(.85+.3*r2)*ec; v.xz=lar+di*(.05+.22*fract(a*5.1)+h*h*(.16+.4*fract(a*2.3))*ht); v.y=h*ht-.06;
+        #ifdef PETALE
+        float ta=E*(.75+1.1*r2*r2); vh=.95;
+        #ifdef FLEUR
+        vColor=mix(vec3(.02,.09,.22),petale(r1)*(.45+.6*color.g),color.r); ht=t;
+        #else
+        t=step(.03,E); ta=E*(.7+.6*r2); vColor=petale(fract(floor(ih.w)*.381+.07))*(.4+.65*color.g); ht=.5; h=.6;
+        #endif
+        v=vec3(position.x*cos(a)+position.z*sin(a),position.y,position.z*cos(a)-position.x*sin(a))*ta;
+        #else
+        v*=1.+vec3(.35,.9,.35)*E; vColor=mix(vColor,mix(vec3(.03,.42,.62),petale(fract(r1*7.7+position.z*.17)),step(.45,fract(r2*9.1)))*(.35+.8*h),min(E,1.)*(.35+.65*h));
+        #endif
         vec2 ve=vec2(sin(uTe*1.7+b.x*.13+b.z*.09),cos(uTe*1.3+b.z*.12))*.16+vec2(.1,.05)*sin(uTe*4.1+b.x*.6+r1*6.);
         #ifdef HERBE
         vec2 g=b.xz-vec2(0.,-32.); ve+=normalize(g+.01)*uG.x*(.55+.35*sin(uTe*13.+r1*9.)); vec2 w=b.xz-uH.xz; float pr=smoothstep(1.9,.2,length(w))*smoothstep(2.4,.2,abs(uH.y-b.y)); ve+=normalize(w+.001)*pr*1.5; ve+=normalize(w+.001)*uG.y*smoothstep(9.,1.,length(w))*1.1; v.y*=1.-.55*pr;
@@ -74,14 +98,28 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       #ifdef TOUFFE
       cc*=.12+1.05*vh*vh;
       #endif
+      float bo=0.,mur=0.;
+      #ifdef SOL
+      { vec3 fN=normalize(cross(dFdx(vW),dFdy(vW))); vec2 w1=vec2(vW.x*.8+vW.z*.6,vW.y); float ro=texture2D(uM,w1/11.).r*.6+texture2D(uM,w1/3.7).g*.4, st=texture2D(uM,vec2(w1.x*.006,vW.y*.085)).g; mur=1.-smoothstep(.5,.72,abs(fN.y)+(ro-.5)*.4); vec3 rc=vec3(.17,.18,.25)*(.3+1.3*ro)*(.45+1.1*st); cc=mix(cc,rc,mur); hM=mix(hM,ro,mur); }
+      #endif
       float gg=dot(cc,vec3(.35,.5,.15)); float rr=distance(vW,uO), k=smoothstep(uR,uR-46.,rr), an=smoothstep(uR+5.,uR,rr)*smoothstep(uR-34.,uR,rr);
-      { vec2 tr=texture2D(uTr,(vW.xz+vec2(320.,480.))/vec2(640.,960.)).rg; float q=mix(tr.r,tr.g,smoothstep(38.,50.,vW.y)*step(length(vW.xz+vec2(0.,32.)),112.)); if(q>.01){ float n=texture2D(uM,vW.xz*.061).g*.6+texture2D(uM,vW.xz*.21).g*.4; q=smoothstep(.5,.66,q*.85+n*.42); cc*=1.+.55*q*(1.-k); k=max(k,q); } }
-      float sang=step(.3,cc.r-cc.g); diffuseColor.rgb*=mix(vec3(gg)*vec3(.95,.98,1.06),cc,k);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec2 tr=texture2D(uTr,(vW.xz+vec2(320.,480.))/vec2(640.,960.)).rg; float q=mix(tr.r,tr.g,smoothstep(38.,50.,vW.y)*step(length(vW.xz+vec2(0.,32.)),112.)); if(q>.01){ float n=texture2D(uM,vW.xz*.061).g*.6+texture2D(uM,vW.xz*.21).g*.4; q=smoothstep(.5,.66,q*.85+n*.42); bo=smoothstep(.02,.35,q)*(1.-smoothstep(.45,1.,q))*(1.-k); cc*=1.+.55*q*(1.-k); k=max(k,q); } }
+      #ifdef SOL
+      { float b1=texture2D(uM,vW.xz/53.).g, b2=texture2D(uM,vW.zx/87.+.4).g, tr=texture2D(uM,vec2((vW.x+vW.z)*.011,(vW.x-vW.z)*.12)).r; vec3 vi=mix(vec3(.018,.045,.36),vec3(.05,.17,.85),smoothstep(.36,.66,b1)); vi=mix(vi,vec3(.36,.55,1.),smoothstep(.54,.7,tr)*.75*exp(-distance(vW,cameraPosition)/240.)); vi=mix(vi,vec3(.01,.42,.44),smoothstep(.5,.64,b2)*.75); vi=mix(vi,vec3(.4,.03,.2),mur*.75); cc=mix(cc,vi*(.45+1.1*hM),k*.88); }
+      #endif
+      #ifdef PETALE
+      k=1.; bo=0.;
+      #endif
+      float sang=step(.3,cc.r-cc.g);
+      #if defined(PETALE)||defined(TOUFFE)||defined(SOL)
+      sang=0.;
+      #endif
+      diffuseColor.rgb*=mix(vec3(gg)*vec3(.95,.98,1.06),cc,k);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       #ifdef TOUFFE
       normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
       #endif
       #ifdef SOL
-      { vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition); vec2 ga=vW.xz/7.3; vec2 gx=dFdx(ga),gy=dFdy(ga); float h0=texture2D(uM,ga).g,hx=texture2D(uM,ga+gx).g-h0,hy=texture2D(uM,ga+gy).g-h0; vec3 r1=cross(py,normal),r2=cross(normal,px); float dt=dot(px,r1); normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*.04*exp(-length(vViewPosition)/45.)); }
+      { vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition); vec2 ga=vW.xz/7.3; vec2 gx=dFdx(ga),gy=dFdy(ga); float h0=texture2D(uM,ga).g,hx=texture2D(uM,ga+gx).g-h0,hy=texture2D(uM,ga+gy).g-h0; vec3 r1=cross(py,normal),r2=cross(normal,px); float dt=dot(px,r1); normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*.04*(1.-mur)*exp(-length(vViewPosition)/45.)); }
       #endif
       #ifdef GEANTE
       { vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition); vec3 qx=texture2D(uM,vT.xy+dFdx(vT.xy)).rgb,qy=texture2D(uM,vT.xy+dFdy(vT.xy)).rgb; float hx=(gv>1.5?qx.b:gv>.5?qx.g:qx.r)-hM,hy=(gv>1.5?qy.b:gv>.5?qy.g:qy.r)-hM; nG=normal; vec3 r1=cross(py,normal),r2=cross(normal,px); float dt=dot(px,r1); vec3 gr=sign(dt)*(hx*r1+hy*r2); normal=normalize(abs(dt)*normal-gr*(gv>.5&&gv<1.5?.7:.42)*exp(-length(vViewPosition)/130.)); }
@@ -96,10 +134,17 @@ export const matiere = (genre = '') => { const geante = genre === 'GEANTE';
       { float cs=max(0.,dot(normalize(vW-cameraPosition),uS)); outgoingLight+=diffuseColor.rgb*vec3(1.,.9,.75)*pow(cs,4.)*vh*2.2; }
       #endif
       outgoingLight+=vec3(.62,.0,.03)*sang*(k*.55+uB*.35)+vec3(.35,.5,1.)*an*.9*step(0.,uR);
+      #if defined(SOL)||defined(GEANTE)
+      outgoingLight+=vec3(1.,.10,.42)*bo*.85;
+      #endif
       vec3 dv=vW-cameraPosition; float D=length(dv); dv/=D; float H=26.,y0=max(cameraPosition.y,-10.),dy=vW.y-y0; float it=abs(dy)<.5?exp(-y0/H):H*(exp(-y0/H)-exp(-vW.y/H))/dy;
       float f=1.-exp(-D*(.0011+.0062*clamp(it,0.,1.4))*(1.-.5*uK)); 
       #ifdef GEANTE
       f*=vT.z<-.5?1.:.42;
+      #endif
+      // là où la couleur est revenue, l'air est plus clair
+      #if defined(SOL)||defined(TOUFFE)
+      f*=1.-.42*k;
       #endif
       vec3 fo=ciel(normalize(vec3(dv.x,max(dv.y,.0)*.6+.015,dv.z)));
       outgoingLight=mix(outgoingLight,fo,f*(1.-.6*sang*k)); outgoingLight+=grain(gl_FragCoord.xy)*(.01+.03*f*outgoingLight.g);
@@ -123,16 +168,19 @@ export class Amas {
 export const goutte = (x, y, an, L, n = 7) => { const p = []; for (let i = 0; i < n; i++) { const t = i / (n - 1); p.push([t * L, t > 0 && t < 1 ? L * .21 * Math.sin(Math.PI * t ** 1.9) ** .75 : 0]); } const q = [...p, ...p.slice(1, -1).reverse().map(([u, w]) => [u, -w])], c = Math.cos(an), s = Math.sin(an); return q.map(([u, w]) => [x + u * c - w * s, y + u * s + w * c]); };
 const tube = (A, P, r0, r1, n, k) => { let pr = null; P.forEach((p, i) => { const d = V3().subVectors(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)]).normalize(), X = V3(d.y, -d.x, .3).cross(d).normalize(), Y = V3().crossVectors(d, X), r = r0 + (r1 - r0) * i / (P.length - 1), c = []; for (let j = 0; j < n; j++) { const a = j / n * TAU, m = r * (1 + .22 * Math.sin(j * 2.7 + i)); c.push([p.x + (X.x * Math.cos(a) + Y.x * Math.sin(a)) * m, p.y + (X.y * Math.cos(a) + Y.y * Math.sin(a)) * m, p.z + (X.z * Math.cos(a) + Y.z * Math.sin(a)) * m]); } if (pr) for (let j = 0; j < n; j++) { const j2 = (j + 1) % n, q = .7 + .6 * alea(); A.quad(pr[j], pr[j2], c[j2], c[j], k.map(x => x * q)); } pr = c; }); };
 export const arbre = (A, x, y, z, h, k = [.05, .055, .1]) => {
-  const br = (p, d, l, r, niv) => { const P = [p.clone()], ns = niv === 2 ? 5 : niv ? 3 : 1; const q = p.clone(), e = d.clone(); for (let i = 0; i < ns; i++) { q.addScaledVector(e, l / ns); P.push(q.clone()); e.add(V3(entre(-.3, .3), entre(-.05, .28), entre(-.3, .3))).normalize(); } tube(A, P, r, r * (niv ? .42 : .15), niv === 2 ? 6 : niv ? 4 : 3, k); if (!niv) return; const nb = niv === 2 ? 6 : 3; for (let i = 0; i < nb; i++) { const t = niv === 2 ? .34 + .66 * i / (nb - 1) : .3 + .7 * i / (nb - 1), f = t * ns, j = Math.min(ns - 1, f | 0), o = P[j].clone().lerp(P[j + 1], f - j), a = i * 2.4 + entre(-.4, .4), n = V3(Math.cos(a), entre(.25, .8), Math.sin(a)).addScaledVector(d, .35).normalize(); br(o, n, l * entre(.38, .6) * (1.15 - t * .4), r * (1 - t * .55) * .5, niv - 1); } };
+  const br = (p, d, l, r, niv) => { const P = [p.clone()], ns = niv === 2 ? 5 : niv ? 3 : 1; const q = p.clone(), e = d.clone(); for (let i = 0; i < ns; i++) { q.addScaledVector(e, l / ns); P.push(q.clone()); e.add(V3(entre(-.3, .3), entre(-.05, .28), entre(-.3, .3))).normalize(); } tube(A, P, r, r * (niv ? .42 : .15), niv === 2 ? 6 : niv ? 4 : 3, k); if (!niv) { (A.bouts = A.bouts || []).push(P[P.length - 1].clone()); return; } const nb = niv === 2 ? 6 : 3; for (let i = 0; i < nb; i++) { const t = niv === 2 ? .34 + .66 * i / (nb - 1) : .3 + .7 * i / (nb - 1), f = t * ns, j = Math.min(ns - 1, f | 0), o = P[j].clone().lerp(P[j + 1], f - j), a = i * 2.4 + entre(-.4, .4), n = V3(Math.cos(a), entre(.25, .8), Math.sin(a)).addScaledVector(d, .35).normalize(); br(o, n, l * entre(.38, .6) * (1.15 - t * .4), r * (1 - t * .55) * .5, niv - 1); } };
   const b = V3(x, y, z); for (let i = 0; i < 4; i++) { const a = i * 1.6 + entre(-.3, .3), o = V3(Math.cos(a), -.12, Math.sin(a)); tube(A, [b.clone().add(V3(0, h * .07, 0)), b.clone().addScaledVector(o, h * .05).add(V3(0, h * .015, 0)), b.clone().addScaledVector(o, h * .13).add(V3(0, -.3, 0))], h * .024, h * .006, 4, k); }
   br(V3(x, y - .6, z), V3(entre(-.2, .2), 1, entre(-.2, .2)).normalize(), h * .62, h * .036, 2); };
 // ---- l'herbe : une touffe de cinq brins, répétée ; elle suit le joueur, chaque touffe garde sa place au sol
 const touffe = () => { const g = new THREE.InstancedBufferGeometry(), p = [], id = []; for (let b = 0; b < 6; b++) { const o = p.length / 3; for (const [x, y] of [[-.02, 0], [.02, 0], [-.016, .5], [.016, .5], [0, 1]]) p.push(x, y, b); id.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(p.map((_, i) => [.16, .2, .5][i % 3]), 3)); g.setIndex(id); return g; };
-const pre = (n, f, genre) => { const g = touffe(), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set(f(i), i * 4); g.setAttribute('ih', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n; const m = matiere(genre); m.side = THREE.DoubleSide; const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; return o; };
+// une fleur : sa tige et six pétales ; un bouquet : quatre feuilles au bout d'une branche. Couleur : r = pétale, g = clarté
+const petales = (n, y, L, l, mont, tige) => { const g = new THREE.InstancedBufferGeometry(), p = [], c = [], id = []; if (tige) { p.push(-.025, 0, 0, .025, 0, 0, 0, y, 0); c.push(0, .3, 0, 0, .3, 0, 0, .3, 0); id.push(0, 1, 2); } for (let i = 0; i < n; i++) { const a = i / n * TAU, C = Math.cos(a), S = Math.sin(a), o = p.length / 3; p.push(0, y, 0, C * L * .55 - S * l, y + mont * .75, S * L * .55 + C * l, C * L * .55 + S * l, y + mont * .75, S * L * .55 - C * l, C * L, y + mont, S * L); c.push(1, .25, 0, 1, .85, 0, 1, .7, 0, 1, 1, 0); id.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(id); return g; };
+const pre = (n, f, genre, g = touffe()) => { const a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set(f(i), i * 4); g.setAttribute('ih', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n; const m = matiere(genre); m.side = THREE.DoubleSide; const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; return o; };
+export const feuillage = l => pre(l.length, i => l[i], 'FEUILLE', petales(4, 0, 2, .5, .8));
 export const herbeDos = (n, f) => pre(n, f, 'HERBEDOS');
 export function herbe(scene, n = 4000) {
-  const NX = 320, NZ = 480, d = new Uint16Array(NX * NZ * 4), H = THREE.DataUtils.toHalfFloat; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = (i + .5) / NX * 640 - 320, z = (j + .5) / NZ * 960 - 480, y = sol(x, z), r = Math.hypot(x / 1.25, z + 32), k = (j * NX + i) * 4; d[k] = H(y); d[k + 1] = H(sst(-.1, .12, fbm(x * .035 + 3, z * .035) + .2 * sst(285, 322, z)) * sst(46, 58, r) * sst(1.5, .55, Math.hypot(sol(x + 1, z) - y, sol(x, z + 1) - y)) * (.55 + .9 * bruit(x * .11, z * .11)) * (1 + .3 * sst(285, 322, z)) * (z > 95 ? sst(1.1, 3.4, Math.abs(x - sentier(z))) : 1)); d[k + 3] = H(1); }
-  const t = new THREE.DataTexture(d, NX, NZ, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; UH.uAlt.value = t; const m = pre(n, () => [alea(), alea(), alea(), alea()], 'HERBE'); scene.add(m); return m;
+  const NX = 320, NZ = 480, d = new Uint16Array(NX * NZ * 4), H = THREE.DataUtils.toHalfFloat; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = (i + .5) / NX * 640 - 320, z = (j + .5) / NZ * 960 - 480, y = sol(x, z), r = Math.hypot(x / 1.25, z + 32), k = (j * NX + i) * 4; d[k] = H(y); d[k + 1] = H(sst(-.1, .12, fbm(x * .035 + 3, z * .035) + .2 * sst(285, 322, z)) * sst(46, 58, r) * sst(1.5, .55, Math.hypot(sol(x + 1, z) - y, sol(x, z + 1) - y)) * (.55 + .9 * bruit(x * .11, z * .11)) * (1 + .3 * sst(285, 322, z)) * (z > 95 ? sst(1.1, 3.4, Math.abs(x - sentier(z))) : 1)); d[k + 2] = H(sst(46, 58, r) * sst(1.3, .5, Math.hypot(sol(x + 1, z) - y, sol(x, z + 1) - y)) * (z > 95 ? sst(.7, 2, Math.abs(x - sentier(z))) : 1)); d[k + 3] = H(1); }
+  const t = new THREE.DataTexture(d, NX, NZ, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; UH.uAlt.value = t; const m = pre(n, () => [alea(), alea(), alea(), alea()], 'HERBE'); scene.add(m); m.fleurs = pre(700, () => [alea(), alea(), alea(), alea()], 'FLEUR', petales(5, 1, .5, .1, .2, 1)); scene.add(m.fleurs); return m;
 }
 // ---- la vallée : grandes vagues lentes, plateau de départ, place de la Danseuse au centre
 export const BORD = 318;
@@ -144,7 +192,7 @@ export function vallee(scene) {
   const p = [], c = [], id = [], n = X.length; for (const z of Z) for (const x of X) { const y = sol(x, z); p.push(x, y, z); const g = fbm(x * .02, z * .02) + .5, t = clamp((y + 4) / 26 + (g - .5) * 1.1, 0, 1), cr = sst(84, 50, Math.hypot(x / 1.25, z + 32)); c.push((.03 + .5 * t * t) * (1 - .6 * cr), (.08 + .52 * t * t) * (1 - .6 * cr), (.42 + .3 * t) * (1 - .6 * cr)); }
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; id.push(a, a + 1, a + n, a + 1, a + n + 1, a + n); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(id); g.computeVertexNormals(); const m = new THREE.Mesh(g, MATS); m.receiveShadow = true; scene.add(m);
-  const A = new Amas(); for (let i = 0; i < 95; i++) { const x = entre(-260, 260), z = entre(-420, 420); if (Math.hypot(x, z + 32) > 105 && !(z > 250 && Math.abs(x) < 16)) arbre(A, x, sol(x, z), z, entre(8, 16)); } const bois = A.mesh(); scene.add(bois); return bois;
+  const A = new Amas(), F = []; for (let i = 0; i < 95; i++) { A.bouts = []; const x = entre(-260, 260), z = entre(-420, 420); if (Math.hypot(x, z + 32) > 105 && !(z > 250 && Math.abs(x) < 16)) { arbre(A, x, sol(x, z), z, entre(8, 16)); for (const q of A.bouts) F.push([q.x, q.y, q.z, i % 8 + .02 + .96 * alea()]); } } const bois = A.mesh(); scene.add(bois); bois.feuilles = feuillage(F); scene.add(bois.feuilles); return bois;
 }
 // ---- ce que les gens d'ici ont laissé, du même bois et du même plâtre qu'elle : une clôture qui mène à la colline, des pierres, un éclat de son masque
 export function restes(scene) {
