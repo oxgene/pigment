@@ -1,5 +1,5 @@
-import { V3, clamp, sst } from './core.js?v=a78f4111';
-const R = 20, SORT = 22, NID = 28, a = V3(), b = V3(), c = V3(), T0 = V3();
+import { V3, clamp, sst } from './core.js?v=2c5b6879';
+export const R = 20; const SORT = 20.4, NID = 28, a = V3(), b = V3(), c = V3(), T0 = V3();
 const COUPS = new Set(['arme', 'bond', 'coupe', 'frappe', 'file', 'riposte', 'lance', 'tire', 'vise', 'gifle', 'queue', 'pluie', 'ciel']);
 export class Refuge {
   constructor(j) { this.j = j; j.refuge = this; this.m = new WeakMap(); this.l = []; }

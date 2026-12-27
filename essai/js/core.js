@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import R3 from './reg3.js?v=a78f4111';
-import R4 from './reg4.js?v=a78f4111';
-import R5 from './reg5.js?v=a78f4111';
+import R3 from './reg3.js?v=2c5b6879';
+import R4 from './reg4.js?v=2c5b6879';
+import R5 from './reg5.js?v=2c5b6879';
 export { THREE };
 export const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -66,7 +66,7 @@ export function peint(mat, o = {}) {
     s.fragmentShader = 'varying vec3 vWp; varying vec3 vWn;\n' + GLSL + (o.fHead || '') + '\n' + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 wN=normalize(vWn), nB=wN; float cd=distance(vWp,uCam);${o.voir === 0 || o.sol ? '' : ' float pU=0., pS=0.;'}
-        ${o.voir === 0 ? '' : `if(uVoir>.5){ ${o.sol ? '' : 'float gM=step(1.5,uFoe.w);'} vec3 ax=uHero+vec3(0.,1.1,0.)-uCam; float La=length(ax), tt=dot(vWp-uCam,ax)/(La*La); if(tt>0.&&tt<1.){ float R=${o.sol ? '1.15+1.9*tt' : 'mix(1.15+1.9*tt,2.6+3.4*tt,gM)'}, dd=length(vWp-uCam-ax*tt); float kv=(1.-smoothstep(${o.sol ? 'R*.6' : 'R*mix(.6,.86,gM)'},R,dd))*smoothstep(.35,.95,La*(1.-tt))*${o.sol ? '(1.-smoothstep(.6,.85,wN.y))' : 'max(min(uFoe.w,1.),1.-smoothstep(.6,.85,wN.y))'}; ${o.sol ? '' : 'pS=gM*(1.-smoothstep(2.6,3.,distance(vWp,uFoe.xyz)))*step(5.,cd); pU=max(pS,gM*(1.-smoothstep(uUt.w*.93,uUt.w+.01,distance(vWp,uUt.xyz)))*step(.01,uUt.w)*step(7.,cd)); float pF=1.-pS;'} kv=max(kv,${o.sol ? '0.' : 'mix((1.-smoothstep(2.4,6.4,cd))*(1.-smoothstep(.5,.8,wN.y)),1.-smoothstep(.93,1.,cd/(vWp.y<uHero.y-.1?4.5:uRg))*(1.-pU),gM)*smoothstep(1.2,2.4,distance(vWp,uHero))'}); if(kv*${o.sol ? (o.voir || .9).toFixed(2) : `mix(${(o.voir || .9).toFixed(2)},1.01,gM)*pF`}>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } ${o.sol ? '' : 'if(uFoe.w>.5){ vec3 af=uFoe.xyz-uCam; float Lf=length(af), tf=dot(vWp-uCam,af)/(Lf*Lf); if(tf>0.&&tf<1.){ float R=mix(1.6+1.6*tf,2.4+3.2*tf,gM); float kf=(1.-smoothstep(R*mix(.65,.86,gM),R,length(vWp-uCam-af*tf)))*mix(smoothstep(4.,5.2,Lf*(1.-tf)),smoothstep(1.4,2.4,Lf*(1.-tf)),gM); if(kf*mix(.92,1.01,gM)*(1.-pS)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }'} }`} float gr=(br(vWp.xz*2.7+vWp.y*1.9).g-.5)*smoothstep(70.,8.,cd)*1.3;
+        ${o.voir === 0 ? '' : `if(uVoir>.5){ ${o.sol ? '' : 'float gM=step(1.5,uFoe.w);'} vec3 ax=uHero+vec3(0.,1.1,0.)-uCam; float La=length(ax), tt=dot(vWp-uCam,ax)/(La*La); if(tt>0.&&tt<1.){ float R=${o.sol ? '1.15+1.9*tt' : 'mix(1.15+1.9*tt,2.6+3.4*tt,gM)'}, dd=length(vWp-uCam-ax*tt); float kv=(1.-smoothstep(${o.sol ? 'R*.6' : 'R*mix(.6,.86,gM)'},R,dd))*smoothstep(.35,.95,La*(1.-tt))*${o.sol ? '(1.-smoothstep(.6,.85,wN.y))' : o.perce ? '1.' : 'max(min(uFoe.w,1.),1.-smoothstep(.6,.85,wN.y))'}; ${o.sol ? '' : 'pS=gM*(1.-smoothstep(2.6,3.,distance(vWp,uFoe.xyz)))*step(5.,cd); pU=max(pS,gM*(1.-smoothstep(uUt.w*.93,uUt.w+.01,distance(vWp,uUt.xyz)))*step(.01,uUt.w)*step(7.,cd)); float pF=1.-pS;'} kv=max(kv,${o.sol ? '0.' : 'mix((1.-smoothstep(2.4,6.4,cd))*' + (o.perce ? '1.' : '(1.-smoothstep(.5,.8,wN.y))') + ',1.-smoothstep(.93,1.,cd/(vWp.y<uHero.y-.1?4.5:uRg))*(1.-pU),gM)*smoothstep(1.2,2.4,distance(vWp,uHero))'}); if(kv*${o.sol ? (o.voir || .9).toFixed(2) : `mix(${(o.voir || .9).toFixed(2)},1.01,gM)*pF`}>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } ${o.sol ? '' : 'if(uFoe.w>.5){ vec3 af=uFoe.xyz-uCam; float Lf=length(af), tf=dot(vWp-uCam,af)/(Lf*Lf); if(tf>0.&&tf<1.){ float R=mix(1.6+1.6*tf,2.4+3.2*tf,gM); float kf=(1.-smoothstep(R*mix(.65,.86,gM),R,length(vWp-uCam-af*tf)))*mix(smoothstep(4.,5.2,Lf*(1.-tf)),smoothstep(1.4,2.4,Lf*(1.-tf)),gM); if(kf*mix(.92,1.01,gM)*(1.-pS)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }'} }`} float gr=(br(vWp.xz*2.7+vWp.y*1.9).g-.5)*smoothstep(70.,8.,cd)*1.3;
         float M=${o.fixe !== undefined ? o.fixe.toFixed(2) : 'mk(vWp.xz)'}; M=smoothstep(.32,.62,M+gr*.22+(fb(vWp.xz*.35)-.5)*.22);
         ${o.frag || ''}
         ${o.brut ? '' : `float lum=dot(diffuseColor.rgb,vec3(.3,.5,.2)); vec3 blanc=mix(vec3(.62,.62,.70),vec3(.97,.94,.88),smoothstep(-.05,.5,lum)); diffuseColor.rgb=mix(blanc,diffuseColor.rgb,M);`}`)
@@ -79,7 +79,7 @@ export function peint(mat, o = {}) {
         #include <opaque_fragment>
         gl_FragColor.rgb=brumeP(gl_FragColor.rgb,vWp,${o.clair ? '1.' : '0.'});`);
   };
-  mat.customProgramCacheKey = () => JSON.stringify([o.frag, o.vBegin, o.vHead, o.fixe, o.rim, o.brut, o.fin, o.fHead, o.voir, o.bosse, o.sol, o.clair]);
+  mat.customProgramCacheKey = () => JSON.stringify([o.frag, o.vBegin, o.vHead, o.fixe, o.rim, o.brut, o.fin, o.fHead, o.voir, o.bosse, o.sol, o.clair, o.perce]);
   return mat;
 }
 export function merge(list) {

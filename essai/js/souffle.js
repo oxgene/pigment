@@ -1,5 +1,5 @@
-import { V3 } from './core.js?v=a78f4111';
-import { ART } from './world.js?v=a78f4111';
+import { V3 } from './core.js?v=2c5b6879';
+import { ART } from './world.js?v=2c5b6879';
 const a = V3(), REPOS = 3.2;
 export class Souffle {
   constructor(j) { this.j = j; j.souffle = this; this.a = false; this.cd = 0; this.n = 0; }

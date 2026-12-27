@@ -1,11 +1,11 @@
-import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=a78f4111';
-import { vif } from './hero.js?v=a78f4111';
-import { sol, LIEUX } from './world.js?v=a78f4111';
-import { Nuee } from './essaim-nuee.js?v=a78f4111';
-import { Noyau, Souvenir, houle } from './noyau-monde.js?v=a78f4111';
-import './noyau-echos.js?v=a78f4111';
-import { Blanc, Oriane } from './noyau-blanc.js?v=a78f4111';
-import { Fin } from './noyau-fin.js?v=a78f4111';
+import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=2c5b6879';
+import { vif } from './hero.js?v=2c5b6879';
+import { sol, LIEUX } from './world.js?v=2c5b6879';
+import { Nuee } from './essaim-nuee.js?v=2c5b6879';
+import { Noyau, Souvenir, houle } from './noyau-monde.js?v=2c5b6879';
+import './noyau-echos.js?v=2c5b6879';
+import { Blanc, Oriane } from './noyau-blanc.js?v=2c5b6879';
+import { Fin } from './noyau-fin.js?v=2c5b6879';
 const a = V3(), c = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], NIDS = [[-86, 176, 7, 0], [96, 40, 7, 1], [-138, -48, 7, 2], [-36, -158, 8, 0], [36, -158, 8, 1]];
 const DER = [6, -106]; // le dernier repos, au bord de l'arène : on y revient après chaque chute, et le Blanc attend qu'on descende
 export class Contree {

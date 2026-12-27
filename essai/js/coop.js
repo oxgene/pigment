@@ -1,10 +1,10 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=a78f4111';
-import { sol, LIEUX, ART } from './world.js?v=a78f4111';
-import { TYPES } from './foes.js?v=a78f4111';
-import { Heros } from './hero.js?v=a78f4111';
-import { LAMES } from './objets.js?v=a78f4111';
-import { geoLame } from './progres.js?v=a78f4111';
-import { Salle } from './salle.js?v=a78f4111';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=2c5b6879';
+import { sol, LIEUX, ART } from './world.js?v=2c5b6879';
+import { TYPES } from './foes.js?v=2c5b6879';
+import { Heros } from './hero.js?v=2c5b6879';
+import { LAMES } from './objets.js?v=2c5b6879';
+import { geoLame } from './progres.js?v=2c5b6879';
+import { Salle } from './salle.js?v=2c5b6879';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
 const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos)$/;
@@ -217,7 +217,7 @@ export class Coop {
   tombe() { const j = this.j, h = this.h, g = this.present ? this.f.h : null; if (h.aterre > 0) return true; if (g && !(g.et === 'mort')) { h.aterre = 25; h.rel = 0; h.et = 'mort'; j.texte('À terre. Rampe vers ton ami', 2.6); j.vib(120, 1); return true; } if (g || this.dg <= 0) return false; this.dg--; h.aterre = 1.6; h.rel = 0; this.dogT = 1.4; return true; }
   finTerre() { const h = this.h; if (!(h.aterre > 0)) return; h.rel = 0; if (this.dg > 0 && !this.present) { h.aterre = 1.6; this.dg--; this.dogT = 1.4; } else { h.aterre = 0; this.dogT = 0; this.j.mort(); } }
   releve(t) { const j = this.j, h = this.h; h.aterre = 0; h.rel = 0; h.hp = Math.max(1, Math.round(h.max * .45)); h.ral = 0; h.et = 'air'; h.surSol = false; h.sup = null; h.vel.set(0, 9, 0); h.vol = h.volMax; h.inv = 2.6; j.rouge = 0; a.copy(h.pos).y += 1; j.fx.gerbe(a, [0xffb52e, 0xffffff, 0xff2f86], 46, 12); j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 13, 0xffb52e, .8); j.snd.parfait(); j.vib(60, .8); j.texte(t, 2); this.dis('R', [1]); if (this.present) j.evt('releve', h); }
-  terre(dt) { const h = this.h, j = this.j; if (!(h.aterre > 0)) return; if (h.et !== 'mort') { h.aterre = 0; return; } if (this.dogT > 0) { if ((this.dogT -= dt) <= 0) { this.releve('Dogu te relève'); j.crie('Debout. Je ne pourrai pas le refaire avant la prochaine source.', 4); } return; } h.aterre -= dt; const g = this.present ? this.f.h : null; if (h.aterre <= 0 || !g || g.et === 'mort') { if (!g) return this.finTerre(); h.aterre = 0; j.mort(); } }
+  terre(dt) { const h = this.h, j = this.j; if (!(h.aterre > 0)) return; if (h.et !== 'mort') { h.aterre = 0; return; } if (this.dogT > 0) { if ((this.dogT -= dt) <= 0) { this.releve('Dogu te relève'); j.primo('Debout. Je ne pourrai pas le refaire avant la prochaine source.'); } return; } h.aterre -= dt; const g = this.present ? this.f.h : null; if (h.aterre <= 0 || !g || g.et === 'mort') { if (!g) return this.finTerre(); h.aterre = 0; j.mort(); } }
 
   lisH(s, t) { if (!s.slice(0, 7).every(fini)) return; const l = this.ech; if (l.length && t <= l[l.length - 1].t) return; l.push({ t, s }); while (l.length > 24) l.shift(); this.f.s = s; }
   place(s, o) { const m = s[21] ? this.mobs()[s[21] - 1] : null; if (m) return o.set(s[22], s[23], s[24]).applyMatrix4(m.mat); return o.set(s[0], s[1], s[2]); }
@@ -230,7 +230,7 @@ export class Coop {
 
   evt(nom, x) {
     const j = this.j, h = this.h; if (nom === 'corolle' && x === h) { this.cT = this.T; const g = this.present && this.T - this.cA < 2; this.dis('C', [r1(h.pos.x), r1(h.pos.y), r1(h.pos.z), g ? 1 : 0]); if (g) this.grande(this.f.h.pos); }
-    if (nom === 'pigment' && this.lie && !this.commun) this.dis('g', [x]); if (nom === 'source') this.dg = 1; if (nom === 'boss') this.dg = 1; if (nom === 'mort') { h.aterre = 0; } if (nom === 'part') { if (!this.suisP) { this.nr++; this.dis('x', [x, this.nr]); } this.sauveS(); }
+    if (nom === 'pigment' && this.lie && !this.commun) this.dis('g', [x]); if (nom === 'source' || nom === 'repos') this.dg = 1; if (nom === 'boss') this.dg = 1; if (nom === 'mort') { h.aterre = 0; } if (nom === 'part') { if (!this.suisP) { this.nr++; this.dis('x', [x, this.nr]); } this.sauveS(); }
   }
   ondeA(d) { const j = this.j; for (const k of [0xffa416, 0xffffff, 0x19dcc9]) j.fx.onde(d[0], d[1] + rnd(1), d[2], 15, k, .5 + rnd(.4)); j.fx.gerbe(a.set(d[0], d[1] + 1, d[2]), [0xffa416, 0x19dcc9, 0xffffff], 50, 20, { s: 1.5, h: 4 }); if (this.dist < 80) j.snd.corolle(); }
   grande(o) { const j = this.j, h = this.h; if (this.T - this.gT < 3) return; this.gT = this.T; const m = o.clone().lerp(h.pos, .5); j.texte('Grande Corolle !', 2.4); j.snd.source(); j.snd.impact(); j.ralenti = Math.max(j.ralenti, 1.1); j.secoue(1.2); j.kick(14); j.vib(160, 1); h.inv = Math.max(h.inv, 1.4); h.soigne(1); const R = Math.min(60, 26 + o.distanceTo(h.pos) * .5); [0xffffff, 0xff2f86, 0xffa416, 0x19dcc9, 0x3f63ff].forEach((k, i) => j.fx.onde(m.x, m.y + i * .9, m.z, R * (.6 + i * .14), k, .9 + i * .22)); for (const p of [m, h.pos, o]) j.fx.gerbe(a.copy(p).setY(p.y + 2), [0xff2f86, 0xffa416, 0x19dcc9, 0xffffff], 90, 30, { s: 2.4, l: 1.8, h: 12 }); j.monde.fleurit(m.x, m.z, R, 1.8); j.fx.proj.length = 0; this.nG = (this.nG || 0) + 1; if (!j.meneur) return; for (const f of [...j.foes]) if (!f.mort && !f.local && f.pos.distanceTo(m) < R) { n1.subVectors(f.pos, m).setY(0).normalize(); f.coup(110 * h.dmg, n1.clone(), true, true); } }

@@ -1,8 +1,8 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=a78f4111';
-import { sol, ART, LIEUX } from './world.js?v=a78f4111';
-import { TYPES } from './foes.js?v=a78f4111';
-import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=a78f4111';
-import './gardiens.js?v=a78f4111';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=2c5b6879';
+import { sol, ART, LIEUX } from './world.js?v=2c5b6879';
+import { TYPES } from './foes.js?v=2c5b6879';
+import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=2c5b6879';
+import './gardiens.js?v=2c5b6879';
 const a = V3(), b = V3(), OR = 0xffb52e, ROUGE = 0xff1f4b;
 const mP = new THREE.Matrix4(), qP = new THREE.Quaternion(), eP = new THREE.Euler(), vP = V3(), sP = V3(), mP4 = (x, y, z, rx, ry, rz, s) => mP.compose(vP.set(x, y, z), qP.setFromEuler(eP.set(rx, ry, rz)), sP.set(s, s, s)); // la même matrice resservie : setMatrixAt en fait une copie
 export const matL = () => peint(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { brut: 1, voir: .85, rim: '.10,.12,.22', frag: 'float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)), sa=(mx-mn)/max(mx,.02)*smoothstep(.10,.35,mx); vec3 pa=mix(vec3(.20,.19,.25),vec3(.90,.87,.81),smoothstep(.03,.4,mx)); diffuseColor.rgb=mix(pa,diffuseColor.rgb,max(M,smoothstep(.45,.7,sa))); diffuseColor.rgb*=.86+.28*fb(vWp.xz*.6+vWp.y*.9);' });
@@ -113,6 +113,6 @@ export class Secrets {
   hud(dt) {
     if ((this.tb = (this.tb || 0) - dt) > 0) return; this.tb = .07; const j = this.j, x = this.bx, bos = $('bos'), v = !(bos && bos.style.display === 'block') && !j.cine; if (v !== this.bv) { this.bv = v; this.bo.style.visibility = v ? '' : 'hidden'; } if (!v) return; x.clearRect(0, 0, 500, 52); x.strokeStyle = 'rgba(13,12,36,.45)'; x.lineCap = 'round'; x.lineWidth = 7; x.beginPath(); x.moveTo(12, 44); x.lineTo(488, 44); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2.5; x.stroke(); x.fillStyle = '#fff'; x.fillRect(248, 38, 4, 12);
     const pose = (p, type, et, col, loin) => { const dx = p.x - j.h.pos.x, dz = p.z - j.h.pos.z, D = Math.hypot(dx, dz); if (D > loin || D < 12) return; const e = -wrap(Math.atan2(dx, dz) - j.cy); if (Math.abs(e) > 1.15) return; x.globalAlpha = clamp(1.25 - Math.abs(e) / 1.15, 0, 1) * lerp(1, .55, clamp(D / loin, 0, 1)); this.signe(x, 250 + e / 1.15 * 230, 20, type, et, col, lerp(13, 7.5, clamp(D / loin, 0, 1))); x.globalAlpha = 1; };
-    const loin = this.montre > 0 ? 420 : 210; for (const l of this.tous()) if (l.et >= 1 && l.et < 3 && l.d.type !== 'trace') pose(l.pos, l.d.type, l.et, GENRES[l.d.type][3], loin); for (const s of j.sources) if (s.et !== 'libre') pose(s.pos, 'source', 2, s.fac ? 0xcfc4bb : 0xff2f86, 900);
+    const loin = this.montre > 0 ? 420 : 210, prem = REG === 1 && !j.nuit && !(this.montre > 0) && !j.sources.some(s => s.et === 'libre'); /* tant qu'aucune source n'est rendue, la boussole n'en montre qu'une */ for (const l of this.tous()) if (!prem && l.et >= 1 && l.et < 3 && l.d.type !== 'trace') pose(l.pos, l.d.type, l.et, GENRES[l.d.type][3], loin); for (const s of j.sources) if (s.et !== 'libre' && !(prem && s !== j.sources[0])) pose(s.pos, 'source', 2, s.fac ? 0xcfc4bb : 0xff2f86, 900);
   }
 }

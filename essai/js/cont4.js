@@ -1,12 +1,12 @@
-import { THREE, CT, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=a78f4111';
-import { sol, LIEUX } from './world.js?v=a78f4111';
-import { TYPES } from './foes.js?v=a78f4111';
-import { vif, contour } from './hero.js?v=a78f4111';
-import { Ville } from './ville-monde.js?v=a78f4111';
-import { VLIEUX } from './ville-lieux.js?v=a78f4111';
-import { pose, memoire } from './ville-ombres.js?v=a78f4111';
-import { Double } from './ville-double.js?v=a78f4111';
-import { Signes } from './signes.js?v=a78f4111';
+import { THREE, CT, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=2c5b6879';
+import { sol, LIEUX } from './world.js?v=2c5b6879';
+import { TYPES } from './foes.js?v=2c5b6879';
+import { vif, contour } from './hero.js?v=2c5b6879';
+import { Ville } from './ville-monde.js?v=2c5b6879';
+import { VLIEUX } from './ville-lieux.js?v=2c5b6879';
+import { pose, memoire } from './ville-ombres.js?v=2c5b6879';
+import { Double } from './ville-double.js?v=2c5b6879';
+import { Signes } from './signes.js?v=2c5b6879';
 const a = V3(), JOUR = 330, NUIT = 115, PRIX = [['relique', 6000, 'Relique'], ['masque', 9000, 'Masque'], ['ailes', 9000, 'Ailes'], ['lame', 14000, 'Lame']];
 export class Contree {
   constructor(j) {
@@ -14,7 +14,7 @@ export class Contree {
     this.L = VLIEUX.map(l => ({ ...l, cle: 'v.' + l.id, fait: false, vu: false, p: V3(l.x, V.som[l.id] || l.y || sol(l.x, l.z), l.z) })); const g = this.gc = [merge([{ g: new THREE.BoxGeometry(1.5, .8, .95), m: M4(0, .4, 0), c: 0x2b1a1e }, ...[-1, 1].map(s => ({ g: new THREE.BoxGeometry(.12, .84, 1), m: M4(s * .6, .42, 0), c: 0xe0a13c })), { g: petale(.5, .16, .05, 5), m: M4(0, .2, .5), c: 0xb30f22 }]), merge([{ g: new THREE.CylinderGeometry(.48, .48, 1.5, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), m: M4(0, 0, .47), c: 0x3a1f1e }, ...[-1, 1].map(s => ({ g: new THREE.CylinderGeometry(.51, .51, .12, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), m: M4(s * .6, 0, .47), c: 0xe0a13c }))])]; this.mat = vif();
     for (const l of this.L) if (['salle', 'cave', 'coffre'].includes(l.genre)) { const o = l.o = new THREE.Group(), c = Math.cos(l.ry || 0), s = Math.sin(l.ry || 0), dz = l.genre === 'coffre' ? 0 : l.genre === 'cave' ? 0 : 1.6, dx = l.genre === 'salle' ? -4.6 : l.genre === 'cave' ? 5 : 0; o.position.set(l.x + dx * c + dz * s, l.p.y + (l.genre === 'coffre' ? 0 : .12), l.z - dx * s + dz * c); if (l.genre === 'coffre') o.position.x += 3.9; if (l.genre === 'coffre') o.position.y -= .3; o.rotation.y = (l.ry || 0) + (l.genre === 'salle' ? Math.PI / 2 : 0); o.add(new THREE.Mesh(g[0], this.mat), contour(g[0], .025)); const q = l.cv = new THREE.Group(); q.position.set(0, .8, -.47); q.add(new THREE.Mesh(g[1], this.mat)); o.add(q); j.scene.add(o); l.p.copy(o.position); }
     this.but0 = V3(0, 62, -204); this.ordre(); this.signes = new Signes(j); for (const l of this.L) this.signes.ajoute(l.id, l.genre, l.titre, l.p, () => l.fait); this.dc = V3(); this.coin = V3(0, 62, -186); this.devant = V3(0, 62, -184); j.libre = (o, d, D) => V.m.libre(o, d, D); j.mods.push({ hud: dt => { this.camera(dt); this.repere(); } }); }
-  camera(dt) { const j = this.j, C = j.cam.position, h = j.h, M = this.V.m; if (j.cine) return; a.copy(C); M.pousse(a, .5); a.sub(C); a.y = 0; if (a.lengthSq() > 1.4) a.set(0, 0, 0); this.dc.lerp(a, 1 - Math.exp(-10 * (dt || .016))); a.copy(C).add(this.dc); if (!M.bouche(a.x, a.y, a.z, .02)) { C.copy(a); return; } if (!M.bouche(C.x, C.y, C.z, .02)) return; const x = h.pos.x, y = h.pos.y + 1.65, z = h.pos.z; for (let k = .9; k > .12; k -= .1) { a.set(x + (C.x - x) * k, y + (C.y - y) * k, z + (C.z - z) * k); if (!M.bouche(a.x, a.y, a.z, .02)) { C.copy(a); return; } } }
+  camera(dt) { const j = this.j, C = j.cam.position, h = j.h, M = this.V.m; if (j.cine || j.salle) return; a.copy(C); M.pousse(a, .5); a.sub(C); a.y = 0; if (a.lengthSq() > 1.4) a.set(0, 0, 0); this.dc.lerp(a, 1 - Math.exp(-10 * (dt || .016))); a.copy(C).add(this.dc); if (!M.bouche(a.x, a.y, a.z, .02)) { C.copy(a); return; } if (!M.bouche(C.x, C.y, C.z, .02)) return; const x = h.pos.x, y = h.pos.y + 1.65, z = h.pos.z; for (let k = .9; k > .12; k -= .1) { a.set(x + (C.x - x) * k, y + (C.y - y) * k, z + (C.z - z) * k); if (!M.bouche(a.x, a.y, a.z, .02)) { C.copy(a); return; } } }
   repere() {
     const j = this.j, s = this.faux, h = j.h, R = this.rep || (this.rep = j.mods.find(m => m.grandir)); if (!R) return; const d = Math.round(s.pos.distanceTo(h.pos)); if (!s.fac || s.et === 'libre' || d > 320 || d < 12 || j.cine || j.ecran || h.et === 'mort' || this.boss.et === 'combat') { R.cache(this.eF); return; }
     if (!this.eF) { const e = this.eF = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;display:none;text-align:center;font-weight:700;font-size:.86rem;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px #000c;color:#e6dcd2'; e.innerHTML = '<svg viewBox="0 0 16 16" style="display:block;margin:auto;width:18px;height:18px;filter:drop-shadow(0 1px 3px #000a)"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z" fill="none" stroke="#e6dcd2" stroke-width="2"/></svg><span></span>'; document.getElementById('hud').append(e); }

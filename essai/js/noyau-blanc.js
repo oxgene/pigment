@@ -1,12 +1,12 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=a78f4111';
-import { sol } from './world.js?v=a78f4111';
-import { TYPES, Dogu } from './foes.js?v=a78f4111';
-import { vif, contour } from './hero.js?v=a78f4111';
-import { bx, pt } from './lieux.js?v=a78f4111';
-import { tire } from './ville-parade.js?v=a78f4111';
-import { Volante } from './volante.js?v=a78f4111';
-import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=a78f4111';
-import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=a78f4111';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=2c5b6879';
+import { sol } from './world.js?v=2c5b6879';
+import { TYPES, Dogu } from './foes.js?v=2c5b6879';
+import { vif, contour } from './hero.js?v=2c5b6879';
+import { bx, pt } from './lieux.js?v=2c5b6879';
+import { tire } from './ville-parade.js?v=2c5b6879';
+import { Volante } from './volante.js?v=2c5b6879';
+import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=2c5b6879';
+import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=2c5b6879';
 const a = V3(), b = V3(), c0 = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], BL = 0xfffaf2, PA = 0xe9dde0, GR = 0xb9aab4, Y0 = () => sol(CX, CZ);
 const vers = (f, v, s) => { const h = f.cib; return v.set(h.pos.x, h.pos.y + 1, h.pos.z).sub(b).normalize().multiplyScalar(s); };
 const eventail = (f, n, ec, s, y, k = {}) => { for (let i = 0; i < n; i++) { b.set(f.pos.x, f.pos.y + y, f.pos.z); vers(f, a, s); const an = (i - (n - 1) / 2) * ec, c = Math.cos(an), q = Math.sin(an); a.set(a.x * c + a.z * q, a.y, a.z * c - a.x * q); tire(f, b.clone(), a.clone(), { s: 1.25, d0: 24, ...k }); } f.j.de(f.pos).tir(); };
@@ -47,11 +47,11 @@ class Corps extends Echo {
     { t: .85, min: 5, max: 40, L: 34, l: 2.8, haut: 3.4, d: .6, r: 1.5, fige: .74, si: f => f.q === 2, go: f => { f.fr = 0; f.avance(50); f.j.de(f.pos).cri(.7); }, fin: f => { f.fr = 6; f.vel.set(0, 0, 0); } },
     { or: 1, t: .6, max: 11, L: 9, l: 2.6, haut: 3.4, d: .3, r: .7, si: f => f.q === 3, go: f => { f.avance(20); f.tai = 1; f.j.snd.lame(1); } }]); this.titre = 'Ce qu’il a pris'; this.q = 0; this.loin = 95; this.centre = haute(7.6); }
   bati() {
-    const g = this.c = new THREE.Group(); this.g.add(g); this.P = []; const part = (geo, o) => { const m = vif(); m.emissive = new THREE.Color(0); const e = new THREE.Mesh(geo, m); e.castShadow = true; o.add(e, contour(geo, .035)); return m; };
-    this.rb = new THREE.Group(); this.rb.position.y = 3.6; g.add(this.rb); const gp = une('cP', () => merge([{ g: petale(3.9, 1.25, .26, 7), m: M4(0, 0, .3, Math.PI, 0, 0), c: 0x2d49c8 }, { g: petale(3.2, .2, .24, 6), m: M4(0, -.1, .44, Math.PI, 0, 0), c: BL }])); this.pe = Array.from({ length: 8 }, (_, i) => { const o = new THREE.Group(); o.rotation.order = 'YXZ'; o.rotation.y = i * TAU / 8; this.rb.add(o); return o; }); const m0 = vif(); m0.emissive = new THREE.Color(0); for (const o of this.pe) { const e = new THREE.Mesh(gp, m0); e.castShadow = true; o.add(e, contour(gp, .035)); }
+    const g = this.c = new THREE.Group(); this.g.add(g); this.P = []; const part = (geo, o) => { const m = vif({}, { perce: 1, voir: .78 }); m.emissive = new THREE.Color(0); const e = new THREE.Mesh(geo, m); e.castShadow = true; o.add(e, contour(geo, .035)); return m; };
+    this.rb = new THREE.Group(); this.rb.position.y = 3.6; g.add(this.rb); const gp = une('cP', () => merge([{ g: petale(3.9, 1.25, .26, 7), m: M4(0, 0, .3, Math.PI, 0, 0), c: 0x2d49c8 }, { g: petale(3.2, .2, .24, 6), m: M4(0, -.1, .44, Math.PI, 0, 0), c: BL }])); this.pe = Array.from({ length: 8 }, (_, i) => { const o = new THREE.Group(); o.rotation.order = 'YXZ'; o.rotation.y = i * TAU / 8; this.rb.add(o); return o; }); const m0 = vif({}, { perce: 1, voir: .78 }); m0.emissive = new THREE.Color(0); for (const o of this.pe) { const e = new THREE.Mesh(gp, m0); e.castShadow = true; o.add(e, contour(gp, .035)); }
     this.ma = new THREE.Group(); this.ma.position.y = 4.6; g.add(this.ma); this.ha = new THREE.Group(); this.ba = new THREE.Group(); this.ma.add(this.ha, this.ba); const de = (s, y) => [-2, -1, 0, 1, 2].map(i => pt(.62, .2, .1, Math.sin(i * .36) * 1.5, y, Math.cos(i * .36) * 1.3, s > 0 ? Math.PI : 0, 0, 0, IV, 5)); const m1 = part(une('cH', () => merge([{ g: new THREE.SphereGeometry(1.65, 16, 8, 0, TAU, 0, Math.PI / 2).scale(1, .95, .9), c: 0x8e0c22 }, ...de(1, .05)])), this.ha); const gb = une('cB', () => merge([{ g: new THREE.SphereGeometry(1.65, 16, 7, 0, TAU, Math.PI / 2, Math.PI / 2).scale(1, .7, .9), c: 0x5a0818 }, ...de(-1, -.05)])); const e1 = new THREE.Mesh(gb, m1); e1.castShadow = true; this.ba.add(e1, contour(gb, .035)); this.gu = new THREE.Mesh(une('rG', () => new THREE.SphereGeometry(1.5, 14, 10)), new THREE.MeshBasicMaterial({ color: 0xf01c3c })); this.gu.scale.setScalar(.7); this.ma.add(this.gu);
     this.vo = new THREE.Group(); this.vo.position.set(0, 5.8, -.8); g.add(this.vo); const m2 = part(une('cV', () => merge([-1, 1].flatMap(s => [0, 1, 2, 3].map(i => pt(6.2 - i * .9, 1.05 - i * .12, .28, s * .3, 0, -i * .25, -.35 - i * .12, 0, -s * (.75 + i * .42), [0x0f9c92, 0xffb01f, 0x12c4b4, BL][i], 8))))), this.vo);
-    this.te_ = new THREE.Group(); this.te_.position.y = 6.3; g.add(this.te_); part(une('cT', () => merge([lathe([[.02, -.6], [.5, -.3], [.3, .3], [.26, .7], [.02, .8]], 9, 0x1a1016), { g: new THREE.SphereGeometry(.62, 14, 10).scale(1, 1.3, .82), m: M4(0, 1.35, .05), c: BL }, ...[-2, -1, 0, 1, 2].map(i => pt(1.5, .24, .1, i * .12, 1.7, -.25, -.4, 0, -i * .4, i % 2 ? 0xb0122c : 0x1a1016))])), this.te_); const gl = une('cL', () => merge([lathe([[.02, 0], [.2, .1], [.13, 1.6], [.02, 1.9]], 7, 0x1a1016), { g: petale(4.6, .42, .1, 8), m: M4(0, 1.6, 0), c: 0xb0122c }, { g: petale(3.9, .12, .1, 6), m: M4(0, 1.9, .07), c: BL }])), m3 = vif(); m3.emissive = new THREE.Color(0); this.br = [-1, 1].map(s => { const o = new THREE.Group(); o.position.set(s * 1.1, 6, 0); const e = new THREE.Mesh(gl, m3); e.castShadow = true; o.add(e, contour(gl, .035)); g.add(o); return o; });
+    this.te_ = new THREE.Group(); this.te_.position.y = 6.3; g.add(this.te_); part(une('cT', () => merge([lathe([[.02, -.6], [.5, -.3], [.3, .3], [.26, .7], [.02, .8]], 9, 0x1a1016), { g: new THREE.SphereGeometry(.62, 14, 10).scale(1, 1.3, .82), m: M4(0, 1.35, .05), c: BL }, ...[-2, -1, 0, 1, 2].map(i => pt(1.5, .24, .1, i * .12, 1.7, -.25, -.4, 0, -i * .4, i % 2 ? 0xb0122c : 0x1a1016))])), this.te_); const gl = une('cL', () => merge([lathe([[.02, 0], [.2, .1], [.13, 1.6], [.02, 1.9]], 7, 0x1a1016), { g: petale(4.6, .42, .1, 8), m: M4(0, 1.6, 0), c: 0xb0122c }, { g: petale(3.9, .12, .1, 6), m: M4(0, 1.9, .07), c: BL }])), m3 = vif({}, { perce: 1, voir: .78 }); m3.emissive = new THREE.Color(0); this.br = [-1, 1].map(s => { const o = new THREE.Group(); o.position.set(s * 1.1, 6, 0); const e = new THREE.Mesh(gl, m3); e.castShadow = true; o.add(e, contour(gl, .035)); g.add(o); return o; });
     this.M = [m0, m1, m2, m3]; g.scale.setScalar(1.22); this.ex = 0; this.vr = 0; this.o = 0; this.tai = 0;
   }
   get ferme() { return this.q === 2 && !(this.ouvr > 0); }

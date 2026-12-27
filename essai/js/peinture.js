@@ -1,6 +1,6 @@
-import { REG, V3, TAU, clamp, rnd } from './core.js?v=a78f4111';
-import { sol } from './world.js?v=a78f4111';
-import { DANGER } from './objets.js?v=a78f4111';
+import { REG, V3, TAU, clamp, rnd } from './core.js?v=2c5b6879';
+import { sol } from './world.js?v=2c5b6879';
+import { DANGER } from './objets.js?v=2c5b6879';
 const a = V3(), BLANCS = [0xffffff, 0xdfe6ff], VIFS = [0xff2f86, 0x19dcc9, 0xffa416];
 export const REGLE = { arme: 1.2, faible: 1.12, get abri() { return DANGER.abri[REG]; }, coups: 8, soin: .5 };
 const PORTE = REG === 3 ? 15 : 4.5, POSE = REG === 3 ? 15 : 7;

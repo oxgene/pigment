@@ -1,6 +1,6 @@
-import { terrasse, pris } from './lieux.js?v=a78f4111';
-import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=a78f4111';
-import { flore, arbres } from './flore.js?v=a78f4111';
+import { terrasse, pris } from './lieux.js?v=2c5b6879';
+import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=2c5b6879';
+import { flore, arbres } from './flore.js?v=2c5b6879';
 
 export const LIEUX = CT ? CT.LIEUX : REG === 2 ? { depart: [0, 415], s1: [0, 0], s2: [0, 0], s3: [0, 0], arene: [0, 0], neko: [0, 0] } : { depart: [0, 398], s1: [-45, 262], s2: [255, 20], s3: [-265, -175], arene: [0, -95], neko: [-265, -175] };
 const N = 513, H = new Float32Array(N * N);
@@ -154,7 +154,8 @@ export class Monde {
   mer() {
     const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
       fragmentShader: GLSL + `varying vec3 w; void main(){ vec2 p=w.xz; float d=length(w-uCam); float f=fb(p*.006+vec2(uT*.006,0.)); float o=fb(p*.018+vec2(f*4.,-f*3.)+uT*.012); float o2=fb(p*.05+o*2.-uT*.02); float g=(h21(floor(p*3.))-.5)*smoothstep(160.,20.,d); float k=smoothstep(.3,.75,o*.7+o2*.3+g*.25);
-        vec3 c=mix(vec3(.10,.16,.80),vec3(.93,.95,1.),k); c=mix(mix(vec3(.60,.64,.80),vec3(.95,.94,.95),k),c,uVie*.6+.4); vec3 vd=(w-uCam)/max(d,.01); c+=vec3(1.,.66,.56)*pow(max(dot(normalize(vec3(vd.x,0.,vd.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.),10.)*smoothstep(.42,.6,o2)*.42*(1.-uNuit); c=mix(c,mix(vec3(.05,.065,.14),vec3(.46,.52,.66),k),uNuit); float h=abs(p.x)<510.&&abs(p.y)<510.?hg(p):-22.; float a=smoothstep(.5,-7.,h+o2*4.-2.); gl_FragColor=vec4(brume(c,w),a*.97);
+        vec3 c=mix(vec3(.10,.16,.80),vec3(.93,.95,1.),k); c=mix(mix(vec3(.60,.64,.80),vec3(.95,.94,.95),k),c,uVie*.6+.4); vec3 vd=(w-uCam)/max(d,.01); c+=vec3(1.,.66,.56)*pow(max(dot(normalize(vec3(vd.x,0.,vd.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.),10.)*smoothstep(.42,.6,o2)*.42*(1.-uNuit); c=mix(c,mix(vec3(.05,.065,.14),vec3(.46,.52,.66),k),uNuit); float h=abs(p.x)<510.&&abs(p.y)<510.?hg(p):-22.; float a=smoothstep(.5,-7.,h+o2*4.-2.);
+        float lo=smoothstep(520.,120.,d), en=smoothstep(.055,.012,abs(o-.5)); c=mix(c,vec3(.10,.012,.09),en*.62*lo); float ba=.5+.5*sin(uT*2.2+h*1.3), rv=smoothstep(-7.5,-3.5,h)*smoothstep(.75,.15,h), li=smoothstep(.30,.55,fract(h*.42+o2*1.3-uT*.12)); vec3 rg=mix(vec3(.50,.0,.05),vec3(1.,.05,.12),li*(.6+.4*ba)); c=mix(c,rg,rv*(.55+.40*li)); a=max(a,rv*.92); gl_FragColor=vec4(brume(c,w),a*.97);
         #include <colorspace_fragment>
       }` });
     const s = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 1, 1).rotateX(-Math.PI / 2), m); s.position.y = .3; s.renderOrder = 5; this.scene.add(s);

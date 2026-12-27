@@ -1,10 +1,10 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=a78f4111';
-import { sol, ART, LIEUX } from './world.js?v=a78f4111';
-import { vif } from './hero.js?v=a78f4111';
-import { Rieur } from './rieur.js?v=a78f4111';
-import { Bras } from './arteres-lieux.js?v=a78f4111';
-import { Pouls } from './arteres-pouls.js?v=a78f4111';
-import { Trouvailles } from './arteres-trouvailles.js?v=a78f4111';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=2c5b6879';
+import { sol, ART, LIEUX } from './world.js?v=2c5b6879';
+import { vif } from './hero.js?v=2c5b6879';
+import { Rieur } from './rieur.js?v=2c5b6879';
+import { Bras } from './arteres-lieux.js?v=2c5b6879';
+import { Pouls } from './arteres-pouls.js?v=2c5b6879';
+import { Trouvailles } from './arteres-trouvailles.js?v=2c5b6879';
 const a = V3(), b = V3(), c = V3(), d1 = V3(), m4 = new THREE.Matrix4(), NOIR = 0x0c0710, ROUGE = 0xff2a44;
 const cal0 = (j, p) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < 30);
 const PAL = [['pigment pur', 40, 'Le pigment pur'], ['or', 45, 'L’or'], ['argent', 54, 'L’argent']];
@@ -53,7 +53,7 @@ export class Arteres {
     return 1;
   }
   fantome(dt, fini) {
-    const j = this.j, p = j.h.pos; if (!fini) return; const on = this.ch > 0; if (on && this.tr) { const i = Math.floor(this.ch * 4); while (this.tr.length < (i + 1) * 3 && this.tr.length < 1200) this.tr.push(Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.z * 10) / 10); }
+    const j = this.j, p = j.h.pos; if (!fini) return; const on = this.ch > 0; if (on && this.volE) { const i = Math.floor(this.ch * 4); while (this.volE.length < (i + 1) * 3 && this.volE.length < 1200) this.volE.push(Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.z * 10) / 10); }
     const F = this.fan, u = this.ch * 4, i = Math.floor(u) * 3, vu = !!(on && F && i + 5 < F.length); if (!this.fm) { if (!vu) return; this.fm = new THREE.Mesh(merge([{ g: petale(2.2, .7, .1, 6), m: M4(0, .1, 0, 0, 0, -1.35) }, { g: petale(2.2, .7, .1, 6), m: M4(0, .1, 0, 0, 0, 1.35) }, { g: petale(1.7, .6, .1, 6), m: M4(0, 0, -.3, .2, 0, -1.9) }, { g: petale(1.7, .6, .1, 6), m: M4(0, 0, -.3, .2, 0, 1.9) }, { g: new THREE.SphereGeometry(.34, 10, 8), m: M4(0, .1, .5) }]), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .62, side: THREE.DoubleSide, depthWrite: false })); j.scene.add(this.fm); }
     this.fm.visible = vu; if (!vu) return; const k = u % 1; a.set(F[i], F[i + 1], F[i + 2]); b.set(F[i + 3], F[i + 4], F[i + 5]); this.fm.lookAt(b.x, b.y, b.z); this.fm.position.lerpVectors(a, b, k).y += 1; this.fm.lookAt(b.x, b.y + 1, b.z); this.fm.material.opacity = clamp(Math.min(this.fm.position.distanceTo(p) / 14, (this.fm.position.distanceTo(j.vu.cam.position) - 5) / 10), 0, .62);
   }
@@ -76,7 +76,7 @@ export class Arteres {
     const R = this.r; if (R.et === 'dort' && j.sources.every(q => q.et === 'libre') && !(j.secrets && j.secrets.noir) && s > ART.L - 95 && !(this.ch >= 0) && (this.att = (this.att || 0) + dt * (j.prog && j.prog.source && j.prog.source() ? .1 : 1)) > 3) { R.eveille(); j.eveilR && j.eveilR(); const o = this.pt(ART.L - 62, 0, 5); j.repos = [o.x, o.y, o.z]; this.pal = 1e4; } R.colle(dt);
     for (const k of this.paliers) if (s > k + 4 && s < k + 60 && (+this.pal || 0) < k && p.y > y0) { this.pal = k; const o = this.pt(k + 12, 0, 5); j.repos = [o.x, o.y, o.z]; j.vu && j.vu.sauve(); }
     const haut = p.y - y0; if (haut > 52) { h.vel.y = Math.min(h.vel.y, (52 - haut) * 1.6); if (!(this.pese > 0)) { this.pese = 6; j.texte('Le Blanc pèse, là-haut', 1.8); } } this.pese = Math.max(0, (this.pese || 0) - dt); if (q.d > ART.l(s) + 34) { const o = ART.a(s); a.set(o.x - p.x, 0, o.z - p.z).normalize(); h.vel.addScaledVector(a, 60 * dt); }
-    const fini = this.r.et === 'paix'; this.fantome(dt, fini); if (fini && s < 26) { this.ch = 0; this.tr = []; } else if (this.ch >= 0) { this.ch += dt; if (s > ART.L - 58) { const t = this.ch, r = this.rec || 1e9; this.ch = -1; if (t > 20 && t < 300) { const m = t < r; if (m) { this.rec = t; this.fan = this.tr; } const f = x => x.toFixed(1).replace('.', ','), g = PAL.find(q => t <= q[1]), v = PAL.filter(q => q[1] < Math.min(t, r)).sort((x, y) => y[1] - x[1])[0]; j.texte(`${m && r < 1e9 ? 'Record ! ' : ''}${f(t)} s${g && m ? ', ' + g[0] : ''}. ${v ? `${v[2]} est à ${f(v[1])}` : m ? 'Plus personne devant toi' : `Ton record est à ${f(r)}`}`, 6); j.refaire(() => j.jaillit()); j.snd.source(); if (m) { j.gagne(15); h.jauge = 100; j.fx.essence(p, 10); } j.vu.sauve(); } } }
+    const fini = this.r.et === 'paix'; this.fantome(dt, fini); if (fini && s < 26) { this.ch = 0; this.volE = []; } else if (this.ch >= 0) { this.ch += dt; if (s > ART.L - 58) { const t = this.ch, r = this.rec || 1e9; this.ch = -1; if (t > 20 && t < 300) { const m = t < r; if (m) { this.rec = t; this.fan = this.volE; } const f = x => x.toFixed(1).replace('.', ','), g = PAL.find(q => t <= q[1]), v = PAL.filter(q => q[1] < Math.min(t, r)).sort((x, y) => y[1] - x[1])[0]; j.texte(`${m && r < 1e9 ? 'Record ! ' : ''}${f(t)} s${g && m ? ', ' + g[0] : ''}. ${v ? `${v[2]} est à ${f(v[1])}` : m ? 'Plus personne devant toi' : `Ton record est à ${f(r)}`}`, 6); j.refaire(() => j.jaillit()); j.snd.source(); if (m) { j.gagne(15); h.jauge = 100; j.fx.essence(p, 10); } j.vu.sauve(); } } }
     if (this.capillaire(dt)) return;
     const ph = ART.phase(s), lit = q.d < 10.5 && haut < 16, bas = p.y - sol(p.x, p.z) < 6, o = ART.a(s), aval = h.vel.x * o.tx + h.vel.z * o.tz; if (lit && bas && h.et === 'plane') h.rive = .15;
     const sur = this.surf > 0, tu = !!(j.secrets && j.secrets.noir), com = tu || this.r.et === 'combat' || !sur && cal0(j, p), fl = lit && p.y - sol(p.x, p.z) < 20 && !com; if (lit && h.surSol && !com && ph > -3 && ph < 7 && s < ART.L - 90 && (!this.v1 || j.I.mag > .3) && h.att <= 0) { const y = Math.atan2(o.tx, o.tz); h.yaw = y; h.et = 'plane'; h.surSol = false; h.sup = null; h.vit = 32; h.vel.set(o.tx * 32, 3, o.tz * 32); p.y += .5; h.bat = .4; h.skim = .4; h.tasse(6); this.v1 = 1; }

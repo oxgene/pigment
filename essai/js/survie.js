@@ -1,12 +1,12 @@
-import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=a78f4111';
-import { sol } from './world.js?v=a78f4111';
-import { vif } from './hero.js?v=a78f4111';
-import { TYPES } from './foes.js?v=a78f4111';
-import { Plaine } from './gardiens.js?v=a78f4111';
-import { matL } from './secrets.js?v=a78f4111';
-import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=a78f4111';
+import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=2c5b6879';
+import { sol } from './world.js?v=2c5b6879';
+import { vif } from './hero.js?v=2c5b6879';
+import { TYPES } from './foes.js?v=2c5b6879';
+import { Plaine } from './gardiens.js?v=2c5b6879';
+import { matL } from './secrets.js?v=2c5b6879';
+import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=2c5b6879';
 const a = V3(), b = V3(), NO = 0x08070e, IV = 0xfaf6ee, RO = 0xf0305a, ROUGE = 0xff1f4b, OR = 0xffb52e;
-export const JOUR = 360, ANNONCE = 20, NUIT = 150;
+export const SEUIL = .45, JOUR = 360, ANNONCE = 20, NUIT = 150;
 const AN = REG === 1 || REG === 2 || !!(CT && CT.nuit); // une contrée 3 à 5 qui veut ce cycle écrit nuit: true dans son regN.js
 
 let gK = null; const geoK = () => gK || (gK = {
@@ -23,7 +23,7 @@ export class Chasseur extends Plaine {
     this.vole = true; this.chasseur = true; this.tg = 0; this.vie = 1; this.pos.y += 1; this.gv = 0; this.bout = 0;
   }
   bati() {
-    const G = geoK(); this.mat = vif({ emissive: new THREE.Color(0) }, { rim: '.05,.06,.15', fin: 'outgoingLight+=smoothstep(.45,.9,vColor.r)*vec3(.60,.66,.82);' }); this.c = new THREE.Group(); this.c.position.y = 3.2; this.g.add(this.c); this.te0 = new THREE.Group(); this.te0.position.set(0, .8, .3); this.c.add(this.te0); this.m(G.tete, this.te0, .05);
+    const G = geoK(); this.mat = vif({ emissive: new THREE.Color(0) }, { perce: 1, voir: .78, rim: '.05,.06,.15', fin: 'outgoingLight+=smoothstep(.45,.9,vColor.r)*vec3(.60,.66,.82);' }); this.c = new THREE.Group(); this.c.position.y = 3.2; this.g.add(this.c); this.te0 = new THREE.Group(); this.te0.position.set(0, .8, .3); this.c.add(this.te0); this.m(G.tete, this.te0, .05);
     this.ru = Array.from({ length: 7 }, (_, i) => { const q = new THREE.Group(); q.position.set((i - 3) * .24, .5, -.3); this.c.add(q); this.m(G.ruban, q, 0); return q; }); this.br = [-1, 1].map(s => { const q = new THREE.Group(); q.position.set(s * .8, .5, .1); this.c.add(q); this.m(G.bras, q, 0); return q; });
   }
   centre(o) { return o.set(this.pos.x, this.pos.y + 2.6, this.pos.z); }
@@ -68,7 +68,9 @@ export class Survie {
   }
   get lance() { for (const s of this.j.sources) if (s.et === 'libre') return true; return false; }
   libre() { const j = this.j; if (!AN || !this.lance || j.ecran || j.tube) return false; if (j.boss && !['erre', 'paix'].includes(j.boss.et)) return false; if (j.boss2 && ['combat', 'cours', 'chute'].includes(j.boss2.et)) return false; if (j.ess && j.ess.et === 'cours' || j.mar && j.mar.et === 'cours') return false; if (this.t < JOUR && j.sources.some(s => s.et === 'combat') || j.secrets && j.secrets.noir) return false; return true; }
-  abri(x, z) { const M = this.j.monde; if (!M.vivant(x, z)) return false; let n = 0; for (let i = 0; i < 8; i++) if (M.vivant(x + Math.sin(i * TAU / 8) * 6, z + Math.cos(i * TAU / 8) * 6)) n++; return n > 4; }
+  valeur(x, z) { const E = this.j.monde.vie, u = (x + 512) / 4 - .5, v = (z + 512) / 4 - .5, i = Math.floor(u), k = Math.floor(v), f = u - i, g = v - k, c = (a, b) => { if (a < 1 || b < 1 || a > 254 || b > 254) return 0; const q = b * 256 + a; return (E[q - 257] + E[q - 256] + E[q - 255] + E[q - 1] + E[q] + E[q + 1] + E[q + 255] + E[q + 256] + E[q + 257]) / 9; }; return (c(i, k) * (1 - f) + c(i + 1, k) * f) * (1 - g) + (c(i, k + 1) * (1 - f) + c(i + 1, k + 1) * f) * g; }
+  abri(x, z) { return this.valeur(x, z) > SEUIL; }
+  get baisse() { return this.t > JOUR - ANNONCE; }
   une(k, t, d = 4) { if (this.dit[k]) return false; this.dit[k] = 1; this.j.dit(t, d); return true; }
   evt(n, x) { if (!AN) return; if (n === 'source' && REG === 1 && !this.n && this.j.sources.every(s => s.et === 'libre')) { this.veille = 1; if (this.t < JOUR - ANNONCE - 25) this.t = JOUR - ANNONCE - 25; this.j.dit('Pas maintenant. Elle ne se lève qu’à l’aube. D’abord, la nuit.', 4.5); } if (n === 'mort') { this.mortN = true; this.ex = -10; if (this.ch && !this.j.duo) { this.ch.part(); this.ch = null; } } if (n === 'renait') { this.ex = -8; this.vide(); } if (n === 'tue' && this.j.nuit > .5) { this.tues++; if (x.chasseur) { this.eff = true; this.ch = null; } } if (n === 'boss') this.fin(true); if (n === 'valeur' && x.cle === 'colline' && !x.vite) { const h = this.j.h; this.j.prog.butin(3, h.pos); this.j.texte('Au sommet de ce qui marche', 3); this.j.snd.source(); this.j.vu && this.j.vu.sauve(); } }
   vide() { for (const f of this.j.foes) if (f.nuit && !f.mort) { f.centre(a); this.j.fx.gerbe(a, [0xffffff, 0xcfd6ff], 10, 5); f.fini(); } }

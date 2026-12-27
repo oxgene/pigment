@@ -1,4 +1,4 @@
-import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=a78f4111';
+import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=2c5b6879';
 const ART2 = REG === 2, TE = CT ? CT.teinte : {};
 const TETE = `#include <packing>
 attribute vec4 aI; uniform float uR; uniform sampler2D uOmb; uniform mat4 uOmbM; varying vec3 vW, vC;

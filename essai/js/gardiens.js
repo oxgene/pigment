@@ -1,7 +1,7 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=a78f4111';
-import { sol, ART } from './world.js?v=a78f4111';
-import { Etre, TYPES } from './foes.js?v=a78f4111';
-import { bx, pt, visage } from './lieux.js?v=a78f4111';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=2c5b6879';
+import { sol, ART } from './world.js?v=2c5b6879';
+import { Etre, TYPES } from './foes.js?v=2c5b6879';
+import { bx, pt, visage } from './lieux.js?v=2c5b6879';
 const a = V3(), b = V3(), NO = 0x120f1c, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, ROUGE = 0xff1f4b;
 const G = {}, une = (k, f) => G[k] || (G[k] = f());
 

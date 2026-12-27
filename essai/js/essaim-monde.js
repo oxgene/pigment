@@ -1,8 +1,8 @@
-import { CT } from './core.js?v=a78f4111';
-import { sol, LIEUX, pente } from './world.js?v=a78f4111';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, bx, pet, tour, tube, matDecor } from './essaim-outils.js?v=a78f4111';
-import { planche } from './foes.js?v=a78f4111';
-import { peint, seeded, noise, lerp, sst, rnd } from './core.js?v=a78f4111';
+import { CT } from './core.js?v=2c5b6879';
+import { sol, LIEUX, pente } from './world.js?v=2c5b6879';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, bx, pet, tour, tube, matDecor } from './essaim-outils.js?v=2c5b6879';
+import { planche } from './foes.js?v=2c5b6879';
+import { peint, seeded, noise, lerp, sst, rnd } from './core.js?v=2c5b6879';
 const a = V3(), b = V3(), c = V3(), mA = new THREE.Matrix4(), RE = 0xc2331c;
 const LAQUE = 'float st=vn(vec2((vWp.x-vWp.z)*.10,vWp.y*.42)), fi=smoothstep(.80,.88,vn(vec2((vWp.x+vWp.z)*.035,vWp.y*.9+vn(vWp.xz*.09)*3.))); vec3 laque=mix(vec3(.010,.014,.020),vec3(.035,.085,.092),st);';
 const sm = (o, vs, fs) => new THREE.ShaderMaterial({ uniforms: { ...U, ...(o.uni || {}) }, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...(o.add ? { blending: THREE.AdditiveBlending } : {}), vertexShader: GLSL + vs, fragmentShader: GLSL + fs });
@@ -79,7 +79,7 @@ export class Archipel {
   poussiere() { const n = [140, 240, 380][this.q], P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = Math.random() * 60; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const p = new THREE.Points(g, sm({ add: 1 }, 'varying float k; void main(){ vec3 q=position+vec3(uT*.9,sin(uT*.4+position.x)*1.5,uT*.4); vec3 w=uCam+mod(q-uCam+30.,60.)-30.; vec4 e=viewMatrix*vec4(w,1.); float d=-e.z; k=smoothstep(30.,16.,d)*smoothstep(.8,3.,d)*(.5+.5*sin(uT*2.+position.z*3.)); gl_PointSize=clamp(90./max(d,.1),1.,9.); gl_Position=projectionMatrix*e; }', 'varying float k; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(1.,.72,.28)*k*smoothstep(1.,.2,r)*.7,1.); }')); p.frustumCulled = false; this.pose(p, 9); }
   maj(dt) {
     const j = this.j, h = j.h, p = h.pos; this.t += dt; const n = j.nuit || 0; this.uN.value = damp(this.uN.value, n, 1.2, dt); this.niv = lerp(3, 60, sst(.1, 1, this.uN.value)); this.m1.position.y = this.niv; this.m2.position.y = this.niv + 4.5;
-    if (n > .3 && p.y < this.niv - 1 && h.et !== 'mort' && !j.monde.vivant(p.x, p.z)) { this.noie = (this.noie || 0) + dt; if (!this.dN) { this.dN = 1; j.texte('La brume monte. Tiens-toi sur la couleur', 3); } if (this.noie > 2.2) { this.noie = 0; h.blesse(1, null); } } else this.noie = Math.max(0, (this.noie || 0) - dt);
+    if (n > .3 && p.y < this.niv - 1 && h.et !== 'mort' && !(j.survie ? j.survie.abri(p.x, p.z) : j.monde.vivant(p.x, p.z))) { this.noie = (this.noie || 0) + dt; if (!this.dN) { this.dN = 1; j.texte('La brume monte. Tiens-toi sur la couleur', 3); } if (this.noie > 2.2) { this.noie = 0; h.blesse(1, null); } } else this.noie = Math.max(0, (this.noie || 0) - dt);
     if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = .4; for (const s of this.il) if (!s.ou && j.monde.vivant(s.p.x, s.p.z)) { this.ouvre(s.i); break; } for (const v of j.monde.ascend) v.o.visible = Math.hypot(v.x - p.x, v.z - p.z) < 190; const loin = this.q === 0 && Math.hypot(p.x, p.z) < 34; this.uA.value = loin ? .5 : 1; }
     if (this.bouge) { let q = false; for (const s of this.il) if (s.ou && s.e < 1) { s.e = Math.min(1, s.e + dt * .8); q = true; } this.traceIlots(); if (!q) this.bouge = false; }
     for (const s of this.il) if (s.ou && !s.pris && s.p.distanceToSquared(p) < 12) { s.pris = true; this.bouge = true; j.fx.gerbe(s.p, [JAUNE, IVOIRE, RE], 40, 12, { s: 1.4 }); j.fx.essence(a.copy(s.p).setY(s.p.y + 1), 10); h.soigne(1); j.snd.source(); j.texte(`Fleur d’îlot, ${this.il.filter(o => o.pris).length} sur ${this.il.length}`, 2); this.j.vu.sauve(); }
