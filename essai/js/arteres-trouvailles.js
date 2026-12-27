@@ -1,7 +1,7 @@
-import { THREE, V3, M4, TAU, clamp, damp, merge, petale } from './core.js?v=e61c0875';
-import { ART, sol } from './world.js?v=e61c0875';
-import { LISTE } from './lieux.js?v=e61c0875';
-import { mZ } from './gardiens.js?v=e61c0875';
+import { THREE, V3, M4, TAU, clamp, damp, wrap, merge, petale } from './core.js?v=a78f4111';
+import { ART, sol } from './world.js?v=a78f4111';
+import { LISTE } from './lieux.js?v=a78f4111';
+import { mZ } from './gardiens.js?v=a78f4111';
 const NOIR = 0x0c0710, IV = 0xf1e3c6, OR = 0xffb52e, RO = 0xff2a44, TQ = 0x19dcc9, a = V3(), b = V3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), e0 = new THREE.Euler(), s0 = V3();
 const fl = (s, e) => { const p = ART.a(s), x = p.x - p.tz * e, z = p.z + p.tx * e; return { x, z, y: sol(x, z), s, tx: p.tx, tz: p.tz }; };
 const br = (n, lieu, dt, e) => { const B = ART.bras[n], l = LISTE.find(d => d.id === lieu), t = ART.dans(B, l.x, l.z).p.t + dt, p = B.P.find(q => q.t >= t) || B.P[B.P.length - 1], k = p.l * e, x = p.x - p.tz * k, z = p.z + p.tx * k; return { x, z, y: sol(x, z), s: p.s, tx: p.tx, tz: p.tz }; };
@@ -57,8 +57,15 @@ export class Trouvailles {
   anneau(p, R, u) { const m = this.rg[this.k++]; if (!m) return; m.visible = true; m.position.set(p.x, p.y + .3, p.z); m.scale.set(R, 1, R); m.material.uniforms.uK.value = u; }
   crache(p, R, c = [RO, 0x7c0a20, IV]) { const j = this.j, h = j.h; b.set(p.x, p.y + 1, p.z); j.fx.gerbe(b, c, 26, 12, { h: 7, s: 2 }); j.fx.onde(p.x, p.y + .4, p.z, R * 1.3, RO, .4); j.snd.craque(.8); j.secoue(.25); if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < R && h.pos.y - p.y < 5 && h.et !== 'mort') h.blesse(1, b, { rouge: true }); }
   maj(dt) {
-    const j = this.j, h = j.h, R = this.art.r; this.k = 0; this.tu = !!(j.secrets && j.secrets.noir); if (!j.cine && !R.ventre && R.et !== 'combat') { for (const t of this.L) t.maj(dt, t.pos.distanceTo(h.pos)); this.guide(dt); } else for (const t of this.L) { t.g.visible = false; if (t.im) t.im.visible = false; if (t.R) t.R.forEach(r => r.m.visible = false); } for (let k = this.k; k < 4; k++) this.rg[k].visible = false;
+    const j = this.j, h = j.h, R = this.art.r; this.k = 0; this.tu = !!(j.secrets && j.secrets.noir); this.antre(dt); if (!j.cine && !R.ventre && R.et !== 'combat') { for (const t of this.L) t.maj(dt, t.pos.distanceTo(h.pos)); this.guide(dt); } else for (const t of this.L) { t.g.visible = false; if (t.im) t.im.visible = false; if (t.R) t.R.forEach(r => r.m.visible = false); } for (let k = this.k; k < 4; k++) this.rg[k].visible = false;
   }
+  antre(dt) {
+    const j = this.j, h = j.h, S = j.secrets; let l = null; if (S && !j.cine && h.et !== 'mort') for (const id of ['a_mur', 'a_fente']) { const q = S.par[id]; if (q && Math.abs(h.pos.y - q.pos.y) < 8.5 && Math.hypot(h.pos.x - q.pos.x, h.pos.z - q.pos.z) < 27) l = q; } if (!l) { this.aT = 0; this.aV = undefined; return; }
+    j.serre = 0; if (j.cp > .3) j.cp = Math.max(.3, j.cp - 5 * dt); if (j.cp < 0) j.cp = Math.min(0, j.cp + 2 * dt);
+    if ((this.aT -= dt) <= 0) { this.aT = .15; let f = null, d = 26; for (const q of j.foes) if (!q.mort) { const D = q.pos.distanceTo(h.pos); if (D < d) { d = D; f = q; } } const F = f ? Math.atan2(f.pos.x - h.pos.x, f.pos.z - h.pos.z) : 0, L0 = this.recul(j.cy); this.aV = undefined; if (L0 < 5 || f && Math.abs(wrap(F - j.cy)) > .9) { let m = -1e9; for (let i = 0; i < 16; i++) { const y = j.cy + (i > 8 ? i - 16 : i) * TAU / 16, e = Math.min(this.recul(y), 8) * 1.1 - (f ? Math.abs(wrap(F - y)) * 4 : 0) - Math.abs(wrap(y - j.cy)) * .6; if (e > m) { m = e; this.aV = y; } } } }
+    if (this.aV !== undefined) { const q = wrap(this.aV - j.cy); j.cy += clamp(q * 4, -2.4, 2.4) * dt; }
+  }
+  recul(y) { const p = this.j.h.pos, s = Math.sin(y), c = Math.cos(y); for (let r = 1.5; r < 9; r += 1.5) if (sol(p.x - s * r, p.z - c * r) > p.y + 2.2) return r - 1.5; return 9; }
   guide(dt) {
     const j = this.j, h = j.h, S = j.secrets; if (!S || S.noir) return; if ((this.tg = (this.tg || 0) - dt) > 0) return; this.tg = .25; let m = null, d = 55; for (const l of S.L) if (l.et === 2 && l.d.type !== 'coeur' && l.d.type !== 'trace') { const D = l.pos.distanceTo(h.pos); if (D < d) { d = D; m = l; } } if (m !== this.lu) { this.lu = m; this.tl = 0; } if (!m || j.foes.some(f => !f.mort && f.pos.distanceTo(h.pos) < 30)) return; this.tl += .25; if (this.tl < 14) return;
     if (m.roue) m.roue.getWorldPosition(b); else b.copy(m.c || m.pos).y += m.d.type === 'tour' ? m.haut : 1.5; if (m.d.type === 'raccourci' && !this.vuR) { this.vuR = 1; j.dit('La roue. Trois coups.', 3); } const D = b.distanceTo(h.pos), n = Math.min(6, D / 5 | 0), u = (this.tl * 2 % n + 1) / (n + 1); if (n < 1) return; a.copy(h.pos).lerp(b, u); a.y += 1.4 + Math.sin(u * Math.PI) * 2; j.fx.gerbe(a, [OR, 0xffffff], 4, 1.5, { g: 0, l: .9, s: 1.2 });

@@ -1,10 +1,10 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=e61c0875';
-import { sol, LIEUX, ART } from './world.js?v=e61c0875';
-import { TYPES } from './foes.js?v=e61c0875';
-import { Heros } from './hero.js?v=e61c0875';
-import { LAMES } from './objets.js?v=e61c0875';
-import { geoLame } from './progres.js?v=e61c0875';
-import { Salle } from './salle.js?v=e61c0875';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=a78f4111';
+import { sol, LIEUX, ART } from './world.js?v=a78f4111';
+import { TYPES } from './foes.js?v=a78f4111';
+import { Heros } from './hero.js?v=a78f4111';
+import { LAMES } from './objets.js?v=a78f4111';
+import { geoLame } from './progres.js?v=a78f4111';
+import { Salle } from './salle.js?v=a78f4111';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
 const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos)$/;
@@ -100,7 +100,7 @@ export class Coop {
   }
   etatM() {
     const j = this.j, V = j.vu, w = { f: [], x: [], s: j.sources.map(s => [SET.indexOf(s.et), s.n, r2(s.jg || 0)]) }, T = this.T;
-    for (const f of j.foes) { if (f.mort || f.local) continue; this.donne(f); if (!f.cpK) continue; if (f.et !== f.cpF || f.te > f.cpG + .12) { f.cpY = (f.cpY || 0) + 1; f.cpF = f.et; f.cpH = T; } f.cpG = f.te; const C = f.constructor.champs, i = j.sources.indexOf(f.camp), k = i >= 0 ? i : V.CAMPS.indexOf(f.camp), l = [f.cid, f.cpK, i >= 0 ? i : k >= 0 ? 100 + k : -1, r2(f.pos.x), r2(f.pos.y), r2(f.pos.z), r1(f.vel.x), r1(f.vel.y), r1(f.vel.z), r2(wrap(f.yaw)), f.et, r2(f.te), f.cpY, r1(f.hp), r1(f.max), r2(f.eq || 0), r2(f.nu || 0), f.teinte ? 1 : 0, f.cib === this.h ? 0 : 1, r2(f.tre || 0)]; if (C) l.push(C.map(q => { const v = f[q]; return typeof v === 'number' ? r2(v) : v === undefined ? null : typeof v === 'boolean' || typeof v === 'string' ? v : v && v.isVector3 ? [r2(v.x), r2(v.y), r2(v.z)] : null; })); else if (T - f.cpH < .6 || (f.cpI = (f.cpI || 0) + 1) % 12 === 0) l.push(autos(f)); w.f.push(l); }
+    for (const f of j.foes) { if (f.mort || f.local) continue; this.donne(f); if (!f.cpK) continue; if (f.et !== f.cpF || f.te > f.cpG + .12) { f.cpY = (f.cpY || 0) + 1; f.cpF = f.et; f.cpH = T; } f.cpG = f.te; const C = f.constructor.champs, i = j.sources.indexOf(f.camp), k = i >= 0 ? i : V.CAMPS.indexOf(f.camp), l = [f.cid, f.cpK, i >= 0 ? i : k >= 0 ? 100 + k : -1, r2(f.pos.x), r2(f.pos.y), r2(f.pos.z), r1(f.vel.x), r1(f.vel.y), r1(f.vel.z), r2(wrap(f.yaw)), f.et, r2(f.te), f.cpY, r1(f.hp), r1(f.max), r2(f.eq || 0), r2(f.nu || 0), f.teinte ? 1 : 0, (f.cib && f.cib.de || f.cib) === this.h ? 0 : 1, r2(f.tre || 0)]; if (C) l.push(C.map(q => { const v = f[q]; return typeof v === 'number' ? r2(v) : v === undefined ? null : typeof v === 'boolean' || typeof v === 'string' ? v : v && v.isVector3 ? [r2(v.x), r2(v.y), r2(v.z)] : null; })); else if (T - f.cpH < .6 || (f.cpI = (f.cpI || 0) + 1) % 12 === 0) l.push(autos(f)); w.f.push(l); }
     this.morts = this.morts.filter(m => T - m[1] < 2.5); w.x = this.morts.map(m => m[0]);
     w.b = this.boss().map(B => { const o = [B.et, r2(B.te || 0)]; o.push((B.sceaux || []).map(s => [s.max ? r1(s.hp) : s.actif ? 1 : 0, r2(s.ouv || 0), s.actif ? 1 : 0, r2(s.ouvT || 0)])); o.push((B.partage || []).map(k => this.lisV(B[k]))); return o; });
     const S = {}; for (const k in j.suivis) { const v = j.suivis[k][0](); S[k] = typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; } w.v = S; if (j.repos) w.r = j.repos.map(r1); return w;

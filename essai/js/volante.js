@@ -1,6 +1,6 @@
-import { THREE, U, GLSL, V3, TAU, clamp, lerp, damp, wrap, sst, peint } from './core.js?v=e61c0875';
-import { sol, pente } from './world.js?v=e61c0875';
-import { OS, IX, PALETTES, AILES, MASQUES, LAMES, TAILLE, forme, habille, deshabille } from './volante-formes.js?v=e61c0875';
+import { THREE, U, GLSL, V3, TAU, clamp, lerp, damp, wrap, sst, peint } from './core.js?v=a78f4111';
+import { sol, pente } from './world.js?v=a78f4111';
+import { OS, IX, PALETTES, AILES, MASQUES, LAMES, TAILLE, forme, habille, deshabille } from './volante-formes.js?v=a78f4111';
 export { PALETTES };
 const E_ = 1.17, UP = V3(0, 1, 0), C2 = ['G', 'D'], NB = Object.fromEntries(['avant', 'bras', 'cuisse', 'lame', 'main', 'pied', 'tibia'].map(n => [n, [n + 'G', n + 'D']])), CORPS = OS.map(o => o[0]).filter(n => !/^(jupe|pan|aile|bout|natte|fiole)/.test(n));
 const p1 = V3(), p2 = V3(), p3 = V3(), p4 = V3(), nn = V3(), ax = V3(), vl = V3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), eu = new THREE.Euler();
@@ -38,7 +38,8 @@ const OMBRE = new THREE.ShaderMaterial({ side: THREE.FrontSide, transparent: tru
   #include <skinning_vertex>
   vec4 m=modelViewMatrix*vec4(transformed,1.); float L=length(m.xyz); m.xyz*=max(.15,(L-1.7)/L); gl_Position=projectionMatrix*m; }`, fragmentShader: 'void main(){ gl_FragColor=vec4(1.,.42,.70,.8);\n#include <colorspace_fragment>\n}' });
 
-const LISERE = new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: `#include <common>
+const LISERE = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uS: { value: 0 } }, vertexShader: `uniform float uS;
+  #include <common>
   #include <skinning_pars_vertex>
   void main(){
   #include <beginnormal_vertex>
@@ -46,7 +47,7 @@ const LISERE = new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: `#
   #include <skinnormal_vertex>
   vec3 transformed=position;
   #include <skinning_vertex>
-  vec4 m=modelViewMatrix*vec4(transformed,1.); m.xyz+=normalize(normalMatrix*objectNormal)*clamp(length(m.xyz)*.0052,.03,.13); gl_Position=projectionMatrix*m; }`, fragmentShader: 'void main(){ gl_FragColor=vec4(1.,.05,.38,1.);\n#include <colorspace_fragment>\n}' });
+  vec4 m=modelViewMatrix*vec4(transformed,1.); m.xyz+=normalize(normalMatrix*objectNormal)*clamp(length(m.xyz)*mix(.0052,.0088,uS),.03,.2); gl_Position=projectionMatrix*m; }`, fragmentShader: 'uniform float uS; void main(){ gl_FragColor=vec4(mix(vec3(1.,.05,.38),vec3(1.,.80,.90),uS),1.);\n#include <colorspace_fragment>\n}' });
 
 const NS = [20, 20, 34];
 class Sillages {
@@ -113,7 +114,7 @@ export class Volante {
     this.at = { on: 0, t: 0, g: null, H: .1, D: .3, sol: 1, kc: 1 }; this.acc = this.t = this.te = 0; this.ph = 0; this.ec = this.ev = this.od = this.yr = this.vs = this.tl = this.fl = this.sp = this.ga = this.repos = this.sk = this.or = this.flash = this.lam = this.boi = this.cor = 0; this.et = ''; this.de = ''; this.att0 = this.pn0 = this.to0 = 0; this.vy0 = 0; this.tombe = 0; this.y0 = undefined; this.pn = V3(); this.fp = V3().copy(etat.pos || p1.set(0, 0, 0)); this.haut = 0; this.cib = null; this.tc = 0; this.nCor = undefined; this.nf0 = undefined; this.tf = 9; this.no = V3(0, 1, 0);
     this.habit = null; this.kA = this.kM = this.kL = 0; this.equipe();
   }
-  ombre(on) { if (!this.o3) { if (!on) return; const m = this.o3 = new THREE.SkinnedMesh(this.habit.g[0], OMBRE); m.position.y = -1; m.frustumCulled = false; m.renderOrder = 6; this.co.add(m); this.g.updateMatrixWorld(true); m.bind(this.sq, this.m.bindMatrix); const l = this.o4 = new THREE.SkinnedMesh(this.habit.g[0], LISERE); l.position.y = -1; l.frustumCulled = false; this.co.add(l); l.updateMatrixWorld(true); l.bind(this.sq, this.m.bindMatrix); } this.o3.visible = this.o4.visible = on; }
+  ombre(on, sous = 0) { LISERE.uniforms.uS.value = sous; if (!this.o3) { if (!on) return; const m = this.o3 = new THREE.SkinnedMesh(this.habit.g[0], OMBRE); m.position.y = -1; m.frustumCulled = false; m.renderOrder = 6; this.co.add(m); this.g.updateMatrixWorld(true); m.bind(this.sq, this.m.bindMatrix); const l = this.o4 = new THREE.SkinnedMesh(this.habit.g[0], LISERE); l.position.y = -1; l.frustumCulled = false; this.co.add(l); l.updateMatrixWorld(true); l.bind(this.sq, this.m.bindMatrix); } this.o3.visible = this.o4.visible = on; }
   net() { this.si.neuf.fill(1); this.y0 = undefined; this.fp.copy(this.e.pos); this.mode = ''; for (const f of this.pi) f.pose = 0; }
   ote() { this.sc.remove(this.g); this.sc.remove(this.si.m); this.si.g.dispose(); this.si.m.material.dispose(); this.sq.dispose(); this.mat.dispose(); deshabille(this.habit); }
   equipe() { const e = this.e; if (this.habit && this.kA === e.ailes && this.kM === e.masque && this.kL === e.arme) return; this.kA = e.ailes; this.kM = e.masque; this.kL = e.arme; const a = forme(AILES, e.ailes), m = forme(MASQUES, e.masque), l = this.la = forme(LAMES, e.arme), v = this.habit; this.habit = habille(this.pal, a, m, l); if (v) deshabille(v); this.m.geometry = this.habit.g[0]; this.k.geometry = this.habit.g[1]; if (this.o3) this.o3.geometry = this.habit.g[0]; this.u.uMo.value = a.m; this.ten = TENUE[l.n]; this.col = new THREE.Color((this.pal.lame || l.c)[0]); this.ges = GE[l.n] || GE.petale; this.taille = TAILLE[l.n]; }

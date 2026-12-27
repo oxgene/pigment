@@ -1,8 +1,8 @@
-import { CT } from './core.js?v=e61c0875';
-import { sol, LIEUX, pente } from './world.js?v=e61c0875';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, bx, pet, tour, tube, matDecor } from './essaim-outils.js?v=e61c0875';
-import { planche } from './foes.js?v=e61c0875';
-import { peint, seeded, noise, lerp, sst, rnd } from './core.js?v=e61c0875';
+import { CT } from './core.js?v=a78f4111';
+import { sol, LIEUX, pente } from './world.js?v=a78f4111';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, bx, pet, tour, tube, matDecor } from './essaim-outils.js?v=a78f4111';
+import { planche } from './foes.js?v=a78f4111';
+import { peint, seeded, noise, lerp, sst, rnd } from './core.js?v=a78f4111';
 const a = V3(), b = V3(), c = V3(), mA = new THREE.Matrix4(), RE = 0xc2331c;
 const LAQUE = 'float st=vn(vec2((vWp.x-vWp.z)*.10,vWp.y*.42)), fi=smoothstep(.80,.88,vn(vec2((vWp.x+vWp.z)*.035,vWp.y*.9+vn(vWp.xz*.09)*3.))); vec3 laque=mix(vec3(.010,.014,.020),vec3(.035,.085,.092),st);';
 const sm = (o, vs, fs) => new THREE.ShaderMaterial({ uniforms: { ...U, ...(o.uni || {}) }, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...(o.add ? { blending: THREE.AdditiveBlending } : {}), vertexShader: GLSL + vs, fragmentShader: GLSL + fs });

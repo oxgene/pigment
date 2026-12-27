@@ -1,6 +1,6 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL } from './core.js?v=e61c0875';
-import { TYPES } from './foes.js?v=e61c0875';
-import { vif } from './hero.js?v=e61c0875';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL } from './core.js?v=a78f4111';
+import { TYPES } from './foes.js?v=a78f4111';
+import { vif } from './hero.js?v=a78f4111';
 export const Etre = Object.getPrototypeOf(TYPES.masque), OR = 0xffb52e, ROUGE = 0xff1f3d, NOIR = 0x11131a, IVOIRE = 0xf8f0dc, TURQ = 0x12c4b4, JAUNE = 0xffb01f;
 export const COUL = [0xffb52e, 0x19dcc9, 0xff5a3c];
 export const bx = (w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c });

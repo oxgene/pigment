@@ -1,12 +1,12 @@
-import { V3, CT, U, clamp, lerp, sst } from './core.js?v=e61c0875';
-import { sol, LIEUX } from './world.js?v=e61c0875';
-import { Marques } from './essaim-outils.js?v=e61c0875';
-import './essaim-foes.js?v=e61c0875';
-import { Nuee } from './essaim-nuee.js?v=e61c0875';
-import { Archipel } from './essaim-monde.js?v=e61c0875';
-import { Lieux, IleVive } from './essaim-lieux.js?v=e61c0875';
-import { GrandeTraine } from './essaim-traine.js?v=e61c0875';
-import { Signes } from './signes.js?v=e61c0875';
+import { V3, CT, U, clamp, lerp, sst } from './core.js?v=a78f4111';
+import { sol, LIEUX } from './world.js?v=a78f4111';
+import { Marques } from './essaim-outils.js?v=a78f4111';
+import './essaim-foes.js?v=a78f4111';
+import { Nuee } from './essaim-nuee.js?v=a78f4111';
+import { Archipel } from './essaim-monde.js?v=a78f4111';
+import { Lieux, IleVive } from './essaim-lieux.js?v=a78f4111';
+import { GrandeTraine } from './essaim-traine.js?v=a78f4111';
+import { Signes } from './signes.js?v=a78f4111';
 const a = V3(), b = V3(), c = V3();
 export class Contree {
   constructor(j) {
@@ -29,7 +29,7 @@ export class Contree {
     if (!this.nN && n === 0 && h.et === 'plane' && j.ess.P.some(q => q.et === 'libre' && q.c.distanceToSquared(h.pos) < 1100)) this.une('tourne', 'Des ailes. Vole en rond autour, toujours du même côté.', 4.5);
     if (B.et === 'combat' && !j.cine) { this.loin = j.joueurs().every(q => Math.hypot(q.pos.x, q.pos.z) > 250) ? (this.loin || 0) + dt : 0; if (this.loin > 7) { this.loin = 0; B.repli(); B.et = 'vole'; B.uB.value = 0; j.texte('Elle se remet à tourner', 2.4); } }
     if (n === 3 && B.et === 'vole' && ['dort', 'ouvre'].includes(this.ile.et) && !j.cine && j.joueurs().some(q => q.et !== 'mort' && Math.hypot(q.pos.x, q.pos.z) < 150)) this.engage();
-    { const R = B.et === 'combat' && !B.dessus && h.et !== 'mort' && (['gonfle', 'recule', 'charge', 'sonnee', 'plumes'].includes(B.ac) || B.phase === 3 && j.ess.pretes.length); j.boss.regard = R ? B.tete : null; }
+    { const R = B.et === 'combat' && !B.dessus && h.et !== 'mort' && (['gonfle', 'recule', 'charge', 'sonnee', 'plumes'].includes(B.ac) || B.phase === 3 && j.ess.pretes.length); this.tCa = j.I.mag > .25 ? 0 : (this.tCa || 0) + dt; j.boss.regard = B.dessus && B.vD ? B.vD : B.prise && h.et !== 'mort' ? B.prise.p : R && this.tCa > .7 ? B.tete : null; }
     if ((this.tNu = (this.tNu || 0) - dt) <= 0) { this.tNu = .8; this.nuees(); }
     if (B.fin === 1) { B.fin = 2; this.victoire(); }
   }
@@ -52,9 +52,10 @@ export class Contree {
     else { const k = sst(0, 13, e); a.copy(B.tete); const an = .6 + e * .09, R = lerp(60, 250, k); C.position.set(Math.sin(an) * R, lerp(80, 165, k), Math.cos(an) * R); c.set(lerp(a.x, 0, k), lerp(a.y, 96, k), lerp(a.z, 0, k)); }
     const s = sol(C.position.x, C.position.z) + 1.5; if (s > 2 && C.position.y < s) C.position.y = s; C.up.set(0, 1, 0); C.lookAt(c); U.uCam.value.copy(C.position);
   }
+  aNouer() { const N = this.j.ess, p = this.j.h.pos; let m = this.mN, d = 1e9; if (!m || !N.P.includes(m) || m.et !== 'libre' && m.et !== 'fuit' || m.c.distanceToSquared(p) > 22500) { m = null; for (const q of N.P) if (q.et === 'libre' || q.et === 'fuit') { const e = q.c.distanceToSquared(p); if (e < d) { d = e; m = q; } } this.mN = m; } return m ? { p: m.c, y: 1, t: 'Noue', pr: 1 } : null; }
   but(source) {
-    const j = this.j, h = j.h, B = this.boss; if (this.fini) return null; if (B.et === 'combat') { const N = j.ess; let m = null, d = 1e9; const ouvert = B.sceaux.find(s => s.actif && !s.mort && s.ouv > 0); if (ouvert) return { p: ouvert.p, y: 0, t: 'Tranche !' }; if (!N.pretes.length) { for (const q of N.P) if (q.et === 'libre' || q.et === 'fuit') { const e = q.c.distanceToSquared(h.pos); if (e < d) { d = e; m = q; } } return m ? { p: m.c, y: 1, t: 'Noue' } : null; } for (const s of B.sceaux) if (s.actif && !s.mort) { const e = s.p.distanceToSquared(h.pos); if (e < d) { d = e; m = s; } } return m ? { p: m.p, y: 0, t: m.genre === 'voile' ? 'Voile' : m.genre === 'dos' ? 'Agrafe' : 'Son cœur' } : null; }
-    if (!source) return { p: this.pc || (this.pc = V3(0, 40, 0)), y: 40, t: 'La Traîne' }; let m = source, d = 1e9; for (const s of j.sources) if (s.et !== 'libre') { const e = s.pos.distanceToSquared(h.pos) * (s.et === 'blanc' ? 1 : .1); if (e < d) { d = e; m = s; } } return { p: m.pos, y: 7, t: m.nom };
+    const j = this.j, h = j.h, B = this.boss; if (this.fini) return null; if (B.et === 'combat') { const N = j.ess; let m = null, d = 1e9; const ouvert = B.sceaux.find(s => s.actif && !s.mort && s.ouv > 0); if (ouvert) return { p: ouvert.p, y: 0, t: 'Tranche !' }; if (B.vt && B.vt.t > 1 && !B.dessus && h.pos.y < B.tete.y - 16) return { p: B.vP_ || h.pos, y: 0, t: 'Monte' }; if (!N.pretes.length && !B.dessus) return this.aNouer(); for (const s of B.sceaux) if (s.actif && !s.mort) { const e = s.p.distanceToSquared(h.pos) * (s === this.mS ? .4 : 1); if (e < d) { d = e; m = s; } } this.mS = m; return m ? { p: m.p, y: 0, t: m.genre === 'voile' ? 'Voile' : m.genre === 'dos' ? 'Agrafe' : 'Son cœur' } : null; }
+    if (!source) return { p: this.pc || (this.pc = V3(0, 40, 0)), y: 40, t: 'La Traîne' }; let m = source, d = 1e9; for (const s of j.sources) if (s.et !== 'libre') { const e = s.pos.distanceToSquared(h.pos) * (s.et === 'blanc' ? 1 : .1); if (e < d) { d = e; m = s; } } if (m.et === 'combat' && !j.ess.pretes.length && j.foes.some(f => !f.mort && f.ferme && f.nuee && !(f.ouv > 0))) { const q = this.aNouer(); if (q) return q; } return { p: m.pos, y: 7, t: m.nom };
   }
   sauve() { const M = this.monde.il; return { fini: this.fini, vu: this.vu, nN: this.nN || 0, dit: this.dit, il: M.map(s => s.pris ? 2 : s.ou ? 1 : 0), li: this.lieux.sauve(), ile: this.ile.vu ? 1 : 0 }; }
   charge(o) {

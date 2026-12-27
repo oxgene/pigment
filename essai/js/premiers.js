@@ -1,4 +1,4 @@
-import { REG } from './core.js?v=e61c0875';
+import { REG } from './core.js?v=a78f4111';
 const $ = i => document.getElementById(i);
 const TX = {
   or: [() => 'Éclat doré : <b>Parade</b>, sans bouger, juste avant le coup', () => 'Éclat doré : <b>Maj</b>, sans bouger, juste avant le coup'],
@@ -21,7 +21,7 @@ export class Premiers {
     this.l[k] = (this.l[k] || 0) + 1; this.act = k; this.f = f; this.t = 2.4; if (this.l[k] === 1) j.ralenti = Math.max(j.ralenti, .8);
   }
   fin() { this.act = null; this.rp = 6; $('tE').classList.remove('pulse'); const e = $('aide'); if (e._i === -7) { e._i = -1; e.style.opacity = 0; } }
-  place() { const b = $('but'), W = this.j.vu ? this.j.vu.W : null; if (b._x === undefined || !W) return; const x = b._x, y = b._y, mi = Math.abs(x - W.w / 2) < W.w * .42, k = mi && (y < 190 && voit('aide') || y < 215 && voit('info')) || $('ob').classList.contains('on') && (document.body.classList.contains('tact') ? mi && y < 190 : x < 440 && y < 300 && y > 85); if (k !== this.vk) { this.vk = k; b.style.opacity = k ? 0 : 1; } }
+  place() { const b = $('but'), W = this.j.vu ? this.j.vu.W : null; if (b._x === undefined || !W) return; const x = b._x, y = b._y, mi = Math.abs(x - W.w / 2) < W.w * .42, k = mi && (y < 190 && voit('aide') || y < 215 && voit('info')) || $('ob').classList.contains('on') && (document.body.classList.contains('tact') ? mi && y < 190 : x < 440 && y < 300 && y > 85); const f = k && this.j.boss2 && this.j.boss2.et === 'combat', m = f && y < 225 ? Math.round(225 - y) : 0; /* face à un Porteur du ciel, la pointe descend sous le texte au lieu de disparaître */ if (m !== this.vm) { this.vm = m; b.style.marginTop = m ? m + 'px' : ''; } const c = k && !f; if (c !== this.vk) { this.vk = c; b.style.opacity = c ? 0 : 1; } }
   hud(dt) {
     this.place(); if (!this.act) return; const j = this.j, e = $('aide'), h = j.h; if (h.esq > 0 && this.act === 'ro') this.l.ro = (this.l.ro || 0) + 1; if ((this.t -= dt) <= 0 || j.cine || j.rap > 0 || h.et === 'mort') return this.fin();
     if (e._i !== -7) { e._i = -7; e.innerHTML = TX[this.act][document.body.classList.contains('tact') ? 0 : 1](); document.querySelectorAll('.pulse').forEach(b => b.classList.remove('pulse')); $('tE').classList.add('pulse'); } e.style.opacity = 1;

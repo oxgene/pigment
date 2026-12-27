@@ -48,7 +48,7 @@ export default {
   large: 100, // on se bat en volant : la source tient plus loin qu'ailleurs
   VAGUES: [
     [['cloche'], ['cloche', 'cloche', 'mite', 'mite']], // montrer, sans risque, puis avec deux gêneuses
-    [['voilier', 'frelon', 'mite', 'mite'], ['jumelle', 'frelon', 'mite', 'mite'], ['voilier', 'frelon', 'frelon', 'mite']], // compliquer : deux paquets, un gardien
+    [['voilier', 'frelon', 'mite', 'mite'], ['jumelle', 'frelon', 'mite', 'mite'], ['voilier', 'souffleuse', 'frelon', 'mite']], // compliquer : deux paquets, un gardien
     [['souffleuse', 'frelon', 'frelon'], ['jumelle', 'souffleuse', 'voilier', 'frelon'], ['voilier', 'voilier', 'souffleuse', 'frelon', 'frelon']] // exiger, sous pression et en l'air
   ],
   rayons: [96, 96, 96], alerte: ['', '', ''],
