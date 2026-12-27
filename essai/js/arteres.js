@@ -1,10 +1,10 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=0917f407';
-import { sol, ART, LIEUX } from './world.js?v=0917f407';
-import { vif } from './hero.js?v=0917f407';
-import { Rieur } from './rieur.js?v=0917f407';
-import { Bras } from './arteres-lieux.js?v=0917f407';
-import { Pouls } from './arteres-pouls.js?v=0917f407';
-import { Trouvailles } from './arteres-trouvailles.js?v=0917f407';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=dbecee7b';
+import { sol, ART, LIEUX } from './world.js?v=dbecee7b';
+import { vif } from './hero.js?v=dbecee7b';
+import { Rieur } from './rieur.js?v=dbecee7b';
+import { Bras } from './arteres-lieux.js?v=dbecee7b';
+import { Pouls } from './arteres-pouls.js?v=dbecee7b';
+import { Trouvailles } from './arteres-trouvailles.js?v=dbecee7b';
 const a = V3(), b = V3(), c = V3(), d1 = V3(), m4 = new THREE.Matrix4(), NOIR = 0x0c0710, ROUGE = 0xff2a44;
 const cal0 = (j, p, r = 30) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < r);
 const PAL = [['pigment pur', 40, 'Le pigment pur'], ['or', 45, 'L’or'], ['argent', 54, 'L’argent']];
@@ -74,7 +74,8 @@ export class Arteres {
   maj(dt) {
     const j = this.j, h = j.h, p = h.pos, lib = j.sources.some(s => s.et === 'libre'); this.t += dt; this.tr.maj(dt); U.uFar.value = 1.15; if (j.cine || h.et === 'mort') { this.bras.maj(dt); this.anime(dt, lib); return; }
     const I = this.ic = ART.ici(p.x, p.z); this.po2.maj(dt, I); this.bras.maj(dt); if (this.r.ventre) { this.surf = 0; this.r.colle(dt); this.anime(dt, lib); return; } this.br = I.br; if (I.br) return this.dansBras(dt, I, lib); const q = this.ou(), s = q.s, av = this.s; this.s = s; const y0 = ART.y(s);
-    const R = this.r; if (R.et === 'dort' && j.sources.every(q => q.et === 'libre') && !(j.secrets && j.secrets.noir) && s > ART.L - 95 && !(this.ch >= 0) && (this.att = (this.att || 0) + dt * (j.prog && j.prog.source && j.prog.source() ? .1 : 1)) > 3) { R.eveille(); j.eveilR && j.eveilR(); const o = this.pt(ART.L - 62, 0, 5); j.repos = [o.x, o.y, o.z]; this.pal = 1e4; } R.colle(dt);
+    const R = this.r; if (R.et === 'dort' && j.sources.every(q => q.et === 'libre') && !(j.secrets && j.secrets.noir) && s > ART.L - 95 && !(this.ch >= 0) && (this.att = (this.att || 0) + dt * (j.prog && j.prog.source && j.prog.source() ? .1 : 1)) > 3) { if (!j.meneur) { /* seul devant lui, l'ami le fait réveiller par le meneur, même loin */ this.att = -5; this.evM = 1; j.monte('r.ev', (j.val['r.ev'] || 0) + 1); } else { R.eveille(); j.eveilR && j.eveilR(); const o = this.pt(ART.L - 62, 0, 5); j.repos = [o.x, o.y, o.z]; this.pal = 1e4; } }
+    { const v = j.val['r.ev'] || 0; if (this.ev0 === undefined) this.ev0 = v; if (v > this.ev0) { this.ev0 = v; if (j.meneur && R.et === 'dort' && j.sources.every(q => q.et === 'libre')) { R.eveille(); j.texte('Ton ami a réveillé le Rieur', 2.4); } } if (this.evM && R.et === 'combat') { this.evM = 0; const o = this.pt(ART.L - 62, 0, 5); j.eveilR && j.eveilR(); j.repos = [o.x, o.y, o.z]; this.pal = 1e4; } } R.colle(dt);
     for (const k of this.paliers) if (s > k + 4 && s < k + 60 && (+this.pal || 0) < k && p.y > y0) { this.pal = k; const o = this.pt(k + 12, 0, 5); j.repos = [o.x, o.y, o.z]; j.vu && j.vu.sauve(); }
     const haut = p.y - y0; if (haut > 52) { h.vel.y = Math.min(h.vel.y, (52 - haut) * 1.6); if (!(this.pese > 0)) { this.pese = 6; j.texte('Le Blanc pèse, là-haut', 1.8); } } this.pese = Math.max(0, (this.pese || 0) - dt); if (q.d > ART.l(s) + 34) { const o = ART.a(s); a.set(o.x - p.x, 0, o.z - p.z).normalize(); h.vel.addScaledVector(a, 60 * dt); }
     const fini = this.r.et === 'paix'; this.fantome(dt, fini); if (fini && s < 26) { this.ch = 0; this.volE = []; } else if (this.ch >= 0) { this.ch += dt; if (s > ART.L - 58) { const t = this.ch, r = this.rec || 1e9; this.ch = -1; if (t > 20 && t < 300) { const m = t < r; if (m) { this.rec = t; this.fan = this.volE; } const f = x => x.toFixed(1).replace('.', ','), g = PAL.find(q => t <= q[1]), v = PAL.filter(q => q[1] < Math.min(t, r)).sort((x, y) => y[1] - x[1])[0]; j.texte(`${m && r < 1e9 ? 'Record ! ' : ''}${f(t)} s${g && m ? ', ' + g[0] : ''}. ${v ? `${v[2]} est à ${f(v[1])}` : m ? 'Plus personne devant toi' : `Ton record est à ${f(r)}`}`, 6); j.refaire(() => j.jaillit()); j.snd.source(); if (m) { j.gagne(15); h.jauge = 100; j.fx.essence(p, 10); } j.vu.sauve(); } } }

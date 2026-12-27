@@ -1,10 +1,10 @@
-import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=0917f407';
-import { sol } from './world.js?v=0917f407';
-import { vif } from './hero.js?v=0917f407';
-import { TYPES } from './foes.js?v=0917f407';
-import { Plaine } from './gardiens.js?v=0917f407';
-import { matL } from './secrets.js?v=0917f407';
-import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=0917f407';
+import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=dbecee7b';
+import { sol } from './world.js?v=dbecee7b';
+import { vif } from './hero.js?v=dbecee7b';
+import { TYPES } from './foes.js?v=dbecee7b';
+import { Plaine } from './gardiens.js?v=dbecee7b';
+import { matL } from './secrets.js?v=dbecee7b';
+import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=dbecee7b';
 const a = V3(), b = V3(), NO = 0x08070e, IV = 0xfaf6ee, RO = 0xf0305a, ROUGE = 0xff1f4b, OR = 0xffb52e;
 export const SEUIL = .45, JOUR = 360, ANNONCE = 20, NUIT = 150;
 const AN = REG === 1 || REG === 2 || !!(CT && CT.nuit); // une contrée 3 à 5 qui veut ce cycle écrit nuit: true dans son regN.js
@@ -63,7 +63,7 @@ export class Survie {
     this.col = SITES[REG] ? new Colline(j) : null; this.lum = j.scene.children.filter(l => l.isLight).map(l => ({ l, i: l.intensity, c: l.color.clone() })); this.froid = new THREE.Color(0x8fa4ff);
     const m0 = j.snd.mode; j.snd.mode = m => m0.call(j.snd, j.nuit > .5 && (m === 'calme' || m === 'combat') ? this.ch && !this.ch.mort && this.ch.dh < 60 ? 'traque' : 'nuit' : m);
     j.suit('nuit', () => this.t + this.n * 1000, v => { const n = Math.floor(v / 1000), t = v - n * 1000; if (n !== this.n || Math.abs(t - this.t) > 2) { if (n > this.n) this.veille = 0; this.n = n; this.t = t; } });
-    const st = document.createElement('style'); st.textContent = '#cad{position:absolute;right:calc(170px + env(safe-area-inset-right));top:calc(20px + env(safe-area-inset-top));width:34px;height:34px;opacity:0;transition:opacity .6s}#cad.on{opacity:1}#cad svg{width:34px;height:34px;overflow:visible;filter:drop-shadow(0 1px 3px #0008)}#froid{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 26px #e8eeff;transition:opacity .5s}'; document.head.append(st);
+    const st = document.createElement('style'); st.textContent = '#cad{position:absolute;right:calc(170px + var(--sa-right));top:calc(20px + var(--sa-top));width:34px;height:34px;opacity:0;transition:opacity .6s}#cad.on{opacity:1}#cad svg{width:34px;height:34px;overflow:visible;filter:drop-shadow(0 1px 3px #0008)}#froid{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 26px #e8eeff;transition:opacity .5s}'; document.head.append(st);
     const f = this.fr = document.createElement('div'); f.id = 'froid'; const c = this.cd = document.createElement('div'); c.id = 'cad'; c.innerHTML = '<svg viewBox="-20 -20 40 40"><circle r="15" fill="#0d0c2499"/><circle id="caA" r="15" fill="none" stroke="#ffb52e" stroke-width="4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)" stroke-linecap="round"/><path id="caP" d="M0-8C5-3 6 1 0 8C-6 1-5-3 0-8z" fill="#ffb52e"/></svg>'; const H = document.getElementById('hud'); H.prepend(f); H.append(c); this.cA = c.querySelector('#caA'); this.cP = c.querySelector('#caP');
   }
   get lance() { for (const s of this.j.sources) if (s.et === 'libre') return true; return false; }

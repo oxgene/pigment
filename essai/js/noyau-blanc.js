@@ -1,12 +1,12 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=0917f407';
-import { sol } from './world.js?v=0917f407';
-import { TYPES, Dogu } from './foes.js?v=0917f407';
-import { vif, contour } from './hero.js?v=0917f407';
-import { bx, pt } from './lieux.js?v=0917f407';
-import { tire } from './ville-parade.js?v=0917f407';
-import { Volante } from './volante.js?v=0917f407';
-import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=0917f407';
-import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=0917f407';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=dbecee7b';
+import { sol } from './world.js?v=dbecee7b';
+import { TYPES, Dogu } from './foes.js?v=dbecee7b';
+import { vif, contour } from './hero.js?v=dbecee7b';
+import { bx, pt } from './lieux.js?v=dbecee7b';
+import { tire } from './ville-parade.js?v=dbecee7b';
+import { Volante } from './volante.js?v=dbecee7b';
+import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=dbecee7b';
+import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=dbecee7b';
 const a = V3(), b = V3(), c0 = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], BL = 0xfffaf2, PA = 0xe9dde0, GR = 0xb9aab4, Y0 = () => sol(CX, CZ);
 const vers = (f, v, s) => { const h = f.cib; return v.set(h.pos.x, h.pos.y + 1, h.pos.z).sub(b).normalize().multiplyScalar(s); };
 const eventail = (f, n, ec, s, y, k = {}) => { for (let i = 0; i < n; i++) { b.set(f.pos.x, f.pos.y + y, f.pos.z); vers(f, a, s); const an = (i - (n - 1) / 2) * ec, c = Math.cos(an), q = Math.sin(an); a.set(a.x * c + a.z * q, a.y, a.z * c - a.x * q); tire(f, b.clone(), a.clone(), { s: 1.25, d0: 24, ...k }); } f.j.de(f.pos).tir(); };
@@ -27,6 +27,7 @@ class Main extends Echo {
   etourdit() { if (this.mort) return; this.ouvre(this.dure * .85, 'Déviée'); this.tombe(); }
   tombe() { const d = Math.hypot(this.pos.x - CX, this.pos.z - CZ); if (d > 50) garde(this); this.pos.y = sol(this.pos.x, this.pos.z); }
   marche() {}
+  get attendu() { return [0, 3.5]; }
   maj(dt) {
     this.plan = this.et === 'repos' && this.att === 0 ? this.te : 0; this.pR = this.plan > 0 ? .8 : Math.max(0, (this.pR || 0) - dt); /* un plongeon parti à temps la fend encore */ if (this.j.meneur && this.et !== 'nait' && this.ouvr <= 0 && !(this.plan > 0)) { const h = this.cib, p = this.pos, ar = this.et === 'arme', q = this.att; let x, z, y;
       if (ar && q === 0) { x = this.zx; z = this.zz; y = sol(x, z) + 10 + this.k * 4; } else if (this.et === 'frappe' && q !== 2) { x = p.x; z = p.z; y = p.y; } else { const an = Math.atan2(CX - h.pos.x, CZ - 60 - h.pos.z) + this.sg * (ar && q === 1 ? .35 : .95), R = ar && q === 1 ? 14 : q === 3 && ar ? 24 : 19; x = h.pos.x + Math.sin(an) * R; z = h.pos.z + Math.cos(an) * R; y = sol(x, z) + (ar && (q === 1 || q === 3) ? .6 : 6 + Math.sin(this.t * 1.6 + this.sg) * 1.2); }
@@ -59,6 +60,8 @@ class Corps extends Echo {
   plongee() { return this.ouvr > 0 ? undefined : ['', bat() ? undefined : 'Attends son cœur', 'Lance une nuée', 'Pare l’or'][this.q]; }
   nuee(q) { if (this.mort || this.ouvr > 0) return .4; if (this.q !== 2) { this.fla = 1; return .7; } this.ouvre(this.dure * (q.force || 1) + .8, 'Ses voiles sont noués'); return .8; }
   etourdit() { if (this.mort) return; if (this.q === 3) this.ouvre(this.dure, 'Ses lames tombent'); else { this.et = 'repos'; this.te = 1.1; this.nu = 0; this.fla = 1; } }
+  get attendu() { return this.q === 3 ? [3, 2.2] : null; } // son or doit partir, même vers qui plane au-dessus
+  get patience() { return this.q ? 3 : 4.5; }
   bornes() { return this.max * (1 - (this.q + 1) / 4); }
   coup(d, dir, fort, perce) {
     let k = this.ouvr > 0 ? 1 : 0; if (this.j.ct.boss.mu > 0) k = 0; else if (!k) { if (this.q === 0 && this.plonge(perce)) { this.ouvre(this.dure, 'Ouvert'); k = .6; } else if (this.q === 1 && (bat() || perce === 2)) { k = 1; if (fort || perce === 2) this.ouvre(this.dure * .75, 'En plein battement'); } else if (this.q === 3 && perce === 2) { this.ouvre(this.dure * .8, 'Renvoyé'); k = 1; } }

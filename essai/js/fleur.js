@@ -1,5 +1,5 @@
-import { THREE, sst } from './core.js?v=0917f407';
-import { vif } from './hero.js?v=0917f407';
+import { THREE, sst } from './core.js?v=dbecee7b';
+import { vif } from './hero.js?v=dbecee7b';
 const L = 4.4, W = 1.25, large = t => Math.pow(Math.max(Math.sin(Math.PI * Math.pow(t, 1.55)), 0), .8) * W;
 export function geoPetale(n = 18, m = 6) {
   const P = [], I = []; for (let i = 0; i <= n; i++) { const t = i / n, w = large(t) + (i < 1 ? .04 : 0), z = -.26 * Math.sin(t * Math.PI * .9) * L; for (let k = 0; k <= m; k++) { const s = k / m * 2 - 1; P.push(s * w, t * L, z + w * (.42 * s * s - .07 * Math.exp(-s * s * 30)) + .05 * Math.abs(s) * Math.sin(t * 17) * sst(.5, 1, Math.abs(s))); if (i && k) { const b = i * (m + 1) + k, a = b - m - 1; I.push(a - 1, a, b, a - 1, b, b - 1); } } }

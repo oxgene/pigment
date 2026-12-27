@@ -1,7 +1,7 @@
-import { THREE, V3, M4, TAU, clamp, damp, wrap, merge, petale } from './core.js?v=0917f407';
-import { ART, sol } from './world.js?v=0917f407';
-import { LISTE } from './lieux.js?v=0917f407';
-import { mZ } from './gardiens.js?v=0917f407';
+import { THREE, V3, M4, TAU, clamp, damp, wrap, merge, petale } from './core.js?v=dbecee7b';
+import { ART, sol } from './world.js?v=dbecee7b';
+import { LISTE } from './lieux.js?v=dbecee7b';
+import { mZ } from './gardiens.js?v=dbecee7b';
 const NOIR = 0x0c0710, IV = 0xf1e3c6, OR = 0xffb52e, RO = 0xff2a44, TQ = 0x19dcc9, a = V3(), b = V3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), e0 = new THREE.Euler(), s0 = V3();
 const fl = (s, e) => { const p = ART.a(s), x = p.x - p.tz * e, z = p.z + p.tx * e; return { x, z, y: sol(x, z), s, tx: p.tx, tz: p.tz }; };
 const br = (n, lieu, dt, e) => { const B = ART.bras[n], l = LISTE.find(d => d.id === lieu), t = ART.dans(B, l.x, l.z).p.t + dt, p = B.P.find(q => q.t >= t) || B.P[B.P.length - 1], k = p.l * e, x = p.x - p.tz * k, z = p.z + p.tx * k; return { x, z, y: sol(x, z), s: p.s, tx: p.tx, tz: p.tz }; };

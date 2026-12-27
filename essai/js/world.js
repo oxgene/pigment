@@ -1,6 +1,6 @@
-import { terrasse, pris } from './lieux.js?v=0917f407';
-import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=0917f407';
-import { flore, arbres } from './flore.js?v=0917f407';
+import { terrasse, pris } from './lieux.js?v=dbecee7b';
+import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=dbecee7b';
+import { flore, arbres } from './flore.js?v=dbecee7b';
 
 export const LIEUX = CT ? CT.LIEUX : REG === 2 ? { depart: [0, 415], s1: [0, 0], s2: [0, 0], s3: [0, 0], arene: [0, 0], neko: [0, 0] } : { depart: [0, 398], s1: [-45, 262], s2: [255, 20], s3: [-265, -175], arene: [0, -95], neko: [-265, -175] };
 const N = 513, H = new Float32Array(N * N);
@@ -54,7 +54,7 @@ function relief(x, z) {
 }
 for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = CT ? CT.relief(i * 2 - HALF, j * 2 - HALF, OUT) : ART ? artere(i * 2 - HALF, j * 2 - HALF, j * N + i) : relief(i * 2 - HALF, j * 2 - HALF);
 terrasse(H, N, HALF, ART); // les lieux se posent dans le relief (lieux.js)
-export function sol(x, z) { let u = (x + HALF) / 2, v = (z + HALF) / 2; if (u < 0 || v < 0 || u >= N - 1 || v >= N - 1) return -22; const i = u | 0, j = v | 0; u -= i; v -= j; const k = j * N + i, h = lerp(lerp(H[k], H[k + 1], u), lerp(H[k + N], H[k + N + 1], u), v); if (!ART) return h; const W = ART.W, w = lerp(lerp(W[k], W[k + 1], u), lerp(W[k + N], W[k + N + 1], u), v); if (w < .01) return h; const S = ART.S; return h + w * (3 + ART.crete(lerp(lerp(S[k], S[k + 1], u), lerp(S[k + N], S[k + N + 1], u), v))); }
+export function sol(x, z) { let u = (x + HALF) / 2, v = (z + HALF) / 2; if (u < 0 || v < 0 || u >= N - 1 || v >= N - 1) return -22; const i = u | 0, j = v | 0; u -= i; v -= j; const k = j * N + i, b = H[k + 1], c = H[k + N]; /* les deux mêmes triangles que le relief dessiné */ let h; if (u + v < 1) { const a = H[k]; h = a + (b - a) * u + (c - a) * v; } else { const d = H[k + N + 1]; h = d + (c - d) * (1 - u) + (b - d) * (1 - v); } if (!ART) return h; const W = ART.W, w = lerp(lerp(W[k], W[k + 1], u), lerp(W[k + N], W[k + N + 1], u), v); if (w < .01) return h; const S = ART.S; return h + w * (3 + ART.crete(lerp(lerp(S[k], S[k + 1], u), lerp(S[k + N], S[k + N + 1], u), v))); }
 export function pente(x, z, o) { o.set(sol(x - 1.2, z) - sol(x + 1.2, z), 2.4, sol(x, z - 1.2) - sol(x, z + 1.2)); return o.normalize(); }
 
 export class Monde {

@@ -1,10 +1,10 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale, seeded } from './core.js?v=0917f407';
-import { sol, ART } from './world.js?v=0917f407';
-import { planche } from './foes.js?v=0917f407';
-import { vif } from './hero.js?v=0917f407';
-import { Sceau } from './colosse.js?v=0917f407';
-import { mZ } from './gardiens.js?v=0917f407';
-import { matPouls } from './arteres-pouls.js?v=0917f407';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale, seeded } from './core.js?v=dbecee7b';
+import { sol, ART } from './world.js?v=dbecee7b';
+import { planche } from './foes.js?v=dbecee7b';
+import { vif } from './hero.js?v=dbecee7b';
+import { Sceau } from './colosse.js?v=dbecee7b';
+import { mZ } from './gardiens.js?v=dbecee7b';
+import { matPouls } from './arteres-pouls.js?v=dbecee7b';
 const a = V3(), b = V3(), c = V3(), NOIR = 0x0f0912, BOIS = 0x241722, IV = 0xf4ead6, ROUGE = 0xc4122e, VIF = 0xff1f4b, OR = 0xffb52e, R_ = { rouge: true }, O_ = { parable: true };
 const ATT = { rire: { P: .9, D: 2.7 }, dents: { P: .95, D: 2.1 }, langue: { P: 1.15, D: 2.5 }, gencives: { P: .9, D: 3 }, crachat: { P: 1.05, D: 2.6 }, aspire: { P: .7, D: 3.3 }, pluie: { P: 1, D: 2 }, glotte: { P: .95, D: 1.9 }, molaires: { P: .9, D: 1.7 } };
 const ANNONCE = { rire: 'Saute les anneaux', dents: 'Pare, et renvoie-lui ses dents', langue: 'Sa langue !', gencives: 'Ne reste pas là', crachat: 'Pare la vague d’or', aspire: 'Il aspire. Recule !', pluie: 'Ça goutte', glotte: 'Pare !', molaires: 'Elles sortent du sol' };
@@ -12,9 +12,13 @@ const RYTHME = [1, 1.55, .78, 1.55, 1, .68, 1.3], LARG = 13.5, PART = [.34, .5, 
 const dit0 = j => (j.art.r.attend = (j.art.r.attend || 0) + (j.sous ? 0 : 1 / 60)) > 5; // le choix ne se compte qu'une fois les deux voix entendues
 class SceauR extends Sceau {
   constructor(co, par, x, y, z, hp, i) { super(co, par, x, y, z, hp, 'cheville'); this.i = i; this.r = 3.2; this.pris = 0; this.o.scale.setScalar(i === 3 ? 2.3 : 1.35); }
-  get plein() { return this.pris >= this.max * PART[this.i] - .01; }
+  get plein() { return this.pris >= this.max * PART[this.i] - .3; }
+  get F() { const c = this.co.j.coop; return c && c.present ? 1.6 : 1; }
+  prend(d) { const p = this.pris, k = Math.max(0, Math.min(d, (this.max * PART[this.i] - p) * this.F)); this.recu(p + k / this.F); return k; }
+  recu(p) { const av = this.plein, co = this.co, j = co.j; this.pris = p; if (!av && this.plein && this.hp > .01 && (co.dedans || co.ventre) && j.h.et !== 'mort') this.sors(); }
+  sors() { const co = this.co, j = co.j; co.tFe = 1.1; if (j.tps - (this.tSo || -9) < 2) return; this.tSo = j.tps; j.texte(this.i === 3 ? 'Il se serre. Sors !' : 'Assez. Sors !', 1.4); j.snd.tari(); }
   coup(k, dir, fort, perce) {
-    if (!this.actif || this.mort) return; const co = this.co, j = co.j; if (this.hp > .01) { const reste = this.max * PART[this.i] - this.pris; if (!co.ouvert(this) || reste <= 0) { this.blanc = .15; this.centre(a); j.snd.mat(); j.secoue(.25); j.vib(40, .5); j.fx.gerbe(a, [0x4a3440, 0x8a7480], 8, 7, { l: .4 }); if (!(co.tFe > 0)) { co.tFe = 1.1; j.texte(reste <= 0 ? 'Sors !' : 'Attends la vague', 1); } return 'pare'; } k = Math.min(k, reste); this.pris += k; if (this.plein && this.hp > k * (1 + .22 * (j.aideB || 0))) { co.tFe = 1.1; j.texte(this.i === 3 ? 'Il se serre. Sors !' : 'Assez. Sors !', 1.4); j.snd.tari(); } }
+    if (!this.actif || this.mort) return; const co = this.co, j = co.j; if (this.hp > .01) { const reste = this.max * PART[this.i] - this.pris; if (!co.ouvert(this) || this.plein) { this.blanc = .15; this.centre(a); j.snd.mat(); j.secoue(.25); j.vib(40, .5); j.fx.gerbe(a, [0x4a3440, 0x8a7480], 8, 7, { l: .4 }); if (!(co.tFe > 0)) { co.tFe = 1.1; j.texte(this.plein ? 'Sors !' : 'Attends la vague', 1); } return 'pare'; } k = Math.min(k, reste * this.F); this.pris += k / this.F; if (this.plein && this.hp > k * (1 + .22 * (j.aideB || 0))) this.sors(); }
     this.ouv = 1; return super.coup(k, dir, fort, perce);
   }
 }

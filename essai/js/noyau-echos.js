@@ -1,10 +1,10 @@
-import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, rnd, sst, merge, petale } from './core.js?v=0917f407';
-import { sol } from './world.js?v=0917f407';
-import { TYPES } from './foes.js?v=0917f407';
-import { Plaine } from './gardiens.js?v=0917f407';
-import { bx, pt, visage } from './lieux.js?v=0917f407';
-import { tire } from './ville-parade.js?v=0917f407';
-import { phase, IV, NO, OR, RO, ROUGE } from './noyau-monde.js?v=0917f407';
+import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, rnd, sst, merge, petale } from './core.js?v=dbecee7b';
+import { sol } from './world.js?v=dbecee7b';
+import { TYPES } from './foes.js?v=dbecee7b';
+import { Plaine } from './gardiens.js?v=dbecee7b';
+import { bx, pt, visage } from './lieux.js?v=dbecee7b';
+import { tire } from './ville-parade.js?v=dbecee7b';
+import { phase, IV, NO, OR, RO, ROUGE } from './noyau-monde.js?v=dbecee7b';
 const a = V3(), b = V3(), G = {}; export const une = (k, f) => G[k] || (G[k] = f());
 const PA = 0xe9dde0, GR = 0xb9aab4, BL = 0xfffaf2;
 export const lathe = (P, n, c, m) => ({ g: new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), n), c, m });
@@ -22,16 +22,18 @@ export class Echo extends Plaine {
   coup(d, dir, fort, perce) { const r = super.coup(d, dir, fort, perce); if (!this.mort && this.ouvr > 0) { this.et = 'sonne'; this.te = this.ouvr; if (this.part && this.j.meneur && this.hpO - this.hp > this.part * this.max) this.ferme_(); } return r; }
   ferme_() { const j = this.j; this.ouvr = this.nu = 0; this.tR = 0; this.et = 'va'; this.te = .35; this.force = this.rep; this.centre(a); j.fx.gerbe(a, [BL, GR], 26, 9); j.fx.onde(this.pos.x, this.pos.y + .3, this.pos.z, 6, BL, .4); j.snd.pare(); j.texte(this.motF, 1.2); }
   mue(n) { this.ouvr = 0; super.mue(n); }
-  maj(dt) { this.ouvr = Math.max(0, (this.ouvr || 0) - dt); this.tR -= dt; const h = this.j.h; this.tP = h.et === 'pique' ? .5 : Math.max(0, (this.tP || 0) - dt); const e = this.et; super.maj(dt); if (e !== 'arme' && this.et === 'arme' && this.aide && this.j.meneur) this.te = this.tA = this.te * (1 + .12 * this.aide); }
+  maj(dt) { this.ouvr = Math.max(0, (this.ouvr || 0) - dt); this.tR -= dt; const h = this.j.h; this.tP = h.et === 'pique' ? .5 : Math.max(0, (this.tP || 0) - dt); const e = this.et; super.maj(dt); if (e !== 'arme' && this.et === 'arme' && this.aide && this.j.meneur) this.te = this.tA = this.te * (1 + .12 * this.aide); this.doit(dt); }
+  get attendu() { return null; }
+  doit(dt) { const q = this.attendu; if (this.et === 'ciel') this.apC = 1; else if (this.et !== 'repos') this.apC = 0; if (!q || this.mort || this.ouvr > 0 || !this.j.meneur || this.et === 'nait' || this.et === 'sonne' || this.att === q[0] && (this.et === 'arme' || this.et === 'frappe' || this.et === 'repos' && !this.apC)) { this.tDu = 0; return; } if ((this.tDu = (this.tDu || 0) + dt) < q[1] || this.et !== 'va' && this.et !== 'repos' || this.dh > 70) return; this.tDu = 0; this.force = -1; this.nS = 0; this.att = q[0]; this.rearme(this.A[q[0]].t * (1 + .12 * this.aide)); }
   plonge(perce) { return perce && (this.tP > 0 || this.j.duo && !(this.j.h.fau > 0)); }
 }
 Echo.champs = ['att', 'zx', 'zz', 'ph', 'ouvr', 'nO'];
 
 class EchoD extends Echo {
-  constructor(j, x, z, c) { super(j, x, z, c, { hp: 860, r: 2.4, hy: 3.4, dure: 5.2 }, [
+  constructor(j, x, z, c) { super(j, x, z, c, { hp: 680, r: 2.4, hy: 3.4, dure: 5.2 }, [
     { t: 1, min: 5, max: 40, loin: 1, R: 6.6, haut: 2.6, fige: .8, d: .5, r: 2, go: f => { const T = .5; f.vel.set((f.zx - f.pos.x) / T, 14 * T, (f.zz - f.pos.z) / T); f.fr = 0; f.tou = true; f.j.snd.aile(); }, pas: (f, dt, p) => { if (p > .9 && f.tou === true) f.tou = false; }, fin: f => { f.fr = 6; f.vel.set(0, 0, 0); f.choc(f.pos.x, f.pos.z, 8); f.j.ct.N && f.j.ct.N.efface(f.pos.x, f.pos.z, 0, 8, true); } },
     { or: 1, t: .75, max: 7, R: 6.2, haut: 3.4, d: .3, r: 1.3, go: f => { f.vr = 1; f.choc(f.pos.x, f.pos.z, 6, OR); } },
-    { t: .9, max: 24, onde: 24, d: 1, r: 1.6, go: f => { f.tOn = 2.4; f.choc(f.pos.x, f.pos.z, 5); f.j.fx.onde(f.pos.x, f.pos.y + .3, f.pos.z, 24, ROUGE, 1); } }]); this.titre = 'L’Écho de la Danseuse'; this.part = .2; this.rep = 2; this.nO = 0; this.tOn = 0; this.gl = 0; this.legs = ['ailes', 'cerf']; this.centre = haute(6.4); }
+    { t: .9, max: 24, onde: 24, d: 1, r: 1.6, go: f => { f.choc(f.pos.x, f.pos.z, 5); f.j.fx.onde(f.pos.x, f.pos.y + .3, f.pos.z, 24, ROUGE, 1); } }]); this.titre = 'L’Écho de la Danseuse'; this.part = .2; this.rep = 2; this.nO = 0; this.tOn = 0; this.gl = 0; this.legs = ['ailes', 'cerf']; this.centre = haute(6.4); }
   bati() {
     this.c = new THREE.Group(); this.g.add(this.c); this.rb = new THREE.Group(); this.c.add(this.rb); this.m(une('dT', () => merge([lathe([[.02, 3], [.5, 3.1], [.34, 4], [.5, 4.7], [.62, 5.1], [.2, 5.4], [.02, 5.45]], 10, BL), { g: new THREE.SphereGeometry(.56, 14, 10).scale(1, 1.28, .85), m: M4(0, 6.2, 0), c: BL }, ...[0, 1, 2, 3, 4].map(i => pt(1.5, .3, .15, (i - 2) * .16, 6.6, -.2, -.3, 0, -(i - 2) * .42, i % 2 ? PA : BL)), pt(.5, .11, 0, 0, 5.98, .5, .1, 0, Math.PI, GR)])), this.c);
     this.pe = []; for (let i = 0; i < 8; i++) { const o = new THREE.Group(); o.rotation.order = 'YXZ'; o.rotation.y = i * TAU / 8; o.position.y = 3.3; this.m(une('dP', () => merge([{ g: petale(3.5, 1.15, .24, 7), m: M4(0, 0, .3, Math.PI, 0, 0), c: BL }, { g: petale(2.9, .16, .22, 6), m: M4(0, -.1, .42, Math.PI, 0, 0), c: GR }])), o); this.rb.add(o); this.pe.push(o); }
@@ -39,8 +41,10 @@ class EchoD extends Echo {
   }
   plongee() { return this.ouvr > 0 ? undefined : this.nO > 1 && !(this.tOn > 0) ? 'Attends son onde' : ''; }
   coup(d, dir, fort, perce) { if (this.ouvr > 0) return super.coup(d, dir, fort, perce); if (this.plonge(perce)) { if (this.nO > 1 && !(this.tOn > -.8)) { /* un plongeon parti dans la fenêtre ouvre, même s'il touche après */ super.coup(d * .1, dir, false, false); return this.refuse('Attends son onde'); } const r = super.coup(d * .5, dir, fort, perce); if (!this.mort) { this.nO++; this.tOn = -1; this.motF = this.nO > 2 ? 'Sa robe se referme' : this.nO > 1 ? 'Son onde, puis plonge' : 'Elle glisse'; /* pqP : lâché au doré */ this.ouvre(this.j.h.pqP ? this.dure : 2.5, 'Sa robe s’ouvre'); } return r; } if (perce) super.coup(d * .05, dir, false, false); return this.refuse('Sa robe est fermée. Plonge.'); }
-  maj(dt) { const o = this.ouvr > 0; this.tOn = Math.max(-1, this.tOn - dt); super.maj(dt); if (o && !(this.ouvr > 0) && this.j.meneur && !this.mort) { this.force = 2; if (this.nO < 3) this.j.texte(this.nO > 1 ? 'Son onde, puis plonge' : 'Elle glisse', 1.6); } if (this.nO > 1 && this.et === 'repos' && this.att !== 2 && this.j.meneur) this.force = 2; }
-  marche(dt) { this.yaw = dampA(this.yaw, this.av, 3, dt); if (this.nO > 0) { if ((this.gl -= dt) <= 0) { this.gl = rnd(1.1, 1.7); this.cot = this.cot > 0 ? -1 : 1; this.j.snd.aile(); } this.avance(3 + 9 * sst(0, .5, this.gl), this.av + this.cot * (this.dh > 11 ? .9 : 1.6)); this.vr = Math.max(this.vr, .35); } else this.avance(this.dh > 8 ? 6 : 2.5, this.av + (this.dh > 8 ? 0 : 1.5)); }
+  get patience() { return 5; } // on lui tombe dessus : planer un peu est permis
+  get attendu() { return this.nO > 1 && !(this.tOn > 0) ? [2, .8] : null; }
+  maj(dt) { const o = this.ouvr > 0, e = this.et; this.tOn = Math.max(-1, this.tOn - dt); if (this.tOn > 0) this.tCi = 0; /* le temps de plonger : elle ne souffle pas qui plane */ super.maj(dt); if (this.att === 2 && this.et === 'frappe' && e !== 'frappe') this.tOn = 3; /* lu sur son geste : vrai aussi chez l'ami */ if (o && !(this.ouvr > 0) && this.j.meneur && !this.mort) { this.force = 2; if (this.nO < 3) this.j.texte(this.nO > 1 ? 'Son onde, puis plonge' : 'Elle glisse', 1.6); } if (this.nO > 1 && this.et === 'repos' && this.att !== 2 && this.j.meneur) this.force = 2; }
+  marche(dt) { this.yaw = dampA(this.yaw, this.av, 3, dt); if (this.nO > 0) { if ((this.gl -= dt) <= 0) { this.gl = rnd(1.1, 1.7); this.cot = this.cot > 0 ? -1 : 1; this.j.snd.aile(); } this.avance((3 + 9 * sst(0, .5, this.gl)) * (this.tOn > 0 ? .35 : 1), this.av + this.cot * (this.dh > 11 ? .9 : 1.6)); this.vr = Math.max(this.vr, .35); } else this.avance(this.dh > 8 ? 6 : 2.5, this.av + (this.dh > 8 ? 0 : 1.5)); }
   figure(dt, p) { const o = this.ouvr > 0, ar = this.et === 'arme'; this.ex = damp(this.ex, o ? 1.5 : ar ? (this.att === 1 ? .9 : .15) : .34, 7, dt); this.pe.forEach((q, i) => q.rotation.x = -this.ex + Math.sin(this.t * 2 + i) * .04); this.vr = damp(this.vr, 0, 2, dt); this.rb.rotation.y += dt * (.6 + this.vr * 16 + (ar && this.att === 1 ? this.k * 9 : 0)); this.br.forEach((q, i) => { const s = i ? 1 : -1; q.rotation.z = damp(q.rotation.z, -s * (o ? 2.6 : ar ? .3 : 1.1 + Math.sin(this.t * 1.7 + i) * .25), 6, dt); }); this.c.position.y = o ? damp(this.c.position.y, -1.5, 6, dt) : damp(this.c.position.y, .1 + Math.sin(this.t * 2.1) * .15 + (ar && this.att === 0 ? -this.k * 1.2 : 0), 8, dt); this.no.visible = this.ex > .8; this.c.rotation.x = damp(this.c.rotation.x, o ? .25 : 0, 5, dt); }
 }
 export const bat = () => { const t = phase(); return t > .15 && t < 1.45; };

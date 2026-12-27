@@ -1,7 +1,7 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=0917f407';
-import { sol, LIEUX } from './world.js?v=0917f407';
-import { vif } from './hero.js?v=0917f407';
-import { TYPES } from './foes.js?v=0917f407';
+import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=dbecee7b';
+import { sol, LIEUX } from './world.js?v=dbecee7b';
+import { vif } from './hero.js?v=dbecee7b';
+import { TYPES } from './foes.js?v=dbecee7b';
 const a = V3(), b = V3(), c0 = V3(), N = 12, K = 3, COUL = [0xff3d8b, 0x19bfb4, 0xffb52e], TOUR = TAU * .8;
 export class Essaim {
   constructor(j, S) {
@@ -23,11 +23,11 @@ export class Essaim {
     this.an = new THREE.Mesh(new THREE.TorusGeometry(1.9, .16, 6, 28), new THREE.MeshBasicMaterial({ color: 0xffffff })); this.an.visible = false; sc.add(this.an);
     this.dep = [X + 4, sol(X + 4, Z + 74) + 22, Z + 74];
   }
-  but() { const p = this.j.h.pos, l = this.P.filter(q => q.et === 'libre').sort((x, y) => x.c.distanceTo(p) - y.c.distanceTo(p))[0]; const f = this.P.find(q => q.et === 'fuit'); if (f && this.et === 'cours') return { p: f.c, y: 3, t: 'Touche-la' }; if (this.et === 'cours' && this.P.some(q => q.et === 'arbre' && q.te < 1.5)) return { p: this.ax, y: 24, t: 'L’arbre blanc' }; return this.et !== 'cours' ? null : l && this.t > 3 ? { p: l.c, y: 5, t: 'Essaim' } : { p: this.ax, y: 24, t: 'L’arbre blanc' }; }
+  but() { const p = this.j.h.pos, l = this.P.filter(q => q.et === 'libre').sort((x, y) => x.c.distanceTo(p) - y.c.distanceTo(p))[0]; const f = this.P.find(q => q.et === 'fuit'); if (f && this.et === 'cours') return { p: f.c, y: 3, t: 'Touche tes oiseaux' }; if (this.et === 'cours' && this.P.some(q => q.et === 'arbre' && q.te < 1.5)) return { p: this.ax, y: 24, t: 'L’arbre blanc' }; return this.et !== 'cours' ? null : l && this.t > 3 ? { p: l.c, y: 5, t: 'Essaim' } : { p: this.ax, y: 24, t: 'L’arbre blanc' }; }
   garde(x, z) { const f = new TYPES.masque(this.j, x, z); this.j.foes.push(f); this.ga.push(f); }
   prend() {
     const j = this.j, h = j.h; if (this.et !== 'cours' || this.P.some(o => o.et === 'fuit')) return false; const q = this.P.filter(o => o.et === 'noue' && !this.loin(o)).sort((x, y) => y.rang - x.rang)[0]; if (!q) return false;
-    q.et = 'fuit'; q.fu = 4; const y = Math.hypot(h.vel.x, h.vel.z) > 4 ? Math.atan2(h.vel.x, h.vel.z) : j.cy; q.c.set(h.pos.x + Math.sin(y + .5) * 17, 0, h.pos.z + Math.cos(y + .5) * 17); q.c.y = Math.max(h.pos.y + .5, sol(q.c.x, q.c.z) + 3); this.fils--; h.inv = 1.1; this.pertes = (this.pertes || 0) + 1; j.texte('Elle s’échappe. Touche-la !', 1.7); j.fx.gerbe(h.pos, [COUL[q.k], 0xffffff], 40, 14, { s: 1.3 }); j.snd.aie(); j.secoue(.4); j.gel(.06); j.vib(45, .8); return true;
+    q.et = 'fuit'; q.fu = 4; const y = Math.hypot(h.vel.x, h.vel.z) > 4 ? Math.atan2(h.vel.x, h.vel.z) : j.cy; q.c.set(h.pos.x + Math.sin(y + .5) * 17, 0, h.pos.z + Math.cos(y + .5) * 17); q.c.y = Math.max(h.pos.y + .5, sol(q.c.x, q.c.z) + 3); this.fils--; h.inv = 1.1; this.pertes = (this.pertes || 0) + 1; j.texte('Tes oiseaux s’échappent. Touche-les !', 1.7); j.fx.gerbe(h.pos, [COUL[q.k], 0xffffff], 40, 14, { s: 1.3 }); j.snd.aie(); j.secoue(.4); j.gel(.06); j.vib(45, .8); return true;
   }
   loin(q) { return q.j > 0 || q.ac > 0 || q.re > 0; }
   vise() {

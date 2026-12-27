@@ -1,4 +1,4 @@
-import { REG } from './core.js?v=0917f407';
+import { REG } from './core.js?v=dbecee7b';
 const $ = i => document.getElementById(i);
 const TX = {
   or: [() => 'Or, tu peux parer : <b>Parade</b>, sans bouger, juste avant le coup', () => 'Or, tu peux parer : <b>Maj</b>, sans bouger, juste avant le coup'],

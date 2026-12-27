@@ -1,7 +1,7 @@
-import { THREE, REG, U, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale, motif } from './core.js?v=0917f407';
-import { sol, pente } from './world.js?v=0917f407';
-import { DANGER } from './objets.js?v=0917f407';
-import { contour, vif } from './hero.js?v=0917f407';
+import { THREE, REG, U, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale, motif } from './core.js?v=dbecee7b';
+import { sol, pente } from './world.js?v=dbecee7b';
+import { DANGER } from './objets.js?v=dbecee7b';
+import { contour, vif } from './hero.js?v=dbecee7b';
 const a = V3(), b = V3(), n = V3();
 export function planche(pts, ep, s = 1, ox = 0, oy = 0) { const sh = new THREE.Shape(pts.map(p => new THREE.Vector2((p[0] - ox) * s, (oy - p[1]) * s))); const g = new THREE.ExtrudeGeometry(sh, { depth: ep, bevelEnabled: true, bevelSize: ep * .12, bevelThickness: ep * .12, bevelSegments: 1, curveSegments: 6 }); g.translate(0, 0, -ep / 2); return g; }
 const bx = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c });

@@ -1,19 +1,38 @@
-import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=0917f407';
-import { vif } from './hero.js?v=0917f407';
-import { sol, LIEUX } from './world.js?v=0917f407';
-import { Nuee } from './essaim-nuee.js?v=0917f407';
-import { Noyau, Souvenir, houle } from './noyau-monde.js?v=0917f407';
-import './noyau-echos.js?v=0917f407';
-import { Blanc, Oriane } from './noyau-blanc.js?v=0917f407';
-import { Fin } from './noyau-fin.js?v=0917f407'; import { Lieux5 } from './noyau-lieux.js?v=0917f407';
+import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=dbecee7b';
+import { vif } from './hero.js?v=dbecee7b';
+import { sol, LIEUX } from './world.js?v=dbecee7b';
+import { Nuee } from './essaim-nuee.js?v=dbecee7b';
+import { Noyau, Souvenir, houle } from './noyau-monde.js?v=dbecee7b';
+import './noyau-echos.js?v=dbecee7b';
+import { Blanc, Oriane } from './noyau-blanc.js?v=dbecee7b';
+import { Fin } from './noyau-fin.js?v=dbecee7b'; import { Lieux5 } from './noyau-lieux.js?v=dbecee7b';
+const ECHOS = { echoD: 'L’Écho de la Danseuse', echoR: 'L’Écho du Rieur', echoT: 'L’Écho de la Traîne' };
 const a = V3(), c = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], NIDS = [[-86, 176, 7, 0], [96, 40, 7, 1], [-138, -48, 7, 2], [-36, -158, 8, 0], [36, -158, 8, 1]];
 const DER = [6, -106]; // le dernier repos, au bord de l'arène : on y revient après chaque chute, et le Blanc attend qu'on descende
 export class Contree {
   constructor(j) {
     this.j = j; this.fini = false; this.N = new Noyau(j); this.sou = new Souvenir(j); this.boss = new Blanc(j, this.N); this.fin = new Fin(j, this.N, this.boss); j.ess = new Nuee(j, NIDS, { suit: 2 }); j.S.nuee = 1;
-    j.sources.forEach(s => s.vagues = CT.VAGUES[0]); CT.alerte = CT.ALERTES; this.tO = 0; this.dits = {}; const me = this; j.mods.push({ hud: dt => me.image(dt), evt: (n, x) => me.evt(n, x) }); this.lx = new Lieux5(j, this); this.ordre(); }
+    j.sources.forEach(s => s.vagues = CT.VAGUES[0]); CT.alerte = CT.ALERTES; this.tO = 0; this.dits = {}; const me = this; j.mods.push({ hud: dt => me.image(dt), evt: (n, x) => me.evt(n, x), but: () => me.seul && !j.adieu ? { p: me.seul.pos, y: 4, t: 'Le dernier' } : null }); CT.annonce = (s, nb, dt) => me.annonce(s, nb, dt); this.lx = new Lieux5(j, this); this.ordre(); }
   ordre() { const S = this.j.sources, n = S.filter(s => s.et === 'libre').length; this.n = n; S.forEach((s, i) => { s.vagues = CT.VAGUES[i]; if (s.et !== 'libre') CT.voix[i] = CT.VOIX[Math.min(n, 2)]; }); const P = [[LIEUX.depart[0], LIEUX.depart[1], 26]]; for (const s of S) if (s.et === 'libre') P.push([s.pos.x, s.pos.z, 58]); if (this.j.secrets) for (const l of this.j.secrets.L) if (l.et >= 3) P.push([l.pos.x, l.pos.z, 22]); if (this.lx) P.push(...this.lx.prot()); if (this.fini) P.push([0, 0, 2000]); if (n === 3) P.push([DER[0], DER[1], 9]); this.N.prot = P;
     if (n >= 2 && !(this.j.val['n.houle'] > 0)) this.sou.ouvre(); if (n === 3 && this.N.veut !== 1) this.N.veut = this.j.val['n.houle'] > 0 ? 1 : 0; }
+  annonce(s, nb, dt) {
+    const j = this.j, k = s.vg[s.n] && s.vg[s.n].findIndex(t => ECHOS[t]); if (k === undefined || k < 0) return true; const q = j.proche(s.pos);
+    if (s.anT > 0 && j.tps - s.anL < 1) { s.anL = j.tps; if ((s.anT -= dt) > 0) return false; s.anT = 0; return true; }
+    s.anT = 0; if (nb > 0 && s.et === 'combat' && j.foes.some(f => f.camp === s && !f.mort) || j.cine || j.ecran || q.et === 'mort' || Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z) > 48) return false; if (j.foes.some(f => !f.mort && !f.leger && f.pos.distanceTo(q.pos) < 40)) return false; const e = j.ess; if (e && (e.P.some(o => o.et === 'fuit') || e.bo.get(q) && e.bo.get(q).k > .3)) return false;
+    s.anT = 3; s.anL = j.tps; j.monte('n.echo', (Math.floor((j.val['n.echo'] || 0) / 12) + 1) * 12 + j.sources.indexOf(s) * 4 + Object.keys(ECHOS).indexOf(s.vg[s.n][k])); return false;
+  }
+  signal(v) { const j = this.j, s = j.sources[Math.floor(v % 12 / 4)], n = Object.values(ECHOS)[v % 4]; if (!s || !n) return; const x = s.pos.x + Math.sin(1) * 13, z = s.pos.z + Math.cos(1) * 13; this.si = { t: 3, p: V3(x, sol(x, z), z) }; if (j.h.pos.distanceTo(s.pos) < 90) { j.carte(n, 'Il vient. Prépare-toi.', 3); j.snd.cri(.7); j.secoue(.3); } }
+  phare(dt) {
+    const j = this.j, S = this.si; let p = null, o = 0; if (S && S.t > 0) { S.t -= dt; p = S.p; o = .75; if ((this.tOn = (this.tOn || 0) - dt) <= 0) { this.tOn = .5; j.fx.onde(p.x, p.y + .3, p.z, 5 + (3 - S.t) * 3, 0xff2a44, .7); j.fx.gerbe(a.set(p.x, p.y + 1, p.z), [0xffffff, 0xff2a44], 14, 9, { h: 7, g: -4 }); } } else { const f = j.foes.find(q => !q.mort && Object.values(ECHOS).includes(q.titre)); if (f && f.dh > 26) { p = f.pos; o = .5; } }
+    if (!this.ph) { if (!p) return; this.ph = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.9, 90, 12, 1, true).translate(0, 45, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uO: { value: 0 } }, vertexShader: 'varying float v; void main(){ v=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float v; uniform float uO; void main(){ gl_FragColor=vec4(mix(vec3(1.,.95,.9),vec3(1.,.16,.27),smoothstep(0.,.3,v)),uO*pow(1.-v,1.4)); }' })); this.ph.frustumCulled = false; j.scene.add(this.ph); }
+    const u = this.ph.material.uniforms.uO; u.value = damp(u.value, j.cine || j.adieu ? 0 : o, 5, dt); this.ph.visible = u.value > .02; if (p) this.ph.position.copy(p);
+  }
+  dernier(dt) {
+    const j = this.j; let c = null; const n = new Map(); for (const f of j.foes) if (!f.mort && f.camp) n.set(f.camp, (n.get(f.camp) || 0) + 1); this.deN = this.deN || new WeakMap(); for (const [k, v] of n) if (v > (this.deN.get(k) || 0)) this.deN.set(k, v); /* un guetteur seul depuis toujours n'est le dernier de rien */ for (const f of j.foes) if (!f.mort && f.camp && !f.titre && !f.boss && !f.gene && n.get(f.camp) === 1 && this.deN.get(f.camp) > 1 && f.dh < 90 && (!c || f.dh < c.dh)) c = f;
+    if (c !== this.de) { this.de = c; this.deT = 0; } this.seul = null; if (!c || j.cine || this.boss && this.boss.et === 'combat') return; if (c.hp !== this.deH || c.et === 'nait') { this.deH = c.hp; this.deT = 0; } else this.deT += dt; if (this.deT > 5) this.seul = c; if (this.deT < 10 || !j.meneur || j.tousMorts()) return;
+    const h = j.proche(c.pos), x = c.pos.x - h.pos.x, z = c.pos.z - h.pos.z, D = Math.hypot(x, z) || 1; if (D < 9) return; if (this.deT > 15) { c.pos.set(h.pos.x + x / D * 8, 0, h.pos.z + z / D * 8); c.pos.y = Math.max(sol(c.pos.x, c.pos.z), h.pos.y); this.deT = 8; j.fx.gerbe(a.copy(c.pos).setY(c.pos.y + 1), [0xffffff, 0xff2a44], 16, 8); return; }
+    const k = Math.min(D - 8, 15 * dt) / D; c.pos.x -= x * k; c.pos.z -= z * k; c.pos.y = Math.max(sol(c.pos.x, c.pos.z), damp(c.pos.y, h.pos.y, 2, dt));
+  }
   seuil() { return [0, sol(0, -102) + .5, -102]; }
   derniere() {
     const j = this.j, h = j.h, B = this.boss, on = this.n === 3 && (this.N.veut === 1 || B.et === 'combat') && !this.fini && B.et !== 'choix'; if (on && !this.fl) { const g = [], y = sol(...DER); for (let i = 0; i < 12; i++) { const k = i % 2, t = i / 12 * 6.2832; g.push({ g: petale(k ? 2.3 : 3.1, k ? .8 : 1.05, .3, 6), m: M4(Math.sin(t) * .5, .25, Math.cos(t) * .5, 0, t, 0).multiply(M4(0, 0, 0, k ? .62 : 1.12, 0, 0)), c: k ? 0xffb52e : 0xff2f86 }); } g.push({ g: new THREE.SphereGeometry(.62, 14, 9), m: M4(0, .75, 0), c: 0xffe9a8 }); this.fl = new THREE.Mesh(merge(g), vif({}, { clair: 1 })); this.fl.castShadow = true; this.fl.position.set(DER[0], y, DER[1]); j.scene.add(this.fl); this.flP = { id: 'dernier', nom: 'Dernière fleur', pos: V3(DER[0], y, DER[1]), et: 'libre' }; j.monde.fleurit(DER[0], DER[1], 8, .4, false); }
@@ -25,13 +44,13 @@ export class Contree {
     const j = this.j, h = j.h, N = this.N, B = this.boss; if (!this.vu && j.vu && !j.ecran) { this.vu = true; if (Math.hypot(h.pos.x - LIEUX.depart[0], h.pos.z - LIEUX.depart[1]) < 24) j.vu.cineA('acte5', 9, h.pos); j.vu.sauve(); return; }
     if ((this.tO -= dt) <= 0) { this.tO = .3; this.ordre(); } const echo = j.foes.some(f => f.titre && !f.mort) || B.et !== 'absente'; N.fini = this.fini; N.dur = B.et === 'combat' ? 11 : 16; N.maj(dt, !echo && !this.fini && !j.ecran); this.sou.maj(dt); this.lx.maj(dt); this.derniere();
     if (N.veut === 1 && !this.fini && B.et === 'absente' && Math.hypot(h.pos.x - CX, h.pos.z - CZ) < 120) { this.une('coeur', 'Elle est dessous. Son fils mort, elle a demandé à l’oublier. J’ai signé.', 5); this.une('coeur2', 'Moi, j’étais le renard d’Émile. Toi, la moitié rouge de son cerf-volant.', 5); }
-    j.boss.regard = undefined; const m = B.regard(); if (m) { this.rg = this.rg || V3(); this.rg.set(m.pos.x, m.pos.y + 2.5, m.pos.z); j.boss.regard = this.rg; }
+    j.boss.regard = undefined; const m = B.regard(); if (m) { this.rg = this.rg || V3(); this.rg.set(m.pos.x, m.pos.y + 2.5, m.pos.z); j.boss.regard = this.rg; } else if (this.si && this.si.t > 0) { this.rg = this.rg || V3(); this.rg.copy(this.si.p); this.rg.y += 4; j.boss.regard = this.rg; } this.dernier(dt);
     if (B.et === 'choix' && j.meneur && !j.foes.some(f => f.gene) && !this.fini) { const p = B.lieu || B.pos, f = new Oriane(j, p.x, p.z, B.camp); f.et = 'genou'; f.gene = true; f.te = 99; f.hp = 1; f.yaw = 0; j.foes.push(f); } if (B.et === 'choix') for (const f of j.foes) if (f instanceof Oriane) { f.gene = true; f.hp = Math.max(1, f.hp); }
     if (this.fini && this.fin.k === 2 || this.fini && j.S.fin === 2) { }
   }
   evt(n, x) {
     const j = this.j, B = this.boss, N = this.N; if (n === 'tue' && x && x.legs) { const [g, id] = x.legs; if (!j.prog.inv[g][id] && !j.prog.sols.some(o => o.id === id)) j.prog.donne(g, id, x.pos, 2); return; } if (n !== 'valeur') return; const { cle, v, vite } = x;
-    if (cle === 'n.vague') N.annonce(vite); else if (cle === 'n.arene') { if (!vite) N.arene(); } else if (cle === 'n.houle') { this.sou.g.visible = false; if (this.sou.et !== 'la') this.sou.et = 'fini'; this.tO = 0; }
+    if (cle === 'n.echo') { if (!vite) this.signal(v); } else if (cle === 'n.vague') N.annonce(vite); else if (cle === 'n.arene') { if (!vite) N.arene(); } else if (cle === 'n.houle') { this.sou.g.visible = false; if (this.sou.et !== 'la') this.sou.et = 'fini'; this.tO = 0; }
     else if (cle === 'n.blanc') { if (this.fini) return; B.et = 'combat'; B.st = Math.min(3, v); B.F = []; B.te = vite ? 1 : .2; j.repos = this.seuil(); N.sang(); if (!vite) { if (B.st > 1) { j.prog.butin(2, j.h.pos, 'Le Blanc'); j.prog.fio = Math.min(j.prog.stats.fio, j.prog.fio + 1); } B.scene(B.st); if (j.vu) j.vu.sauve(); } }
     else if (cle === 'n.choix') B.choix(vite); else if (cle === 'n.tache') B.couche(v, vite); else if (cle === 'n.joint') { if (!vite) { B.mu = 0; j.snd.brise(); j.texte('Ensemble', 1.4); j.fx.onde(j.h.pos.x, j.h.pos.y + .4, j.h.pos.z, 16, 0xffb52e, .8); j.h.soigne(2); } } else if (cle === 'n.fin') { if (vite) { this.fini = true; this.fin.k = v; } else this.fin.joue(v); }
   }
@@ -45,7 +64,7 @@ export class Contree {
   }
   get duel() { return this.boss.et === 'combat' && this.boss.st === 3; }
   image(dt) {
-    this.adieu(this.boss.et === 'choix' || !!this.fin.la || this.j.cine === 'fin5'); this.voile(dt); const j = this.j, C = j.cam, t0 = j.dtR || dt; this.N.image(dt); if (j.cine) this.boss.image(dt); if (houle(C.position)) U.uFar.value = .62; else if (this.fin.la) U.uFar.value = .25; else if (this.boss.et === 'combat' && this.boss.st === 3) U.uFar.value = damp(U.uFar.value, 1.7, 2.5, dt); if (this.fin.la && j.cine !== 'fin5') { this.fin.apres(); return; }
+    this.adieu(this.boss.et === 'choix' || !!this.fin.la || this.j.cine === 'fin5'); this.voile(dt); this.phare(dt); const j = this.j, C = j.cam, t0 = j.dtR || dt; this.N.image(dt); if (j.cine) this.boss.image(dt); if (houle(C.position)) U.uFar.value = .62; else if (this.fin.la) U.uFar.value = .25; else if (this.boss.et === 'combat' && this.boss.st === 3) U.uFar.value = damp(U.uFar.value, 1.7, 2.5, dt); if (this.fin.la && j.cine !== 'fin5') { this.fin.apres(); return; }
     if (j.cine === 'houle5') { this.sou.scene(dt, C, c); const g = sol(C.position.x, C.position.z) + .8; if (C.position.y < g) C.position.y = g; C.up.set(0, 1, 0); C.lookAt(c); U.uCam.value.copy(C.position); return; }
     if (!['acte5', 'blanc1', 'blanc2', 'blanc3', 'genou', 'fin5'].includes(j.cine)) { this.tc = 0; return; } const t = this.tc = (this.tc || 0) + dt, h = j.h, L = CZ, y0 = sol(CX, CZ);
     if (j.cine === 'fin5') { this.fin.camera(dt); return; }

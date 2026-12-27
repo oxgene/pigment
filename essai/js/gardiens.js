@@ -1,15 +1,16 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=0917f407';
-import { sol, ART } from './world.js?v=0917f407';
-import { Etre, TYPES } from './foes.js?v=0917f407';
-import { bx, pt, visage } from './lieux.js?v=0917f407';
-import { SIGNE } from './signe-sol.js?v=0917f407';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=dbecee7b';
+import { sol, ART } from './world.js?v=dbecee7b';
+import { Etre, TYPES } from './foes.js?v=dbecee7b';
+import { bx, pt, visage } from './lieux.js?v=dbecee7b';
+import { SIGNE } from './signe-sol.js?v=dbecee7b';
 const a = V3(), b = V3(), NO = 0x120f1c, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, ROUGE = 0xff1f4b;
 const G = {}, une = (k, f) => G[k] || (G[k] = f());
 
 export const mZ = () => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() }, uB: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v, s; void main(){ v=position.xz; s=vec2(length(modelMatrix[0].xyz),length(modelMatrix[2].xyz)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v, s; uniform float uK,uB; uniform vec3 uC; ' + SIGNE + ' void main(){ bool b=uB>.5; float r=length(v); if(!b&&r>1.) discard; vec2 d=(1.-abs(v))*s; gl_FragColor=signeSol(uC,b?min(d.x,d.y):(1.-r)*s.x,b?v.y*.5+.5:r,uK,b?2.*s.y:s.x,min(s.x,s.y));\n#include <colorspace_fragment>\n}' });
+const HAUTE = { or: 1, t: .6, max: 0, sans: 1, d: .25, r: .4, si: () => false, go: f => f.salve() };
 export class Plaine extends Etre {
-  static champs = ['att', 'zx', 'zz', 'ph'];
-  constructor(j, x, z, c, o, A) { super(j, x, z, { ...o, camp: c }); this.A = A; this.att = -1; this.zx = this.zz = 0; this.ph = 1; this.lourd = !!o.lourd; this.boss = !!o.boss; this.pa = o.pa || [.7, 1.4]; this.te = o.te || .9; this.bati(); }
+  static champs = ['att', 'zx', 'zz', 'ph', 'tA', 'nS'];
+  constructor(j, x, z, c, o, A) { super(j, x, z, { ...o, camp: c }); this.nA = A.length; this.A = o.boss ? [...A, HAUTE] : A; this.tHa = 0; this.att = -1; this.zx = this.zz = 0; this.ph = 1; this.lourd = !!o.lourd; this.boss = !!o.boss; this.pa = o.pa || [.7, 1.4]; this.te = o.te || .9; this.bati(); }
   bati() {} marche() {} figure() {}
   avance(s, an = this.yaw) { this.vel.x = Math.sin(an) * s; this.vel.z = Math.cos(an) * s; }
   zone(on) {
@@ -24,17 +25,24 @@ export class Plaine extends Etre {
   }
   maj(dt) {
     this.base(dt); this.k = 0; let p = 0; const A = this.A[this.att], h = this.cib; if (this.boss) { const pr = this.j.joueurs().some(q => q.pos.distanceTo(this.pos) < 52); this.nom = this.inc && this.j.h.pos.y - this.pos.y > 8.5 ? null : pr || this.hp < this.max && this.dh < 70 ? this.titre : null; const f = this.hp / this.max, n = this.mues ? f < .34 ? 3 : f < .68 ? 2 : 1 : f < .5 ? 2 : 1; if (n > this.ph && this.mues) this.mue(n); this.ph = Math.max(this.mues ? this.ph : 1, n); }
-    if (this.boss && (this.et === 'va' || this.et === 'repos') && this.dh < 5.5 && this.dy > 3 && this.dy < 14) { if ((this.tCi = (this.tCi || 0) + dt) > (this.camp && this.camp.defaites ? 1.4 : .6) && this.j.meneur) { this.tCi = 0; this.et = 'ciel'; this.te = .8; this.teinte = 0; } } else this.tCi = Math.max(0, (this.tCi || 0) - dt * .5);
+    if (this.boss && (this.et === 'va' || this.et === 'repos') && this.dh < 5.5 && this.dy > 3 && this.dy < 14) { if ((this.tCi = (this.tCi || 0) + dt) > (this.camp && this.camp.defaites ? 1.4 : .6) && this.j.meneur) { this.tCi = 0; this.et = 'ciel'; this.te = .8; this.teinte = 0; } } else this.tCi = Math.max(0, (this.tCi || 0) - dt * .5); this.hors(dt);
     if (this.et === 'ciel' && this.etC !== 'ciel') { this.j.de(this.pos).cri(.5); this.j.fx.annonce(this, 0, .8); for (let i = 0; i < 3; i++) this.j.fx.onde(this.pos.x, this.pos.y + 2 + i * 4, this.pos.z, 6, ROUGE, .8); } this.etC = this.et;
     if (this.et === 'nait' || this.et === 'sonne') { if (this.te <= 0) { this.et = 'va'; this.te = rnd(.3, .8); } }
     else if (this.et === 'ciel') { this.k = clamp(1 - this.te / .8, 0, 1); if (this.te <= 0) { const j = this.j; this.centre(a); for (let i = 0; i < 4; i++) j.fx.onde(this.pos.x, this.pos.y + 1 + i * 3, this.pos.z, 7, ROUGE, .4); j.fx.gerbe(a, [ROUGE, IV], 40, 18, { h: 9 }); j.snd.impact(); j.secoue(.7); if (this.frappe(6, 1, 9, 15)) j.h.vel.y = Math.max(j.h.vel.y, 12); this.et = 'repos'; this.te = .7; } }
-    else if (this.et === 'va') { this.marche(dt, h); if (this.te <= 0 && this.j.meneur) { const l = []; this.A.forEach((q, i) => { if (this.dh >= (q.min || 0) && this.dh < (q.max || 6) && Math.abs(this.dy) < (q.dyM || 7) && (!q.si || q.si(this)) && (i !== this.att || this.A.length < 3)) l.push(i); }); if (this.force >= 0 && this.dh < 34) { l.length = 0; l.push(this.force); this.force = -1; } this.nS = 0; if (l.length && !(this.j.doux && !this.boss) && this.j.jeton(this)) { this.att = l[rnd(l.length) | 0]; const q = this.A[this.att]; this.teinte = q.or ? 1 : 0; this.et = 'arme'; this.te = this.tA = q.t * (this.ph > 1 ? .86 : 1); this.zx = h.pos.x; this.zz = h.pos.z; } else this.te = .2; } }
+    else if (this.et === 'va') { this.marche(dt, h); if (this.te <= 0 && this.j.meneur) { const l = []; this.A.forEach((q, i) => { if (this.dh >= (q.min || 0) && this.dh < (q.max || 6) && Math.abs(this.dy) < (q.dyM || 7) && (!q.si || q.si(this)) && (i !== this.att || this.nA < 3)) l.push(i); }); const fo = this.force >= 0 && this.dh < Math.max(34, this.A[this.force].max || 0); if (fo) { l.length = 0; l.push(this.force); } this.nS = 0; if (l.length && !(this.j.doux && !this.boss) && this.j.jeton(this)) { if (fo) this.force = -1; /* un coup imposé qui n'a pas pu partir reste dû */ this.att = l[rnd(l.length) | 0]; const q = this.A[this.att]; this.teinte = q.or ? 1 : 0; this.et = 'arme'; this.te = this.tA = q.t * (this.ph > 1 ? .86 : 1); this.zx = h.pos.x; this.zz = h.pos.z; } else this.te = .2; } }
     else if (this.et === 'arme' && A) { this.k = clamp(1 - this.te / (this.tA || A.t), 0, 1); if (this.k < (A.fige || .7)) { this.yaw = dampA(this.yaw, this.av, A.tour || 7, dt); if (A.loin) { this.zx = h.pos.x + h.vel.x * .12; this.zz = h.pos.z + h.vel.z * .12; } } if (A.elan) A.elan(this, dt, this.k); if (this.te <= 0) { this.et = 'frappe'; this.te = A.d || .22; this.tou = false; if (A.go) A.go(this); } }
     else if (this.et === 'frappe' && A) { p = clamp(1 - this.te / (A.d || .22), 0, 1); this.k = .5 * (1 - p); if (A.pas) A.pas(this, dt, p); if (!this.tou && this.et === 'frappe' && this.juge(A, p)) this.tou = true; if (this.te <= 0 && this.et === 'frappe') { this.et = 'repos'; this.te = A.r || .8; this.nu = Math.max(this.nu, this.te); if (A.fin) A.fin(this); const s = A.suite && this.et === 'repos' && A.suite[this.ph]; if (s && this.j.meneur && (this.nS || 0) < s.n) { this.nS = (this.nS || 0) + 1; if (s.a !== undefined) this.att = typeof s.a === 'function' ? s.a(this) : s.a; this.rearme(s.t); } } }
     else if (this.et === 'repos') { if (this.te <= 0) { this.et = 'va'; this.te = rnd(...this.pa) * (this.ph > 1 ? .6 : 1); } }
     this.zone(this.et === 'arme'); if (!this.vole) this.physique(dt, this.fr || 6); this.sx = this.sy = 1; this.figure(dt, p, A); this.place(this.sx, this.sy);
   }
   rearme(t) { const h = this.cib; this.et = 'arme'; this.te = this.tA = t; this.nu = 0; this.teinte = this.A[this.att].or ? 1 : 0; this.etA = ''; this.yaw = this.av; this.zx = h.pos.x; this.zz = h.pos.z; }
+  salve() { const j = this.j, F = j.fx, h = this.cib, n = this.ph > 1 ? 3 : 2; b.set(this.pos.x, this.pos.y + Math.min(4, (this.hy || 2) + 1), this.pos.z); for (let i = 0; i < n; i++) { a.set(h.pos.x, h.pos.y + 1, h.pos.z); if (i === 1) a.addScaledVector(h.vel, a.distanceTo(b) / 25 * .8); /* la deuxième devance qui tourne en rond */ a.sub(b).normalize().multiplyScalar(30 - i * 5); const k = F.proj.length; F.tir(b, a, { c: OR, s: 1.35, l: 7, q: h }); const p = F.proj[k]; if (p) { p.src = this; p.n = 0; p.d0 = 24; } } j.de(this.pos).tir(); }
+  get patience() { return 3; }
+  hors(dt) {
+    const h = this.cib, y = Math.abs(this.dy), e = this.et; if (!this.boss || this.mort || !this.j.meneur || this.gene || this.ouvr > 0 || !h || h.et === 'mort' || this.dh > 75 || e === 'ciel' || e === 'nait' || e === 'sonne') { this.tHa = this.tSa = 0; return; }
+    this.tSa = e === 'arme' || e === 'frappe' ? 0 : (this.tSa || 0) + dt; if (this.tOn > 0) return; if (this.att === this.nA && e === 'frappe') { this.tHa = 0; return; } const lo = y > 6.5 || !this.A.some(q => q !== HAUTE && this.dh < (q.max || 6) && y < (q.dyM || 7) && (!q.si || q.si(this))); this.tHa = Math.max(0, this.tHa + (lo ? dt : -dt));
+    if (e !== 'va' || this.tHa < this.patience && this.tSa < 4.5) return; this.tHa = this.tSa = 0; this.nS = 0; this.att = this.nA; this.rearme(HAUTE.t);
+  }
   mue(n) { const j = this.j; this.eq = 0; this.eqS = 4; this.centre(a); j.fx.gerbe(a, [IV, MG, OR], 40, 16, { s: 1.6 }); j.fx.onde(this.pos.x, this.pos.y + .4, this.pos.z, 16, IV, .7); j.de(this.pos).cri(.6); j.secoue(.5); if (this.dh < 40) j.texte(this.mues[n - 2], 1.8); if (!j.meneur) return; this.force = this.sig ? this.sig[n - 2] : -1; this.nS = 0; if (this.et !== 'frappe') { this.et = 'va'; this.te = .7; this.nu = 0; } }
   dos(dir) { const j = this.j, c = j.coop, q = c && c.qui && c.f ? c.f.h : j.h; if (!j.duo || !this.lourd || !this.cib || this.cib === q || c && this.cpO > c.T || dir.x * Math.sin(this.yaw) + dir.z * Math.cos(this.yaw) < .15) return false; if (q === j.h && j.tps - (this.tDo || -9) > 2.5) { this.tDo = j.tps; j.texte('Dans le dos !', .9); } return true; }
   coup(d, dir, fort, perce) { const g = this.garde && this.garde(dir, fort, perce), e0 = this.et, t0 = this.te; if (g) return this.pare(); if (this.j.duo && this.dos(dir)) d *= 1.5; const r = super.coup(d * (this.nu > 0 && this.lourd ? 1.25 : 1), dir, fort, perce); if (this.mues && !this.mort) { this.et = e0; this.te = t0; } if (this.lourd && !this.mort && this.rompt(fort, perce, false)) this.chute(); return r; }

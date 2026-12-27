@@ -1,7 +1,7 @@
-import { REG, V3, clamp } from './core.js?v=0917f407';
-import { TYPES } from './foes.js?v=0917f407';
-import * as O from './objets.js?v=0917f407';
-import { nouvelle } from './noyau-fin.js?v=0917f407';
+import { REG, V3, clamp } from './core.js?v=dbecee7b';
+import { TYPES } from './foes.js?v=dbecee7b';
+import * as O from './objets.js?v=dbecee7b';
+import { nouvelle } from './noyau-fin.js?v=dbecee7b';
 const a = V3(), $ = i => document.getElementById(i), PLEIN = 15; // jamais plus de quinze talents sur vingt-cinq dans une Nouvelle nuit
 const E = '#14111c', p = (x, y, r, L, W, c) => `<path d="M0 0C-.62-.3-.62-.82 0-1C.62-.82.62-.3 0 0Z" transform="translate(${x} ${y})rotate(${r})scale(${W} ${L})" fill="${c}"/>`;
 const dv = l => `<svg viewBox="-60 -30 120 60" aria-hidden="true">${l}</svg>`, oeil = (x, y, k, c = '#fff8ea') => p(x, y, 0, 30 * k, 26 * k, c) + p(x - 4 * k, y - 8 * k, -20, 8 * k, 4 * k, E) + p(x + 4 * k, y - 8 * k, 20, 8 * k, 4 * k, E);
@@ -20,7 +20,7 @@ const SOUV = {
 };
 const CSS = `#garde,#serm{background:rgba(16,10,52,.92);gap:9px;padding-top:8px;padding-bottom:8px}#garde h2,#serm h2{font-size:1.7rem}#gaL{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(100%,780px);max-height:58%;overflow-y:auto;touch-action:pan-y}#gaL button{min-height:44px;padding:4px 6px;font-size:.88rem;background:#2b2958;color:#fff8ea;border-radius:18px 18px 18px 5px}#gaL button.on{background:var(--or);color:#14111c}#gaD{min-height:2.5em;font-size:.92rem;max-width:62ch}
 #seC{display:flex;gap:11px;justify-content:center}#seC button{position:relative;width:236px;padding:9px 14px 10px;display:flex;flex-direction:column;gap:4px;text-align:left;background:#2b2958;color:#fff8ea;border-radius:28px 28px 28px 6px;border:3px solid transparent}#seC button.on{border-color:var(--or);background:#3a3673}#seC svg{height:62px;width:100%}#seC b{font:800 1.12rem Syne,sans-serif}#seC span{font-weight:500;font-size:.92rem;line-height:1.22;flex:1}#seC em{font-style:normal;font-weight:700;font-size:.86rem;color:#ffd98a;line-height:1.2}#seC u{position:absolute;right:10px;top:8px;text-decoration:none;font-size:.78rem;font-weight:700;background:var(--or);color:#14111c;border-radius:12px 12px 12px 3px;padding:2px 9px}#serm .rg{justify-content:center}#seG:disabled{opacity:.55}
-#srm{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(102px + env(safe-area-inset-top));display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;padding:1px 10px 1px 3px;border-radius:13px 13px 13px 4px;background:#0d0c2488}#srm svg{width:42px;height:21px}#srm.va{animation:nf .7s 3}#srm.dort{opacity:.5}.close #pw,.close #tP{display:none!important}#fS{font-weight:700;color:#ffd98a}`;
+#srm{position:absolute;left:calc(18px + var(--sa-left));top:calc(102px + var(--sa-top));display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;padding:1px 10px 1px 3px;border-radius:13px 13px 13px 4px;background:#0d0c2488}#srm svg{width:42px;height:21px}#srm.va{animation:nf .7s 3}#srm.dort{opacity:.5}.close #pw,.close #tP{display:none!important}#fS{font-weight:700;color:#ffd98a}`;
 export class Serment {
   constructor(j) {
     this.j = j; j.serm = this; const S = j.S; this.ng = S.ng || 0; this.id = this.ng && SERMENTS[S.serm] ? S.serm : ''; this.s = SERMENTS[this.id]; this.choisi = ''; this.sien = ''; this.garde = null; this.inv = null; this.memo = {}; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);

@@ -1,7 +1,7 @@
-import { V3, REG, clamp, damp, wrap } from './core.js?v=0917f407';
-import { sol } from './world.js?v=0917f407';
-import { beant } from './hero.js?v=0917f407';
-const a = V3(), b = V3(), V = 30, $ = i => document.getElementById(i), tact = () => document.body.classList.contains('tact');
+import { V3, REG, clamp, damp, wrap } from './core.js?v=dbecee7b';
+import { sol } from './world.js?v=dbecee7b';
+import { beant } from './hero.js?v=dbecee7b';
+const a = V3(), b = V3(), c0 = V3(), c1 = V3(), c2 = V3(), c3 = V3(), V = 30, $ = i => document.getElementById(i), tact = () => document.body.classList.contains('tact');
 let mans = false; addEventListener('gamepadconnected', () => mans = true); addEventListener('keydown', () => mans = false); const pad = () => mans;
 const chute = (d, w = 16) => { const k = 46 - w; let t = d / 46 + k / 69 + .02; for (let i = 0; i < 6; i++) { const e = Math.exp(-1.5 * t); t = Math.max(.01, t - (46 * t - k * (1 - e) / 1.5 - d) / Math.max(1, 46 - k * e)); } return t; };
 const OR = .4, TM = .7, TOT = .06;
@@ -13,10 +13,21 @@ export class Plongeon {
   }
   sauve(S) { S.plg = this.ok; S.plP = this.nP; } charge(S) { this.ok = S.plg | 0; this.nP = S.plP | 0; }
   get leger() { return !!(this.j.S && this.j.S.opt && this.j.S.opt.p); }
-  cone() { return this.leger ? .7 : this.rates > 1 ? 1.6 : 1.15; }
+  grand(f) { return !this.leger && !!f && (!!f.co || f === this.la); }
+  libre(f) {
+    const j = this.j, B = j.boss, h = j.h; this.point(f, b); c0.copy(h.pos); c0.y += 1; c1.subVectors(b, c0); const L = c1.length(); if (L < 5) return true; c1.multiplyScalar((L - 3.5) / L); for (const o of j.monde.obb) { if (!o.actif || o.dos || o.h.y < .5 || h.sup === o) continue; if (o.col && !(f === this.la && B.boites && B.boites.indexOf(o) > 1 && B.boites.indexOf(o) < 4)) continue; if (o.c.distanceToSquared(c0) > (o.r + L) ** 2) continue; c2.copy(c0).applyMatrix4(o.inv); c3.copy(c0).add(c1).applyMatrix4(o.inv).sub(c2); let t0 = 0, t1 = 1; for (const k of ['x', 'y', 'z']) { const e = o.h[k] + .3; if (Math.abs(c3[k]) < 1e-5) { if (Math.abs(c2[k]) > e) t1 = -1; continue; } const u = (-e - c2[k]) / c3[k], v = (e - c2[k]) / c3[k]; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } if (t0 < t1) return false; } return true;
+  }
+  cone(f) { return f && f === this.aid ? 4 : this.leger ? .7 : this.rates > 1 ? 1.6 : 1.15; }
+  compte(ok) {
+    const j = this.j, f = this.cbl; if (ok || !f || f.mort) { this.suF = 0; this.sF = this.aid = null; return; } this.suF = f === this.sF && j.tps - this.sT < 25 ? this.suF + 1 : 1; this.sF = f; this.sT = j.tps; if (f !== this.aid) this.aid = null; if (this.suF < 3) return; this.suF = 0; this.aid = f; if (f.co || f === this.la || f.plongee && f.plongee() !== undefined) { this.porT = 2.6; this.porF = f; this.porC = 0; }
+  }
+  porte(dt) {
+    const j = this.j, h = j.h, f = this.porF, p = h.pos, I = j.I; if (!f) return; if ((this.porT -= dt) <= 0 || f.mort || h.et === 'mort' || h.et === 'pique' || h.gr || j.cine || h.lance > 0) { this.porF = null; return; } f.centre(b); const x = b.x - p.x, z = b.z - p.z, L = Math.hypot(x, z), H = b.y + 15 - p.y; if (L < 2.5 && H < 2) { this.porF = null; return; } if (I.mag > .8 && L > 3 && I.wx * x + I.wz * z < -.7 * I.mag * L && (this.porC += dt) > .35) { this.porF = null; return; } // qui veut partir part
+    if (!this.porV) { this.porV = 1; j.texte('Le vent te remonte', 1.6); } if (!(this.porS > j.tps)) { this.porS = j.tps + 2; j.snd.ressource(1); j.fx.onde(p.x, p.y, p.z, 9, 0xffffff, .5); } const k = Math.min(26, L * 2.6) * (H > 8 ? .55 : 1) / (L || 1); h.et = 'air'; h.surSol = false; h.sup = null; h.fau = h.res = 0; h.vol = h.volMax; h.inv = Math.max(h.inv, .3); h.tra = j.tps + .1; /* le vent passe entre les os de sa charpente */ h.vel.set(x * k, clamp(H * 4, -4, 28), z * k); if (Math.random() < dt * 30) j.fx.gerbe(p, [0xffffff, 0x9fc0ff], 2, 5, { h: 8, l: .5 });
+  }
   juge(f, tol = 1) {
     const h = this.j.h, p = h.pos, q = f.plongee ? f.plongee() : undefined; if (q) return q; this.point(f, a); const H = p.y - Math.max(sol(p.x, p.z), h.sup ? h.sup.c.y : -99, 0), D = p.y - a.y, d = Math.hypot(a.x - p.x, a.z - p.z); if (H < 3.1 || D < (f.co ? 1.5 : 3)) return 'Plus haut';
-    const r = (V * Math.max(chute(D), TM - .1) * .82 + 1.5) * (this.leger ? .6 : 1); if (d > r * tol) return d < V * chute(9) * .82 + 1.5 ? 'Plus haut' : 'Plus près'; const I = this.j.I, y = I.mag > .3 ? Math.atan2(I.wx, I.wz) : h.yaw; /* le pouce et le corps, tous deux : jamais une chute en arrière */ const g = Math.atan2(a.x - p.x, a.z - p.z), c = this.cone() + (tol > 1 ? .15 : 0); return d > 1.3 && (Math.abs(wrap(g - y)) > c || Math.abs(wrap(g - h.yaw)) > c) ? 'Tourne-toi' : '';
+    const r = (V * Math.max(chute(D), TM - .1) * (this.grand(f) ? .92 : .82) + (this.grand(f) ? 3 : 1.5)) * (f === this.aid ? 1.4 : this.leger ? .6 : 1); if (d > r * tol) return d < V * chute(9) * .82 + 1.5 ? 'Plus haut' : 'Plus près'; const I = this.j.I, y = I.mag > .3 ? Math.atan2(I.wx, I.wz) : h.yaw; /* le pouce et le corps, tous deux : jamais une chute en arrière */ const g = Math.atan2(a.x - p.x, a.z - p.z), c = (this.grand(f) ? Math.max(1.9, this.cone(f)) : this.cone(f)) + (tol > 1 ? .15 : 0); return d > 1.3 && (Math.abs(wrap(g - y)) > c || Math.abs(wrap(g - h.yaw)) > c) ? 'Tourne-toi' : this.libre(f) ? '' : 'Obstacle';
   }
   point(f, o) { const p = this.j.h.pos; f.centre(o); if (f.co) return o; o.y = f.pos.y; const x = p.x - o.x, z = p.z - o.z, L = Math.hypot(x, z), k = Math.min(L, (f.r || 1) * .8) / (L || 1); o.x += x * k; o.z += z * k; return o; }
   bon(f) { return !f.mort && !f.gene && !f.leger && f.et !== 'nait' && (f === this.la || (f.co ? (beant(f) || f.plongee && f.plongee() !== undefined) && !(f.tre > 0) : this.j.foes.includes(f))); }
@@ -27,14 +38,14 @@ export class Plongeon {
   }
   ordre() {
     const j = this.j, h = j.h, I = j.I, p = h.pos; this.c = h.et === 'pique' ? this.c : this.choisit(); if (h.et !== 'pique') { const m = this.c ? this.juge(this.c, this.pret ? 1.15 : 1) : ''; this.pret = !!this.c && !m; this.mot = m; }
-    if (this.f) { if (h.et === 'pique') { const R = this.reste(); this.or = R < OR; if (!I.esqH) { if (!this.lac) { if (h.tPi < .14) { this.f = this.vue = null; this.note(false, 'Tiens pour plonger'); return; } this.lac = 1; if (R < OR + TOT) { this.plein = h.pqP = 1; j.snd.anneau(4); j.vib(25, .6); } } I.esqH = true; } } return; }
+    if (this.f) { if (h.et === 'pique') { const R = this.reste(); this.or = R < OR; if (!I.esqH) { if (!this.lac) { if (h.tPi < (this.grand(this.f) ? .06 : .14)) { this.f = this.vue = null; this.note(false, 'Tiens pour plonger'); return; } this.lac = 1; if (R < OR + TOT) { this.plein = h.pqP = 1; j.snd.anneau(4); j.vib(25, .6); } } I.esqH = true; } } return; }
     if (h.et === 'pique') { if (!I.esqH && h.tPi < .2) h.mot('Tiens pour plonger'); return; }
     if (I.esq && !h.surSol && !h.gr && h.et !== 'mur' && h.et !== 'mort') { const H = p.y - Math.max(sol(p.x, p.z), 0); if (H < (h.lance > 0 ? 1.4 : 3)) { if (!(h.vel.y < 0 && H < 2)) h.mot('Plus haut'); } else this.att = true; }
     if (this.att && !I.esqH) { this.att = false; if (!h.surSol) h.mot('Tiens pour plonger'); }
   }
   reste() { const h = this.j.h, f = this.f, l = f.co || f.pos.y - sol(f.pos.x, f.pos.z) > 2.5 ? (f.r || 1) + 1.3 : 0; return chute(Math.max(.05, h.pos.y - this.point(f, b).y - l), -h.vel.y); }
   lance() {
-    const j = this.j, h = j.h; this.att = this.or = false; this.dm = this.t = this.lac = this.plein = h.pqP = 0; this.n0 = h.nPq || 0; this.vue = this.c; if (h.lance > 0) { this.vue = null; return; } if (!this.c) return; if (!this.pret) { h.mot(this.mot); return; }
+    const j = this.j, h = j.h; this.att = this.or = false; this.dm = this.t = this.lac = this.plein = h.pqP = 0; this.n0 = h.nPq || 0; this.vue = this.cbl = this.c; if (h.lance > 0) { this.vue = null; return; } if (!this.c) return; if (!this.pret) { h.mot(this.mot); return; }
     this.f = this.c; this.p0.copy(this.f.pos || this.f.centre(b)); /* de près, un élan vers le haut avant de tomber : le corps le dit, et le doigt a son moment */ const q = this.f, l = q.co || q.pos.y - sol(q.pos.x, q.pos.z) > 2.5 ? (q.r || 1) + 1.3 : 0, D = Math.max(.5, h.pos.y - this.point(q, b).y - l), e = 1 - Math.exp(-1.5 * TM); h.vel.y = clamp((46 * TM - D) * 1.5 / e - 46, -16, 15);
   }
   rebond() {
@@ -42,19 +53,19 @@ export class Plongeon {
     const k = Math.min(5, L * .8) / L; h.et = 'air'; h.dore = false; h.tPi = 0; v.set(x * k, 9, z * k); h.vit = 9; h.pqS = .3; h.bat = .3; h.tasse(3); j.snd.aile(); h.vol = Math.max(h.vol, 1);
   }
   aimante(dt) {
-    const f = this.f, j = this.j, h = j.h, p = h.pos, v = h.vel, I = j.I; if (!f) return false; if (f.mort) { this.f = null; return false; } this.t += dt; this.point(f, b); const T = Math.max(.05, chute(Math.max(.1, p.y - b.y), -v.y)); a.set(b.x - p.x, 0, b.z - p.z); const L = a.length();
+    const f = this.f, j = this.j, h = j.h, p = h.pos, v = h.vel, I = j.I; if (!f) return false; if (f === this.la && j.boss.laL) j.boss.monde(j.boss.laL.x, j.boss.laL.z, f.pos); /* elle bouge, la tache avec elle */ if (f.mort) { this.f = null; return false; } this.t += dt; this.point(f, b); const T = Math.max(.05, chute(Math.max(.1, p.y - b.y), -v.y)); a.set(b.x - p.x, 0, b.z - p.z); const L = a.length();
     this.dm = I.mag > .8 && L > 3 && I.wx * a.x + I.wz * a.z < -.75 * I.mag * L ? this.dm + dt : 0; if (this.dm > .3) { this.f = this.vue = null; return false; }
     if (L > .3) h.yaw += clamp(wrap(Math.atan2(a.x, a.z) - h.yaw), -11 * dt, 11 * dt); a.multiplyScalar(1 / T); const l = a.length(); if (l > V) a.multiplyScalar(V / l); const g = T < .15 ? 3 : this.leger && this.t > .3 ? 4 : 16; /* l'aide agit au départ, presque plus à la fin */ v.x = damp(v.x, a.x, g, dt); v.z = damp(v.z, a.z, g, dt);
-    f.centre(b); if (this.t > .1 && (f.co || f.pos.y - sol(f.pos.x, f.pos.z) > 2.5) && b.distanceTo(p) < (f.r || 1) + 1.3) { const y = -v.y; h.et = 'air'; h.impact(Math.max(y, 22)); h.raide = 0; h.pqS = .5; v.set(v.x * .15, 11, v.z * .15); h.vol = h.volMax; } return true;
+    f.centre(b); if (this.t > .1 && (f.co || f.pos.y - sol(f.pos.x, f.pos.z) > 2.5) && b.distanceTo(p) < (f.r || 1) + (f === this.aid && f !== this.la ? 3.5 : 1.3)) { const y = -v.y; h.et = 'air'; h.impact(Math.max(y, 22)); h.raide = 0; h.pqS = .5; v.set(v.x * .15, 11, v.z * .15); h.vol = h.volMax; } return true;
   }
   note(ok, mot) {
-    const j = this.j, h = j.h; if (ok) { this.ok++; this.rates = 0; this.le = 0; if (this.plein) { this.nP++; h.mot('En plein !'); } else if (this.nP < 3) h.mot(this.lac ? 'Trop tôt' : 'Lâche au doré'); return; } this.rates++; this.nR = (this.nR || 0) + 1; if (mot) h.mot(mot); if (this.rates >= 2) this.lecon(12);
+    const j = this.j, h = j.h; this.compte(ok); if (ok) { this.ok++; this.rates = 0; this.le = 0; if (this.plein) { this.nP++; h.mot('En plein !'); } else if (this.nP < 3) h.mot(this.lac ? 'Trop tôt' : 'Lâche au doré'); return; } this.rates++; this.nR = (this.nR || 0) + 1; if (mot) h.mot(mot); if (this.rates >= 2) this.lecon(12);
   }
   lecon(t) { if (this.nL > 11) return; this.nL++; this.le = t; }
   maj(dt) {
-    const j = this.j, h = j.h; if (this.vue && h.et !== 'pique') { const f = this.f, q = this.vue; this.f = this.vue = null; if (h.et !== 'mort' && !(h.touche > 0)) {
-      let ok = (h.nPq || 0) > this.n0; const e = f && !f.mort ? f.centre(b).distanceTo(h.pos) - (f.r || 1) : 99; if (!ok && f && e < 6.5) { /* une pente ou un rebord a mangé l'impact : il compte */ h.impact(24); ok = (h.nPq || 0) > this.n0; }
-      if (f && f === this.la && e < 3) ok = true; if (ok) this.note(true); else if (!q.mort) this.note(false, f && f.plongee && f.plongee() ? f.plongee() : f && this.p0.distanceTo(f.pos || b) > 5 ? 'Elle a bougé' : f ? 'Raté' : h.surSol ? this.mot || 'Attends le signe' : ''); } }
+    const j = this.j, h = j.h; this.porte(dt); if (this.vue && h.et !== 'pique') { const f = this.f, q = this.vue; this.f = this.vue = null; if (h.et !== 'mort' && !(h.touche > 0)) {
+      let ok = (h.nPq || 0) > this.n0; const e = f && !f.mort ? f.centre(b).distanceTo(h.pos) - (f.r || 1) : 99; if (!ok && f && e < (f === this.aid ? 10 : 6.5)) { /* une pente ou un rebord a mangé l'impact : il compte */ h.impact(24); ok = (h.nPq || 0) > this.n0; }
+      if (f && f === this.la) ok = !!j.boss.dansTache(); if (ok) this.note(true); else if (!q.mort) this.note(false, f && f.plongee && f.plongee() ? f.plongee() : f && this.p0.distanceTo(f.pos || b) > 5 ? 'Elle a bougé' : f ? 'Raté' : h.surSol ? this.mot || 'Attends le signe' : ''); } }
     if (this.le > 0) { this.le -= dt; if (!this.c && h.surSol && !j.foes.some(f => !f.mort && f.dh < 25)) this.le = 0; }
     if (!this.ok && !this.le && (this.tL = (this.tL || 0) - dt) <= 0 && !j.cine && !j.doux) { this.tL = .5; let n = 0, m = null; for (const f of j.foes) if (!f.mort && f.dh < 22) { n++; if (f.plongee ? f.plongee() === '' : REG === 1 && !f.nom && !f.vole && !f.leger && f.dh < 12) m = f; } if (m && (m.plongee || n < 3 && (this.tN = (this.tN || 0) + .5) > 4 && this.nL < 3)) { this.tN = -20; this.lecon(m.plongee ? 14 : 9); } }
   }
@@ -62,7 +73,7 @@ export class Plongeon {
     const j = this.j, h = j.h, f = h.et === 'pique' ? this.f : this.c, W = j.vu && j.vu.W; let on = !!f && !!W && !j.cine && h.et !== 'mort', ok = on && (this.pret || h.et === 'pique'); if (on && !ok && (h.rapide || !(this.le > 0 || this.rates > 0 || f.plongee && f.plongee() !== undefined))) on = false; /* ouvert, il ne se montre que si plonger est utile ou vient de rater : sauter près d'un ennemi ne demande rien */
     if (on) { f.centre(a); const L = a.distanceTo(j.cam.position); a.project(j.cam); if (a.z > 1) on = ok = false; else { const x = clamp(a.x, -.86, .86), y = clamp(a.y, -.7, .7), s = clamp((f.r + .8) / (L * Math.tan(j.cam.fov * Math.PI / 360)) * W.h * .5, 24, 70) / 40, X = ((x * .5 + .5) * W.w).toFixed(0), Y = (.5 - y * .5) * W.h; this.v.style.transform = `translate(${X}px,${Y.toFixed(0)}px) scale(${s.toFixed(2)})`; this.x.style.transform = `translate(${X}px,${(Y + 46 * s + 4).toFixed(0)}px) translate(-50%,0)`; } }
     const ch = ok && h.et === 'pique', k = on ? ch ? this.or || this.plein ? 'on ok or' : 'on ok chu' : ok ? 'on ok' : 'on' : ''; if (ch) this.an.setAttribute('r', (16 + clamp(this.reste() - OR, 0, 1) * 70).toFixed(1)); if (k !== this.k) { this.k = k; this.v.setAttribute('class', k); if (ok && h.et !== 'pique' && j.tps - this.tS > .8) { this.tS = j.tps; j.snd.pret(); j.vib(10, .25); } } this.seul = on;
-    const t = ch ? this.nP < 3 && !this.lac ? this.or ? 'Lâche !' : 'Tiens…' : '' : on ? ok ? this.apprend() ? 'Tiens !' : '' : this.mot : ''; if (t !== this.tx) { this.tx = t; if (t) this.x.textContent = t; this.x.style.opacity = t ? 1 : 0; this.x.style.color = ch && this.or ? '#ffb52e' : ok ? '#19dcc9' : '#fff8ea'; }
+    const t = ch ? this.nP < 3 && !this.lac ? this.or ? 'Lâche !' : 'Tiens…' : '' : on ? ok ? this.apprend() ? 'Tiens !' : '' : h.moV > 0 && h.dMot === this.mot ? '' : this.mot : ''; /* jamais le même mot deux fois */ if (t !== this.tx) { this.tx = t; if (t) this.x.textContent = t; this.x.style.opacity = t ? 1 : 0; this.x.style.color = ch && this.or ? '#ffb52e' : ok ? '#19dcc9' : '#fff8ea'; }
     const te = ok && h.et !== 'pique' || h.et === 'pique' && !!this.f; const bt = te ? this.f && this.or && !this.lac ? 'lache' : 'tenir' : ''; if (bt !== this.bT) { if (this.bT) $('tE').classList.remove(this.bT); if (bt) $('tE').classList.add(bt); this.bT = bt; }
     const ap = this.f && h.et === 'pique' && this.nP < 2; if (this.le > 0 || ap) { const g = pad(), P = tact() ? '<b>Piquer</b>' : g ? '<b>B</b>' : '<b>Maj</b>', A = tact() ? '<b>Aile</b>' : g ? '<b>A</b>' : '<b>Espace</b>', q = this.c && this.c.plongee && this.c.plongee(), H = h.et === 'pique' ? this.or ? '<b>Lâche !</b>' : `Tiens ${P}, lâche quand le viseur devient <b>doré</b>` : ok ? `Tiens ${P} : tu plonges sur lui` : q ? q : h.surSol ? `Saute et bats des ailes : ${A}, puis ${A}` : this.mot === 'Plus haut' ? `Plus haut : ${A}` : 'Vole au-dessus de lui. Le viseur se ferme : plonge', B = ok || h.et === 'pique' ? 'tE' : 'tS'; if (H !== this.H || !(j.rap > 0)) { this.H = H; const e = $('aide'); if (e._i === 99) { e._i = -1; for (const i of ['tS', 'tE', 'tP']) $(i).classList.remove('pulse'); } } j.rap = .5; j.rapH = H; j.rapB = B; if (ok && !this.lent && this.ok < 1) { this.lent = 1; j.ralenti = Math.max(j.ralenti, .8); } } else this.H = '';
   }

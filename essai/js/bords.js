@@ -1,7 +1,7 @@
-import { THREE, U, clamp, damp } from './core.js?v=0917f407';
-import { sol } from './world.js?v=0917f407';
-import { R } from './refuge.js?v=0917f407';
-import { SEUIL } from './survie.js?v=0917f407';
+import { THREE, U, clamp, damp } from './core.js?v=dbecee7b';
+import { sol } from './world.js?v=dbecee7b';
+import { R } from './refuge.js?v=dbecee7b';
+import { SEUIL } from './survie.js?v=dbecee7b';
 const PAS = 2, N = 48, MAX = 900, L = .42, H = 1.1;
 const mat = () => new THREE.ShaderMaterial({
   uniforms: { uCam: U.uCam, uA: { value: 0 }, uP: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
@@ -39,7 +39,7 @@ export class Bords {
     } r.pose();
   }
   hud() {
-    const v = this.j.cine || this.j.ecran ? 0 : this.et; if (v === this.vu) return; this.vu = v; let e = this.e; if (!e) { if (!v) return; e = this.e = document.createElement('div'); e.id = 'abri'; e.style.cssText = 'position:absolute;right:calc(127px + env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));width:120px;text-align:center;white-space:nowrap;font:800 13px Syne,sans-serif;pointer-events:none;-webkit-text-stroke:4px #14111c;paint-order:stroke fill;transition:opacity .25s'; document.getElementById('hud').append(e); }
+    const v = this.j.cine || this.j.ecran ? 0 : this.et; if (v === this.vu) return; this.vu = v; let e = this.e; if (!e) { if (!v) return; e = this.e = document.createElement('div'); e.id = 'abri'; e.style.cssText = 'position:absolute;right:calc(127px + var(--sa-right));top:calc(58px + var(--sa-top));width:120px;text-align:center;white-space:nowrap;font:800 13px Syne,sans-serif;pointer-events:none;-webkit-text-stroke:4px #14111c;paint-order:stroke fill;transition:opacity .25s'; document.getElementById('hud').append(e); }
     e.style.opacity = v ? 1 : 0; if (v) { e.textContent = v > 0 ? 'À l’abri' : 'À découvert'; e.style.color = v > 0 ? '#5ff0e0' : '#ff6f82'; }
   }
 }

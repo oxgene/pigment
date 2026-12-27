@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import R3 from './reg3.js?v=0917f407';
-import R4 from './reg4.js?v=0917f407';
-import R5 from './reg5.js?v=0917f407';
+import R3 from './reg3.js?v=dbecee7b';
+import R4 from './reg4.js?v=dbecee7b';
+import R5 from './reg5.js?v=dbecee7b';
 export { THREE };
 export const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -15,6 +15,7 @@ const h2 = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263)
 export function noise(x, y) { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return lerp(lerp(h2(i, j), h2(i + 1, j), u), lerp(h2(i, j + 1), h2(i + 1, j + 1), u), v); }
 export function fbm(x, y, o = 4) { let a = .5, s = 0; for (let i = 0; i < o; i++) { s += a * noise(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; a *= .5; } return s; }
 
+try { const e = localStorage.getItem('pigment.essai.v1'); if (e && !localStorage.getItem('pigment.essai.v1')) localStorage.setItem('pigment.essai.v1', e); } catch (e) {}
 export const CLE = (() => { try { return /"ami":1/.test(sessionStorage.getItem('pigD')) ? 'pigment.essai.ami' : sessionStorage.getItem('pigK') ? 'pigment.essai.chap' : 'pigment.essai.v1'; } catch (e) { return 'pigment.essai.v1'; } })();
 export const REG = (() => { try { return (JSON.parse(localStorage.getItem(CLE)) || {}).reg | 0 || 1; } catch (e) { return 1; } })();
 export const CONTREES = { 3: R3, 4: R4, 5: R5 }, CT = CONTREES[REG] || null, OUT = { fbm, noise, sst, lerp, clamp, seeded };

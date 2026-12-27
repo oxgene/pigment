@@ -1,5 +1,5 @@
-import { REG, THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, merge, petale } from './core.js?v=0917f407';
-import { sol, pente, LIEUX } from './world.js?v=0917f407';
+import { REG, THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, merge, petale } from './core.js?v=dbecee7b';
+import { sol, pente, LIEUX } from './world.js?v=dbecee7b';
 const n = V3(), t = V3(), c = V3(), a = V3(), B = new THREE.Matrix4(), UP = V3(0, 1, 0);
 export class Grimpe {
   constructor(j) { this.j = j; this.V = []; this.act = null; this.t = this.tb = this.tc = this.k = 0; this.su = 0; if (REG !== 1) return; j.voie = this; for (const s of ['s2', 's3']) { const v = this.trace(s, LIEUX.s1); if (v) this.V.push(v); } }

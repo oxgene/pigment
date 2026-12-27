@@ -1,12 +1,12 @@
-import { V3, CT, U, clamp, lerp, sst } from './core.js?v=0917f407';
-import { sol, LIEUX } from './world.js?v=0917f407';
-import { Marques } from './essaim-outils.js?v=0917f407';
-import './essaim-foes.js?v=0917f407';
-import { Nuee } from './essaim-nuee.js?v=0917f407';
-import { Archipel } from './essaim-monde.js?v=0917f407';
-import { Lieux, IleVive } from './essaim-lieux.js?v=0917f407';
-import { GrandeTraine } from './essaim-traine.js?v=0917f407';
-import { Signes } from './signes.js?v=0917f407';
+import { V3, CT, U, clamp, lerp, sst } from './core.js?v=dbecee7b';
+import { sol, LIEUX } from './world.js?v=dbecee7b';
+import { Marques } from './essaim-outils.js?v=dbecee7b';
+import './essaim-foes.js?v=dbecee7b';
+import { Nuee } from './essaim-nuee.js?v=dbecee7b';
+import { Archipel } from './essaim-monde.js?v=dbecee7b';
+import { Lieux, IleVive } from './essaim-lieux.js?v=dbecee7b';
+import { GrandeTraine } from './essaim-traine.js?v=dbecee7b';
+import { Signes } from './signes.js?v=dbecee7b';
 const a = V3(), b = V3(), c = V3();
 export class Contree {
   constructor(j) {
