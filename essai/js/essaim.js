@@ -1,7 +1,7 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=dbecee7b';
-import { sol, LIEUX } from './world.js?v=dbecee7b';
-import { vif } from './hero.js?v=dbecee7b';
-import { TYPES } from './foes.js?v=dbecee7b';
+import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=fc2e8014';
+import { sol, LIEUX } from './world.js?v=fc2e8014';
+import { vif } from './hero.js?v=fc2e8014';
+import { TYPES } from './foes.js?v=fc2e8014';
 const a = V3(), b = V3(), c0 = V3(), N = 12, K = 3, COUL = [0xff3d8b, 0x19bfb4, 0xffb52e], TOUR = TAU * .8;
 export class Essaim {
   constructor(j, S) {
@@ -48,7 +48,7 @@ export class Essaim {
       if (q.et === 'libre') {
         const s = this.t * q.v / 16 + q.k; q.c.x = q.o.x + (q.v ? Math.sin(s) * 16 : 0); q.c.z = q.o.z + (q.v ? Math.cos(s) * 16 : 0); q.c.y = q.c0.y = damp(q.c0.y, sol(q.c.x, q.c.z) + 9 + Math.sin(this.t * .7 + q.k) * 1.5, 1.5, dt); q.c0.x = q.c.x; q.c0.z = q.c.z; q.c.add(q.dep);
         const d = Math.hypot(p.x - q.c.x, p.z - q.c.z), pr = Math.hypot(this.cb.x - q.c.x, this.cb.z - q.c.z) < this.rb + 15 && Math.abs(p.y - q.c.y) < 24;
-        { const an = Math.atan2(p.x - q.c.x, p.z - q.c.z); if (d < 30 && this.et === 'cours') { const w = wrap(an - (q.an === undefined ? an : q.an)); if (Math.abs(w) < .6) q.to = w * (q.to || 0) < 0 ? (q.to || 0) * .7 + w : (q.to || 0) + w; q.sol = damp(q.sol || 0, h.surSol ? 1 : 0, 1.2, dt); q.bas = damp(q.bas || 0, Math.abs(p.y - q.c.y) >= 24 ? 1 : 0, 1.2, dt); if (Math.abs(q.to) > TAU * .95) { q.to = 0; if (f0 < .7) { this.rate = (this.rate || 0) + 1; j.texte(q.sol > .4 ? 'En volant ! Aile, puis tourne' : q.bas > .4 ? 'À sa hauteur !' : 'Garde le même sens', 1.8); } } } else q.to = 0; q.an = an; }
+        { const an = Math.atan2(p.x - q.c.x, p.z - q.c.z); if (d < 30 && this.et === 'cours') { const w = wrap(an - (q.an === undefined ? an : q.an)); if (Math.abs(w) < .6) q.to = w * (q.to || 0) < 0 ? (q.to || 0) * .7 + w : (q.to || 0) + w; q.sol = damp(q.sol || 0, h.surSol ? 1 : 0, 1.2, dt); q.bas = damp(q.bas || 0, Math.abs(p.y - q.c.y) >= 24 ? 1 : 0, 1.2, dt); if (Math.abs(q.to) > TAU * .95) { const g = q.to > 0; q.to = 0; if (f0 < .7) { this.rate = (this.rate || 0) + 1; j.texte(q.sol > .4 ? 'Vole autour des oiseaux : Aile, puis tourne' : q.bas > .4 ? 'Monte à la hauteur des oiseaux' : `Tourne autour des oiseaux, toujours à ${g ? 'gauche' : 'droite'}`, 2.6); } } } else q.to = 0; q.an = an; }
         q.asp = damp(q.asp || 0, pr && f0 > .3 ? 1 : 0, 3, dt); if (q.asp > .01) { a.copy(this.cb).setY(q.c.y + (p.y - q.c.y) * .5); q.dep.lerp(a.sub(q.c0), 1 - Math.exp(-2.6 * q.asp * dt)); } else q.dep.multiplyScalar(Math.exp(-1.2 * dt)); if (pr) pres = 1; if (pr && f0 >= 1) this.noue(q);
         if (d < 4.5 && Math.abs(p.y + 1 - q.c.y) < 4.5 && q.ecl < .3) { q.ecl = 1; j.snd.anneau(2 + q.k); j.vib(12, .4); }
         for (let i = 0; i < N; i++) { const u = this.t * 1.5 + i / N * TAU; a.set(q.c.x + Math.cos(u) * 3.4, q.c.y + Math.sin(u * 2) * .8, q.c.z + Math.sin(u) * 3.4); q.n[i].lerp(a, 1 - Math.exp(-6 * dt)); }

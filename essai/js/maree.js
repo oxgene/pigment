@@ -1,6 +1,6 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, GLSL } from './core.js?v=dbecee7b';
-import { sol, LIEUX } from './world.js?v=dbecee7b';
-import { vif } from './hero.js?v=dbecee7b';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, GLSL } from './core.js?v=fc2e8014';
+import { sol, LIEUX } from './world.js?v=fc2e8014';
+import { vif } from './hero.js?v=fc2e8014';
 const a = V3(), b = V3(), T = 12, BAS = 4, HAUT = 21;
 const ROUGE = 0xe0182f, IV = 0xfff3e0;
 const MOTS = [

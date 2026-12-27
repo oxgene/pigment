@@ -1,6 +1,6 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, sst, damp, seeded, rnd, peint, merge, petale } from './core.js?v=dbecee7b';
-import { sol, LIEUX } from './world.js?v=dbecee7b';
-import { arbres } from './flore.js?v=dbecee7b';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, sst, damp, seeded, rnd, peint, merge, petale } from './core.js?v=fc2e8014';
+import { sol, LIEUX } from './world.js?v=fc2e8014';
+import { arbres } from './flore.js?v=fc2e8014';
 const a = V3(), b = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], HO = (CT && CT.HOULE) || {};
 export const IV = 0xf7f1e4, NO = 0x140b16, OR = 0xffb52e, RO = 0xf0305a, ROUGE = 0xff1f4b, BR = 0xff5a1c, P_ = 3.4;
 export const phase = () => { const t = (U.uT.value + U.uDec.value) % P_; return t < 0 ? t + P_ : t; };
@@ -108,7 +108,7 @@ export class Souvenir {
   sort() { const j = this.j, h = j.h; j.voile(); j.vo = 2; const d = CT.PORTE, y = sol(d[0], d[1] - 12) + .5; h.va(d[0], y, d[1] - 12); h.vel.set(0, 0, 0); j.cy = h.yaw = 3.6; j.repos = [d[0], y, d[1] - 12]; this.et = 'fini'; if (j.ess && j.ess.m) j.ess.m.visible = true; this.g.visible = false; j.monte('n.houle', 1); j.snd.brise(); j.vu.sauve(); }
   maj(dt) {
     const j = this.j, h = j.h, p = h.pos, dl = houle(p); if (j.ess && j.ess.m) j.ess.m.visible = !dl; if (dl && this.et !== 'la') { this.peint(); this.et = 'la'; this.t = 0; this.rB = -1; j.repos = [HO.x, sol(HO.x, HO.z + 402) + .5, HO.z + 402]; if (!this.E.visible) this.E.visible = true; }
-    if (this.et !== 'la') { if (this.g.visible && h.et !== 'mort' && Math.hypot(p.x - this.p.x, p.z - this.p.z) < 3.6 && p.y - this.p.y < 10) this.entre(); return; } if (!dl) { if (h.et !== 'mort') this.et = 'dort'; return; }
+    if (this.et !== 'la') { if (this.g.visible && h.et !== 'mort' && !j.cine) { const x = this.p.x - p.x, z = this.p.z - p.z, D = Math.hypot(x, z), H = p.y - this.p.y; if (D < 6.5 && H < 15) this.entre(); else if (D < 24 && H < 34 && !j.chaud && !(j.I.mag > .3 && j.I.wx * x + j.I.wz * z < -.2 * D) && !h.surSol && !h.gr && h.et !== 'pique' && !(h.vel.y > 4)) { /* elle attire qui plane autour : on n'a plus à viser */ const V = Math.min(12, D * 2) * dt; p.x += x / D * V; p.z += z / D * V; h.vit = Math.min(h.vit, 9); if (H > 9) p.y -= 8 * dt; } } return; } if (!dl) { if (h.et !== 'mort') this.et = 'dort'; return; }
     this.t += dt; const d = Math.hypot(p.x - this.q.x, p.z - this.q.z); this.cv.rotation.z = Math.sin(this.t * 1.4) * .5; this.cv.position.y = this.q.y + 15 + Math.sin(this.t * .9) * 1.2;
     if (this.et === 'la' && this.E.visible && this.sc) this.part(); if (this.et === 'la' && this.E.visible && d < 30 && !j.cine) { this.sc = true; this.tS = 0; const z = this.q.z + 9; h.va(this.q.x - 3.4, sol(this.q.x - 3.4, z) + .2, z); h.vel.set(0, 0, 0); h.yaw = j.cy = Math.PI; j.vu.cineA('houle5', 7.6, this.q); return; }
     if (!this.E.visible && this.rB < 0) this.part(); this.vague(dt);

@@ -1,6 +1,6 @@
-import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=dbecee7b';
-import { Volante } from './volante.js?v=dbecee7b';
-import { tire } from './ville-parade.js?v=dbecee7b';
+import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=fc2e8014';
+import { Volante } from './volante.js?v=fc2e8014';
+import { tire } from './ville-parade.js?v=fc2e8014';
 const a = V3(), b = V3(), OR_ = { parable: true }, ROUGE_ = { rouge: true }, CO = 0xffc861, CR = 0xff2a3f, FORCES = [0, 1550, 620, 1650];
 const LUS = ['et', 'surSol', 'att', 'attN', 'attH', 'attD', 'attAir', 'coup', 'fau', 'nf', 'esq', 'touche', 'lance', 'res', 'skim', 'bat', 'tour', 'sprint', 'frein', 'riposte', 'garde', 'gardeD', 'pareNet'];
 class Reflet {

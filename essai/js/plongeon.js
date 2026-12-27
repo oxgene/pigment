@@ -1,6 +1,6 @@
-import { V3, REG, clamp, damp, wrap } from './core.js?v=dbecee7b';
-import { sol } from './world.js?v=dbecee7b';
-import { beant } from './hero.js?v=dbecee7b';
+import { V3, REG, clamp, damp, wrap } from './core.js?v=fc2e8014';
+import { sol } from './world.js?v=fc2e8014';
+import { beant } from './hero.js?v=fc2e8014';
 const a = V3(), b = V3(), c0 = V3(), c1 = V3(), c2 = V3(), c3 = V3(), V = 30, $ = i => document.getElementById(i), tact = () => document.body.classList.contains('tact');
 let mans = false; addEventListener('gamepadconnected', () => mans = true); addEventListener('keydown', () => mans = false); const pad = () => mans;
 const chute = (d, w = 16) => { const k = 46 - w; let t = d / 46 + k / 69 + .02; for (let i = 0; i < 6; i++) { const e = Math.exp(-1.5 * t); t = Math.max(.01, t - (46 * t - k * (1 - e) / 1.5 - d) / Math.max(1, 46 - k * e)); } return t; };
@@ -70,7 +70,7 @@ export class Plongeon {
     if (!this.ok && !this.le && (this.tL = (this.tL || 0) - dt) <= 0 && !j.cine && !j.doux) { this.tL = .5; let n = 0, m = null; for (const f of j.foes) if (!f.mort && f.dh < 22) { n++; if (f.plongee ? f.plongee() === '' : REG === 1 && !f.nom && !f.vole && !f.leger && f.dh < 12) m = f; } if (m && (m.plongee || n < 3 && (this.tN = (this.tN || 0) + .5) > 4 && this.nL < 3)) { this.tN = -20; this.lecon(m.plongee ? 14 : 9); } }
   }
   hud(dt) {
-    const j = this.j, h = j.h, f = h.et === 'pique' ? this.f : this.c, W = j.vu && j.vu.W; let on = !!f && !!W && !j.cine && h.et !== 'mort', ok = on && (this.pret || h.et === 'pique'); if (on && !ok && (h.rapide || !(this.le > 0 || this.rates > 0 || f.plongee && f.plongee() !== undefined))) on = false; /* ouvert, il ne se montre que si plonger est utile ou vient de rater : sauter près d'un ennemi ne demande rien */
+    const j = this.j, h = j.h, f = h.et === 'pique' ? this.f : this.c, W = j.vu && j.vu.W; let on = !!f && !!W && !j.cine && h.et !== 'mort', ok = on && (this.pret || h.et === 'pique'); if (on && h.et !== 'pique' && h.orArme()) on = ok = false; if (on && !ok && (h.rapide || !(this.le > 0 || this.rates > 0 || f.plongee && f.plongee() !== undefined))) on = false; /* ouvert, il ne se montre que si plonger est utile ou vient de rater : sauter près d'un ennemi ne demande rien */
     if (on) { f.centre(a); const L = a.distanceTo(j.cam.position); a.project(j.cam); if (a.z > 1) on = ok = false; else { const x = clamp(a.x, -.86, .86), y = clamp(a.y, -.7, .7), s = clamp((f.r + .8) / (L * Math.tan(j.cam.fov * Math.PI / 360)) * W.h * .5, 24, 70) / 40, X = ((x * .5 + .5) * W.w).toFixed(0), Y = (.5 - y * .5) * W.h; this.v.style.transform = `translate(${X}px,${Y.toFixed(0)}px) scale(${s.toFixed(2)})`; this.x.style.transform = `translate(${X}px,${(Y + 46 * s + 4).toFixed(0)}px) translate(-50%,0)`; } }
     const ch = ok && h.et === 'pique', k = on ? ch ? this.or || this.plein ? 'on ok or' : 'on ok chu' : ok ? 'on ok' : 'on' : ''; if (ch) this.an.setAttribute('r', (16 + clamp(this.reste() - OR, 0, 1) * 70).toFixed(1)); if (k !== this.k) { this.k = k; this.v.setAttribute('class', k); if (ok && h.et !== 'pique' && j.tps - this.tS > .8) { this.tS = j.tps; j.snd.pret(); j.vib(10, .25); } } this.seul = on;
     const t = ch ? this.nP < 3 && !this.lac ? this.or ? 'Lâche !' : 'Tiens…' : '' : on ? ok ? this.apprend() ? 'Tiens !' : '' : h.moV > 0 && h.dMot === this.mot ? '' : this.mot : ''; /* jamais le même mot deux fois */ if (t !== this.tx) { this.tx = t; if (t) this.x.textContent = t; this.x.style.opacity = t ? 1 : 0; this.x.style.color = ch && this.or ? '#ffb52e' : ok ? '#19dcc9' : '#fff8ea'; }
