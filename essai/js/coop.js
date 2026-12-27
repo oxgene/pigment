@@ -1,10 +1,10 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=2c5b6879';
-import { sol, LIEUX, ART } from './world.js?v=2c5b6879';
-import { TYPES } from './foes.js?v=2c5b6879';
-import { Heros } from './hero.js?v=2c5b6879';
-import { LAMES } from './objets.js?v=2c5b6879';
-import { geoLame } from './progres.js?v=2c5b6879';
-import { Salle } from './salle.js?v=2c5b6879';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=0917f407';
+import { sol, LIEUX, ART } from './world.js?v=0917f407';
+import { TYPES } from './foes.js?v=0917f407';
+import { Heros } from './hero.js?v=0917f407';
+import { LAMES } from './objets.js?v=0917f407';
+import { geoLame } from './progres.js?v=0917f407';
+import { Salle } from './salle.js?v=0917f407';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
 const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos)$/;
@@ -79,7 +79,7 @@ export class Coop {
   ids(f) { for (const k in TYPES) if (TYPES[k] === f.constructor) return k; return ''; }
   arme(f) { // chaque ennemi passe par ici une fois : ses coups savent qui les donne
     if (f.cpW) return; f.cpW = 1; const me = this, j = this.j, co = f.coup, et = f.etourdit, tr = f.tremplin, sa = f.saigne; const mo = f.meurt; f.meurt = function () { if (j.meneur && f.cid && !f.mort) { me.morts.push([f.cid, me.T]); me.idM.delete(f.cid); } return mo.call(f); };
-    f.coup = function (d, dir, fort, perce) { if (f.mort) return; if (!me.lie || f.local) return co.call(f, d, dir, fort, perce); if (j.meneur) { if (!me.qui) f.cpM0 = (f.cpM0 || 0) + d; return co.call(f, d, dir, fort, perce); } const po = j.poids, ro = j.romp; f.cpN = me.dis('c', [f.cid, r1(d), r2(dir.x), r2(dir.y), r2(dir.z), fort ? 1 : 0, perce ? 1 : 0, f.tre > 0 ? 1 : 0, po || 1, ro || 1]); f.cpT = me.T; me.stat.coups++; return co.call(f, d, dir, fort, perce); };
+    f.coup = function (d, dir, fort, perce) { if (f.mort) return; if (!me.lie || f.local) return co.call(f, d, dir, fort, perce); if (j.meneur) { if (!me.qui) f.cpM0 = (f.cpM0 || 0) + d; return co.call(f, d, dir, fort, perce); } const po = j.poids, ro = j.romp; f.cpN = me.dis('c', [f.cid, r1(d), r2(dir.x), r2(dir.y), r2(dir.z), fort ? 1 : 0, perce ? 1 : 0, f.tre > 0 ? 1 : 0, po || 1, ro || 1, j.h.pqP ? 1 : 0]); f.cpT = me.T; me.stat.coups++; return co.call(f, d, dir, fort, perce); };
     f.etourdit = function (k) { if (me.lie && !j.meneur && !f.local) { f.cpN = me.dis('e', [f.cid, r2(k)]); f.cpT = me.T; } return et.call(f, k); };
     f.saigne = function (d) { if (f.mort) return; if (me.lie && !j.meneur && !f.local) { me.dis('s', [f.cid, r1(d)]); f.blanc = Math.max(f.blanc, .5); return; } return sa.call(f, d); };
     if (tr) f.tremplin = function () { const v = f.tre || 0; tr.call(f); if (me.lie && !j.meneur && f.tre > v + .5) me.dis('t', [f.cid]); };
@@ -120,12 +120,12 @@ export class Coop {
     if (p.h) this.lisH(p.h, p.t); this.lisF(p); if (p.w && !j.meneur) { this.lisM(p.w, age, p.k); }
   }
   liens(p) { const j = this.j; this.lie = true; this.linkT = this.T; this.file.length = 0; if (!this.f) { this.f = new Fantome(j); } this.neuf = true; this.salue = 0; this.tout(); if (j.prog && j.prog.cale) j.prog.cale(this.invite); }
-  lisF(p) { if (fini(p.k)) while (this.file.length && this.file[0][0] <= p.k) this.file.shift(); if (!Array.isArray(p.f)) return; for (const q of p.f) { if (!(q[0] > this.recu)) continue; this.recu = q[0]; this.commun++; try { this.fait(q[1], q[2], p); } catch (e) { if (!this.err) { this.err = e; console.error(e); } } finally { this.commun--; } } }
+  lisF(p) { if (fini(p.k)) while (this.file.length && this.file[0][0] <= p.k) this.file.shift(); if (!Array.isArray(p.f)) return; for (const q of p.f) { if (!(q[0] > this.recu)) continue; this.recu = q[0]; /* l'autre est encore dans la contrée d'avant, ou déjà dans celle d'après : ses fleurs, ses ennemis et sa peinture ne sont pas d'ici. Seules passent les valeurs du récit. */ const y = q[1], ici = p.r === REG, d = ici || y !== 'V' ? q[2] : q[2].filter(v => String(v[0]).startsWith('k:')); if (!ici && (y === 'v' ? !String(d[0]).startsWith('k:') : !'VxnLga'.includes(y))) continue; this.commun++; try { this.fait(y, d, p); } catch (e) { if (!this.err) { this.err = e; console.error(e); } } finally { this.commun--; } } }
   foe(id) { const f = this.idM.get(id); return f && !f.mort ? f : null; }
   avec(fn, p) { this.qui = 1; try { return this.muet(fn, p); } finally { this.qui = 0; } }
   fait(y, d) {
     const j = this.j, h = this.h, g = this.f && this.f.h;
-    if (y === 'c') { this.stat.recus++; const f = this.foe(d[0]); if (!f || !j.meneur || !d.slice(1, 10).every(fini)) return; f.cpM1 = (f.cpM1 || 0) + d[1]; j.poids = d[8]; j.romp = d[9]; if (d[7]) f.tre = Math.max(f.tre || 0, .05); this.avec(() => f.coup(d[1], c.set(d[2], d[3], d[4]).clone(), !!d[5], !!d[6]), f.pos); j.poids = j.romp = 1; }
+    if (y === 'c') { this.stat.recus++; const f = this.foe(d[0]); if (!f || !j.meneur || !d.slice(1, 10).every(fini)) return; f.cpM1 = (f.cpM1 || 0) + d[1]; j.poids = d[8]; j.romp = d[9]; if (d[7]) f.tre = Math.max(f.tre || 0, .05); const pq = j.h.pqP; j.h.pqP = d[10] ? 1 : 0; this.avec(() => f.coup(d[1], c.set(d[2], d[3], d[4]).clone(), !!d[5], !!d[6]), f.pos); j.h.pqP = pq; j.poids = j.romp = 1; }
     else if (y === 'e') { const f = this.foe(d[0]); if (f && j.meneur) this.avec(() => f.etourdit(+d[1] || 0), f.pos); }
     else if (y === 's') { const f = this.foe(d[0]); if (f && j.meneur) { f.cpM1 = (f.cpM1 || 0) + d[1]; this.avec(() => f.saigne(+d[1] || 0), f.pos); } }
     else if (y === 't') { const f = this.foe(d[0]); if (f && j.meneur) { f.tre = 2; f.nu = Math.max(f.nu || 0, 2); f.eqS = 0; } }
@@ -217,7 +217,7 @@ export class Coop {
   tombe() { const j = this.j, h = this.h, g = this.present ? this.f.h : null; if (h.aterre > 0) return true; if (g && !(g.et === 'mort')) { h.aterre = 25; h.rel = 0; h.et = 'mort'; j.texte('À terre. Rampe vers ton ami', 2.6); j.vib(120, 1); return true; } if (g || this.dg <= 0) return false; this.dg--; h.aterre = 1.6; h.rel = 0; this.dogT = 1.4; return true; }
   finTerre() { const h = this.h; if (!(h.aterre > 0)) return; h.rel = 0; if (this.dg > 0 && !this.present) { h.aterre = 1.6; this.dg--; this.dogT = 1.4; } else { h.aterre = 0; this.dogT = 0; this.j.mort(); } }
   releve(t) { const j = this.j, h = this.h; h.aterre = 0; h.rel = 0; h.hp = Math.max(1, Math.round(h.max * .45)); h.ral = 0; h.et = 'air'; h.surSol = false; h.sup = null; h.vel.set(0, 9, 0); h.vol = h.volMax; h.inv = 2.6; j.rouge = 0; a.copy(h.pos).y += 1; j.fx.gerbe(a, [0xffb52e, 0xffffff, 0xff2f86], 46, 12); j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 13, 0xffb52e, .8); j.snd.parfait(); j.vib(60, .8); j.texte(t, 2); this.dis('R', [1]); if (this.present) j.evt('releve', h); }
-  terre(dt) { const h = this.h, j = this.j; if (!(h.aterre > 0)) return; if (h.et !== 'mort') { h.aterre = 0; return; } if (this.dogT > 0) { if ((this.dogT -= dt) <= 0) { this.releve('Dogu te relève'); j.primo('Debout. Je ne pourrai pas le refaire avant la prochaine source.'); } return; } h.aterre -= dt; const g = this.present ? this.f.h : null; if (h.aterre <= 0 || !g || g.et === 'mort') { if (!g) return this.finTerre(); h.aterre = 0; j.mort(); } }
+  terre(dt) { const h = this.h, j = this.j; if (!(h.aterre > 0)) return; if (h.et !== 'mort') { h.aterre = 0; return; } if (this.dogT > 0) { if ((this.dogT -= dt) <= 0) { this.releve('Dogu te relève'); j.primo('Debout. Je ne pourrai pas le refaire avant la prochaine source.'); } return; } if (!j.cine) h.aterre -= dt; const g = this.present ? this.f.h : null; if (h.aterre <= 0 || !g || g.et === 'mort') { if (!g) return this.finTerre(); h.aterre = 0; j.mort(); } }
 
   lisH(s, t) { if (!s.slice(0, 7).every(fini)) return; const l = this.ech; if (l.length && t <= l[l.length - 1].t) return; l.push({ t, s }); while (l.length > 24) l.shift(); this.f.s = s; }
   place(s, o) { const m = s[21] ? this.mobs()[s[21] - 1] : null; if (m) return o.set(s[22], s[23], s[24]).applyMatrix4(m.mat); return o.set(s[0], s[1], s[2]); }

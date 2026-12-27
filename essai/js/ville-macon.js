@@ -1,4 +1,4 @@
-import { THREE, V3, M4, TAU, clamp, lerp, sst, petale, peint } from './core.js?v=2c5b6879';
+import { THREE, V3, M4, TAU, clamp, lerp, sst, petale, peint } from './core.js?v=0917f407';
 export const N = 0x1d1519, N2 = 0x2b1a1e, BOIS = 0x3a1f1e, R = 0xb30f22, R2 = 0x7d0c1b, IV = 0xf0e4cf, OR = 0xe0a13c, FEU = 0xff7a2c, PAP = 0xffb768, BL = 0xffffff, TUI = 0x241c26;
 const cc = new THREE.Color(), cols = new Map(), col = h => { let c = cols.get(h); if (!c) { cc.set(h); cols.set(h, c = [cc.r, cc.g, cc.b]); } return c; };
 const u = V3(), v = V3(), n = V3(), PA = [280, 48]; // côté des morceaux
@@ -35,7 +35,7 @@ export const matVille = () => peint(new THREE.MeshLambertMaterial({ vertexColors
   brut: 1, frag: `vec3 v0=diffuseColor.rgb; float lu=dot(v0,vec3(.3,.5,.2)), hau=smoothstep(.45,.8,wN.y), gn=smoothstep(70.,14.,cd); float fil=vn(vec2((vWp.x+vWp.z)*1.1,vWp.y*9.))*.6+vn(vec2((vWp.x-vWp.z)*7.,vWp.y*.7))*.4;
     v0*=mix(1.,.62+.75*fil,gn*step(lu,.45)); float feu=smoothstep(.60,.72,fb(vWp.xz*.16+7.)+gr*.4)*hau; vec3 viv=mix(v0,vec3(.72,.035,.045),feu*.8*step(lu,.6));
     vec3 pas=mix(vec3(lu*.9+.012),v0,.28); pas=mix(pas,vec3(.88,.85,.83),hau*smoothstep(.22,.5,fb(vWp.xz*.13+2.)+gr*.3+.12)*.92); pas=mix(pas,vec3(.60,.57,.58),smoothstep(.66,.8,fb(vec2(vWp.x+vWp.z,vWp.y*.6)*.21))*.32); diffuseColor.rgb=mix(pas,viv,M);`,
-  fin: 'if(vColor.a>.02){ float bat=.86+.14*sin(uT*2.3+floor(vWp.x*.4)*1.7+floor(vWp.z*.4)*2.9); outgoingLight=mix(outgoingLight,vColor.rgb*(1.05+.5*bat),clamp(vColor.a*M,0.,1.)); }', rim: '.10,.03,.05'
+  fin: 'if(vColor.a>.02){ float bat=.86+.14*sin(uT*2.3+floor(vWp.x*.4)*1.7+floor(vWp.z*.4)*2.9); outgoingLight=mix(outgoingLight,vColor.rgb*(1.05+.5*bat),clamp(vColor.a*M,0.,1.)); } else if(uNuit>.02&&cd>40.&&abs(wN.y)<.25&&max(v0.r,max(v0.g,v0.b))<.2){ vec2 fp=vec2((vWp.x*abs(wN.z)+vWp.z*abs(wN.x))/3.4,vWp.y/3.1), fi=floor(fp), ff=fract(fp)-.5; float hw=h21(fi+floor(wN.xz*2.+.5)*5.); float al=smoothstep(hw,hw+.12,uNuit*1.13)*step(.42,hw)*smoothstep(44.,72.,cd)*(.8+.2*sin(uT*1.3+hw*60.)); float vi=step(abs(ff.x),.33)*step(abs(ff.y+.05),.24)*(1.-.75*step(abs(abs(ff.x)-.11),.02)), la=smoothstep(.17,.11,length(vec2(ff.x-.5+step(ff.x,0.),ff.y-.33)*vec2(1.1,1.)))*step(.7,hw); outgoingLight+=(vec3(1.,.50,.17)*vi*1.05+vec3(1.,.22,.07)*la*1.3)*al; }', rim: '.10,.03,.05'
 });
 const geos = {}; const G = (k, f) => geos[k] || (geos[k] = f().toNonIndexed ? (g => g.index ? g.toNonIndexed() : g)(f()) : f());
 const tour = (pts, s) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), s);

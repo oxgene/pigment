@@ -1,7 +1,7 @@
-import { REG, V3, clamp } from './core.js?v=2c5b6879';
-import { TYPES } from './foes.js?v=2c5b6879';
-import * as O from './objets.js?v=2c5b6879';
-import { nouvelle } from './noyau-fin.js?v=2c5b6879';
+import { REG, V3, clamp } from './core.js?v=0917f407';
+import { TYPES } from './foes.js?v=0917f407';
+import * as O from './objets.js?v=0917f407';
+import { nouvelle } from './noyau-fin.js?v=0917f407';
 const a = V3(), $ = i => document.getElementById(i), PLEIN = 15; // jamais plus de quinze talents sur vingt-cinq dans une Nouvelle nuit
 const E = '#14111c', p = (x, y, r, L, W, c) => `<path d="M0 0C-.62-.3-.62-.82 0-1C.62-.82.62-.3 0 0Z" transform="translate(${x} ${y})rotate(${r})scale(${W} ${L})" fill="${c}"/>`;
 const dv = l => `<svg viewBox="-60 -30 120 60" aria-hidden="true">${l}</svg>`, oeil = (x, y, k, c = '#fff8ea') => p(x, y, 0, 30 * k, 26 * k, c) + p(x - 4 * k, y - 8 * k, -20, 8 * k, 4 * k, E) + p(x + 4 * k, y - 8 * k, 20, 8 * k, 4 * k, E);
@@ -38,7 +38,7 @@ export class Serment {
   recu(k) { const j = this.j, h = j.h; if (this.id !== 'fil' || typeof k !== 'number' || !isFinite(k) || h.et === 'mort') return; if (k < 0) { h.soigne(Math.min(20, -k)); j.fx.gerbe(a.copy(h.pos).setY(h.pos.y + 1), [0x19dcc9, 0xffffff], 18, 6, { g: -3 }); j.texte('Sa gorgée te soigne', 1.2); return; } h.hp = Math.min(h.hp, Math.max(.5, h.hp - k)); j.rouge = Math.max(j.rouge, .6); j.vib(35, .5); j.fx.gerbe(a.copy(h.pos).setY(h.pos.y + 1), [0xff2f86, 0x3f63ff], 10, 6); }
   foule() {
     const j = this.j; let n = 0; for (const f of j.foes) if (!f.mort) n++; for (const f of [...j.foes]) {
-      if (f.jumO) { if (!f.mort && f.jumO.mort && f.jumO.hp > 0) f.fini(); continue; } if (f.smV) continue; f.smV = 1; if (!j.meneur || f.mort || f.boss || f.titre || f.nom || f.gene || f.leger || f.local || f.distant || n > 13) continue; let k = ''; for (const q in TYPES) if (TYPES[q] === f.constructor) k = q; if (!k || SEULS.has(k)) continue;
+      if (f.jumO) { if (!f.mort && f.jumO.mort && f.jumO.hp > 0) { f.rentre = f.jumO.rentre; f.fini(); } continue; } if (f.smV) continue; f.smV = 1; if (!j.meneur || f.mort || f.boss || f.titre || f.nom || f.gene || f.leger || f.local || f.distant || n > 13) continue; let k = ''; for (const q in TYPES) if (TYPES[q] === f.constructor) k = q; if (!k || SEULS.has(k)) continue;
       f.hp *= .5; f.max *= .5; f.xp *= .6; const g = new TYPES[k](j, f.pos.x + 2.2, f.pos.z + 1.6, f.camp); g.smV = 1; g.jumO = f; g.hp = f.hp; g.max = f.max; g.xp = f.xp; g.nuit = f.nuit; g.ombreN = f.ombreN; j.foes.push(g); n++; if (f.camp && Array.isArray(f.camp.l) && f.camp.l.includes(f)) f.camp.l.push(g); }
   }
   evt(n, x) {

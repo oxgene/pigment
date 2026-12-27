@@ -1,18 +1,19 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL } from './core.js?v=2c5b6879';
-import { TYPES } from './foes.js?v=2c5b6879';
-import { vif } from './hero.js?v=2c5b6879';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL } from './core.js?v=0917f407';
+import { TYPES } from './foes.js?v=0917f407';
+import { vif } from './hero.js?v=0917f407';
 export const Etre = Object.getPrototypeOf(TYPES.masque), OR = 0xffb52e, ROUGE = 0xff1f3d, NOIR = 0x11131a, IVOIRE = 0xf8f0dc, TURQ = 0x12c4b4, JAUNE = 0xffb01f;
 export const COUL = [0xffb52e, 0x19dcc9, 0xff5a3c];
 export const bx = (w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c });
 export const pet = (L, W, ga, s, x, y, z, rx, ry, rz, c) => ({ g: petale(L, W, ga, s), m: M4(x, y, z, rx, ry, rz), c });
 export const tour = (pts, n, c, m, cf) => ({ g: new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n), c, m, cf });
 export const tube = (pts, r, c, seg = 10, n = 5) => ({ g: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), seg, r, n), c });
-let matD; export const matDecor = () => matD || (matD = vif({}, { fixe: 1, rim: '.42,.30,.10' }));
+let matD; export const matDecor = () => matD || (matD = vif({}, { fixe: 1, rim: '.42,.30,.10', fin: 'outgoingLight+=vec3(1.,.50,.12)*uNuit*smoothstep(.35,.62,vColor.r-vColor.b)*(1.1+.25*sin(uT*1.7+floor(vWp.x*.2)*2.1+floor(vWp.z*.2)));' }));
 const a = V3(), b = V3(), c = V3(), M = new THREE.Matrix4();
+import { SIGNE } from './signe-sol.js?v=0917f407';
 export class Marques {
   constructor(scene) {
-    const mat = () => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() }, uD: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'varying vec2 v; uniform float uK,uD; uniform vec3 uC; void main(){ float a; if(uD>.5){ float r=length(v-.5)*2.; if(r>1.) discard; a=smoothstep(.90,.97,r)+.20+.45*smoothstep(uK,uK-.03,r); } else { float e=abs(v.x-.5)*2.; a=smoothstep(.80,.95,e)+.14+.5*step(v.y,uK); a*=smoothstep(0.,.04,v.y)*smoothstep(1.,.9,v.y); } gl_FragColor=vec4(uC,min(a,.92));\n#include <colorspace_fragment>\n}' });
+    const mat = () => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() }, uD: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v, s; void main(){ v=uv; s=vec2(length(modelMatrix[0].xyz),length(modelMatrix[2].xyz)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec2 v, s; uniform float uK,uD; uniform vec3 uC; ' + SIGNE + ' void main(){ if(uD>.5){ float r=length(v-.5)*2.; if(r>1.) discard; gl_FragColor=signeSol(uC,(1.-r)*s.x*.5,r,uK,s.x*.5,s.x*.5); } else { gl_FragColor=signeSol(uC,(.5-abs(v.x-.5))*s.x,v.y,uK,s.y,s.x*.5); gl_FragColor.a*=smoothstep(0.,.04,v.y)*smoothstep(1.,.9,v.y); }\n#include <colorspace_fragment>\n}' });
     const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); this.l = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(g, mat()); m.visible = false; m.renderOrder = 8; m.frustumCulled = false; scene.add(m); return { m, t: 0, T: 1 }; });
   }
   prend(T, col, disque) { const e = this.l.find(q => q.t <= 0) || this.l[0]; e.t = e.T = T; e.m.material.uniforms.uC.value.set(col); e.m.material.uniforms.uD.value = disque ? 1 : 0; e.m.visible = true; return e; }

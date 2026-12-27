@@ -1,6 +1,6 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, GLSL } from './core.js?v=2c5b6879';
-import { sol, LIEUX } from './world.js?v=2c5b6879';
-import { vif } from './hero.js?v=2c5b6879';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, GLSL } from './core.js?v=0917f407';
+import { sol, LIEUX } from './world.js?v=0917f407';
+import { vif } from './hero.js?v=0917f407';
 const a = V3(), b = V3(), T = 12, BAS = 4, HAUT = 21;
 const ROUGE = 0xe0182f, IV = 0xfff3e0;
 const MOTS = [
@@ -45,7 +45,7 @@ export class Maree {
     const j = this.j, M = this.S.mar, t = Math.ceil(this.tp / T), r = M.t; this.et = 'fin'; this.tb = false; this.te = 0; j.ralenti = 1.4; j.snd.source(); const bon = !r || t < r, n = Math.min(t, r || 99);
     for (let i = 0; i < 4; i++) j.fx.onde(this.pos.x, this.pos.y - i, this.pos.z, 26 + i * 16, i % 2 ? 0xffb52e : ROUGE, 1.2 + i * .2);
     j.texte(`${r && bon ? 'Record ! ' : ''}Rattrapé en ${t} marée${t > 1 ? 's' : ''}. ${n > 2 ? `Et en ${n - 1} ?` : bon ? 'Le vent te doit des excuses' : `Ton record est ${n}`}`, 6); j.refaire(() => { this.part(); j.texte('Il repart !', 1.5); });
-    if (!r) { j.gagne(40); if ((this.S.a2 || {}).rieur === 2) { j.dit('Écoute. Au bout de la ficelle, quelqu’un rit. Le tien, celui que tu as laissé vivre.', 5.5); j.dit('Alors je peux me souvenir de lui en entier.', 5, 'Oriane'); } else { j.dit('Je l’ai. Il n’y a plus personne au bout de la ficelle.', 5, 'Oriane'); j.dit('C’est moi qui ai appelé le Blanc. Pas pour lui. Pour moi.', 5.5, 'Oriane'); } j.dit('Le Blanc redescend. Touche encore le cerf-volant, si tu veux le refaire courir.', 5); } else j.gagne(bon ? 20 : 8);
+    if (!r) { j.gagne(40); if ((this.S.a2 || {}).rieur === 2) { j.dit('Écoute. Au bout de la ficelle, quelqu’un rit. Le tien, celui que tu as laissé vivre.', 5.5); j.dit('Alors je peux me souvenir de lui en entier.', 5, 'Oriane'); } else { j.dit('Je l’ai. Il n’y a plus personne au bout de la ficelle.', 5, 'Oriane'); j.dit('C’est moi qui ai appelé le Blanc. Pas pour lui. Pour moi.', 5.5, 'Oriane'); } j.dit('C’est la moitié bleue. La rouge s’est envolée ce jour-là. Regarde tes ailes.', 5.5); j.dit('Le Blanc redescend. Touche encore le cerf-volant, si tu veux le refaire courir.', 5); } else j.gagne(bon ? 20 : 8);
     if (bon) M.t = t; j.vu.sauve();
   }
   maj(dt) {

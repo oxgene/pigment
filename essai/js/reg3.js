@@ -34,6 +34,7 @@ export default {
     { id: 'e_coffre2', type: 'coffre', x: 348, z: -128, cap: 4, nom: 'Derrière le peigne', butin: 1 },
     { id: 'e_coffre3', type: 'coffre', x: -100, z: -322, cap: .6, nom: 'Sous les ruches', butin: 2 }
   ],
+  nuitC: { hz: 'vec3(.012,.070,.118)+vec3(.70,.36,.10)*.34*exp(-abs(d.y+.02)*15.)+vec3(.30,.20,.10)*pow(s,5.)', gris: 'vec3(.46,.62,.74)', fort: '.80', peint: 'c*vec3(1.42,1.36,1.20)+c*c*1.1', brume: 'vec3(.46,.62,.66)', dose: '.45' },
   teinte: {
     horizon: ['vec3(.62,.71,.68)', 'vec3(.98,.72,.32)', 'vec3(1.,.84,.50)'], // Blanc (nacre froide), vivant, côté soleil : l'or vient de la lumière
     haut: 'mix(vec3(.10,.30,.36),vec3(.010,.13,.17),uVie*.7+.25)', nuage: 'mix(vec3(.94,.92,.84),vec3(1.,.90,.66),uVie)',
@@ -56,7 +57,7 @@ export default {
   VOIX: [
     [['Trois tours, et elles suivent. C’est Émile qui avait trouvé.', 4.6, 'Oriane'], ['Ces bancs ? Des pêcheurs. Sûrement des pêcheurs.', 4, 'Dogu']],
     [['Il en ramenait une dans un bocal. Je l’ouvrais quand il dormait.', 5, 'Oriane'], ['Je n’ai jamais vu de bocal, ici.', 3.4, 'Dogu']],
-    [['Je ne suis jamais monté si haut.', 3, 'Dogu'], ['Attention à la marche, à gauche.', 3, 'Dogu']]
+    [['Je ne suis jamais monté si haut. Émile me gardait dans sa poche.', 4.4, 'Dogu'], ['Attention à la marche, à gauche.', 3, 'Dogu']]
   ],
   voix: [[], [], []],
   courants: [[[-88, 76, 236], [-40, 92, 196], [50, 108, 158], [130, 118, 112], [190, 124, 66], [228, 114, 36]], [[232, 116, -6], [196, 138, -70], [110, 152, -140], [0, 160, -190], [-110, 158, -190], [-190, 152, -168], [-224, 146, -156]], [[-222, 146, -132], [-190, 140, -70], [-150, 112, -20], [-96, 78, 10], [-40, 50, 8]]],

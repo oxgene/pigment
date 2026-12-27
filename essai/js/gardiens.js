@@ -1,11 +1,12 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=2c5b6879';
-import { sol, ART } from './world.js?v=2c5b6879';
-import { Etre, TYPES } from './foes.js?v=2c5b6879';
-import { bx, pt, visage } from './lieux.js?v=2c5b6879';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=0917f407';
+import { sol, ART } from './world.js?v=0917f407';
+import { Etre, TYPES } from './foes.js?v=0917f407';
+import { bx, pt, visage } from './lieux.js?v=0917f407';
+import { SIGNE } from './signe-sol.js?v=0917f407';
 const a = V3(), b = V3(), NO = 0x120f1c, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, ROUGE = 0xff1f4b;
 const G = {}, une = (k, f) => G[k] || (G[k] = f());
 
-export const mZ = () => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() }, uB: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float uK,uB; uniform vec3 uC; void main(){ float r=uB>.5?max(abs(v.x),abs(v.y)):length(v); if(r>1.) discard; float q=uB>.5?v.y*.5+.5:r; float bord=uB>.5?smoothstep(.86,.93,abs(v.x)):smoothstep(.90,.95,r); float f=step(q,uK)*.34+.10; gl_FragColor=vec4(mix(uC,vec3(1.),bord*.35),max(f,bord*.9));\n#include <colorspace_fragment>\n}' });
+export const mZ = () => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() }, uB: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v, s; void main(){ v=position.xz; s=vec2(length(modelMatrix[0].xyz),length(modelMatrix[2].xyz)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v, s; uniform float uK,uB; uniform vec3 uC; ' + SIGNE + ' void main(){ bool b=uB>.5; float r=length(v); if(!b&&r>1.) discard; vec2 d=(1.-abs(v))*s; gl_FragColor=signeSol(uC,b?min(d.x,d.y):(1.-r)*s.x,b?v.y*.5+.5:r,uK,b?2.*s.y:s.x,min(s.x,s.y));\n#include <colorspace_fragment>\n}' });
 export class Plaine extends Etre {
   static champs = ['att', 'zx', 'zz', 'ph'];
   constructor(j, x, z, c, o, A) { super(j, x, z, { ...o, camp: c }); this.A = A; this.att = -1; this.zx = this.zz = 0; this.ph = 1; this.lourd = !!o.lourd; this.boss = !!o.boss; this.pa = o.pa || [.7, 1.4]; this.te = o.te || .9; this.bati(); }
@@ -150,12 +151,12 @@ class Ermite extends Plaine {
 }
 class Passeur extends Plaine {
   constructor(j, x, z, c) { super(j, x, z, c, { hp: 800, r: 2, hy: 3.4, xp: 34, lourd: true, boss: true, te: 1.8, pa: [.7, 1.2] }, [
-    { t: 1, max: 14, onde: 14, d: .8, r: 1.6, go: f => f.choc(f.pos.x, f.pos.z, 14) },
-    { or: 1, t: .8, max: 8, L: 7.5, l: 2.2, haut: 5, d: .22, r: 1.5, go: f => f.choc(f.pos.x + Math.sin(f.yaw) * 5, f.pos.z + Math.cos(f.yaw) * 5, 5, OR) },
+    { t: 1, max: 14, onde: 14, d: .8, r: 1.6, go: f => f.choc(f.pos.x, f.pos.z, 14), suite: { 1: { n: 1, a: 1, t: .72 }, 2: { n: 1, a: 1, t: .64 } } }, // le souffle se saute, puis les battants claquent : or, à parer
+    { or: 1, t: .8, max: 8, L: 7.5, l: 2.2, haut: 5, d: .22, r: 1.5, go: f => { f.choc(f.pos.x + Math.sin(f.yaw) * 5, f.pos.z + Math.cos(f.yaw) * 5, 5, OR); if (f.nS && !f.dit2 && f.dh < 16) { f.dit2 = 1; f.j.texte('Il claque encore', 1); } }, suite: { 2: { n: 1, a: 1, t: .52 } } },
     { t: .95, min: 6, max: 26, loin: 1, R: 4.5, haut: 5, d: .3, r: 1.4, go: f => { f.choc(f.zx, f.zz, 5); f.tou = true; const h = f.j.h; if (Math.hypot(h.pos.x - f.zx, h.pos.z - f.zz) < 4.4 && h.pos.y - sol(f.zx, f.zz) < 5) h.blesse(1, f.pos); } }]); this.titre = 'Le Passeur'; this.centre = haute(6); }
   bati() { this.d = [-1, 1].map(s => { const q = new THREE.Group(); q.position.set(s * 2.1, 0, 0); this.g.add(q); this.m(une('pa' + s, () => merge([bx(-s * 1, 3.4, 0, 2, 6.4, .7, NO), bx(-s * 1, 6.8, 0, 2.2, .7, 1, GR, 0, 0, s * .12), bx(-s * 1, .2, 0, 2.3, .5, 1.3, GR), ...[0, 1, 2, 3].map(i => pt(2.2, .4, .05, -s * 1, 1 + i * 1.3, .42, 0, 0, s * (.5 - i * .12), i % 2 ? RO : IV, 6)), pt(3.4, .7, .2, s * .1, 5.6, 0, 0, 0, -s * .8, RO, 7)])), q, .05); return q; }); this.m(une('pac', () => merge([{ g: new THREE.SphereGeometry(.95, 12, 9), m: M4(0, 3.4, -.1), c: 0xff2a44 }, ...[0, 1, 2, 3, 4, 5].map(i => pt(1.5, .4, .3, 0, 3.4, 0, .4, 0, i * TAU / 6, i % 2 ? OR : IV, 6))]))); this.o = 0; }
   garde(dir, f, p) { return !p && this.o < .5; }
   marche(dt) { this.yaw = dampA(this.yaw, this.av, 2.4, dt); this.avance(this.dh > 7 ? 3.6 : 0); }
-  figure(dt) { if (ART && this.rs === undefined) this.rs = ART.pres(this.pos.x, this.pos.z).s; const bat = ART ? Math.abs(ART.phase(this.rs) - 12) < 26 : Math.sin(this.t * 1.15) > .55; const o = this.et === 'sonne' || this.et === 'repos' || this.et === 'va' && bat; this.o = damp(this.o, o ? 1 : 0, 7, dt); this.d.forEach((q, i) => q.rotation.y = (i ? 1 : -1) * this.o * 1.5); }
+  figure(dt) { if (ART && this.rs === undefined) this.rs = ART.pres(this.pos.x, this.pos.z).s; const bat = ART ? Math.abs(ART.phase(this.rs) - 12) < 22 : Math.sin(this.t * 1.15) > .7; const o = this.et === 'sonne' || this.et === 'repos' || this.et === 'va' && bat; this.o = damp(this.o, o ? 1 : 0, 7, dt); this.d.forEach((q, i) => q.rotation.y = (i ? 1 : -1) * this.o * 1.5); }
 }
 Object.assign(TYPES, { ecorce: Ecorce, guetteur: Guetteur, nuee: Nuee, belier: Belier, veilleuse: Veilleuse, sangsue: Sangsue, battant: Battant, dent: Dent, heron: Heron, faucheur: Faucheur, ermite: Ermite, passeur: Passeur });

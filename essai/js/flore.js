@@ -1,4 +1,4 @@
-import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=2c5b6879';
+import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=0917f407';
 const ART2 = REG === 2, TE = CT ? CT.teinte : {};
 const TETE = `#include <packing>
 attribute vec4 aI; uniform float uR; uniform sampler2D uOmb; uniform mat4 uOmbM; varying vec3 vW, vC;
@@ -9,7 +9,7 @@ float rafale(vec2 p){ return smoothstep(.42,.68,fb(p*.045-vec2(uT*.42,uT*.27)));
 `;
 const CORPS = `vec2 c=uCam.xz-vec2(viewMatrix[0][2],viewMatrix[2][2])*uR*.38; vec2 p=c+mod(aI.xy-c+uR*.5,uR)-uR*.5; float D=distance(p,c), dc=distance(p,uCam.xz), h=hg(p), hx=hg(p+vec2(1.6,0.))-h, hz=hg(p+vec2(0.,1.6))-h; vec3 n=normalize(vec3(-hx,1.6,-hz)); vec2 mm=mk2(p); float E=eclot(mm.y,aI.w), M=min(E,1.);
  float s=smoothstep(uR*.5,uR*.37,D)*smoothstep(1.,3.,h)*smoothstep(.76,.86,n.y)${ART2 ? '*step(texture2D(uHgt,wuv(p)).g,.02)' : ''};
- float ra=rafale(p); vec2 ve=vec2(.8,.5)*(.10+.42*ra+.07*sin(uT*3.3+aI.z*5.+p.x*.4)); vec2 e=p-uHero.xz; float ed=length(e), pu=smoothstep(1.9,.2,ed)*smoothstep(2.6,.5,abs(uHero.y-h)); ve+=e/max(ed,.1)*pu*1.5+vague(p)*1.6;`;
+ float ra=rafale(p); vec2 ve=vec2(.8,.5)*(.10+.42*ra+.07*sin(uT*3.3+aI.z*5.+p.x*.4)); vec2 e=p-uHero.xz; float ed=length(e), pu=smoothstep(1.9,.2,ed)*smoothstep(2.6,.5,abs(uHero.y-h)); ve+=e/max(ed,.1)*pu*1.5+vague(p)*1.6; h+=soul(p);`;
 const LUM = `float om=ombre(w+vec3(0.,.12,0.))*(1.-.45*nuee(p)); float lit=om*clamp(dot(n,uSun)*1.7,0.,1.); vec3 li=mix(vec3(.40,.43,.60),vec3(1.06,1.,.94),lit)*mix(1.,.34,uNuit); vec3 vu=normalize(w-uCam); float cj=pow(max(dot(vu,uSun),0.),4.)*om*(1.-uNuit*.8);`;
 const FRAG = GLSL + 'varying vec3 vW, vC; void main(){ gl_FragColor=vec4(brume(vC,vW),1.);\n#include <colorspace_fragment>\n}';
 export function touffe(scene, geo, nb, R, seed, corps) {
@@ -78,7 +78,7 @@ export function matArbre() {
   const H = 'attribute vec3 aC; attribute vec4 piv; varying vec4 vPl; varying float vGg;\n', m = peint(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), { brut: 1, vHead: H, fHead: 'varying vec4 vPl; varying float vGg;', vBegin: VARB, frag: `float fe=step(.5,vPl.x), ec=fb(vec2(vWp.x+vWp.z,vWp.y*.35)*2.6); vec3 bo=mix(vec3(.105,.095,.135),vec3(.035,.026,.075),M)*(.45+1.1*ec); vec3 pe=petCol(.27+.72*fract(vPl.w+vPl.z*.24)); pe*=.30+.85*vPl.y; pe=mix(pe,pe*vec3(.30,.22,.50),(smoothstep(.95,.985,vPl.x)+smoothstep(.68,.62,vPl.x))*.55); { float ne=abs(fb(vec2(vWp.x*1.3+vWp.y*.7,vWp.z*1.3-vWp.y*.5)*1.6)-.5); pe*=(.62+.75*ec)*(1.-.42*smoothstep(.028,.0,ne))*(1.-.42*uNuit); } vec3 pa=mix(vec3(.30,.27,.33),vec3(.62,.58,.60),vPl.z); diffuseColor.rgb=mix(bo,mix(pa,pe,vGg),fe);`, fin: `{ vec3 vd=(vWp-uCam)/max(cd,.001); outgoingLight+=diffuseColor.rgb*fe*vGg*(pow(max(dot(vd,uSun),0.),2.)*.75*(1.-uNuit)+uNuit*.26); }` });
   const p = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); p.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = GLSL + H + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VARB); }; p.customProgramCacheKey = () => 'ombreArbre'; m.prof = p; return m;
 }
-export function arbres(M, L) { const mat = matArbre(); M.semisA = new Semis(M.scene, L.map(([x, y, z, ry, rz, s]) => ({ x, z, m: M4(x, y, z, 0, ry, rz, s) })), geoArbre(4, true), geoArbre(4, false), mat, { pres: [58, 80, 110][M.q], prof: mat.prof, nA: 60 }); return M.semisA; }
+export function arbres(M, L) { const mat = matArbre(); M.semisA = new Semis(M.scene, L.map(([x, y, z, ry, rz, s]) => ({ x, z, m: M4(x, y, z, 0, ry, rz, s) })), geoArbre(4, true), geoArbre(4, false), mat, { pres: [58, 80, 110][M.q], loin: [430, 700, 1e9][M.q], prof: mat.prof, nA: 60 }); return M.semisA; }
 const libre = (M, x, z, r) => { for (const k of ['depart', 's1', 's2', 's3', 'arene', 'neko']) { const l = M.LIEUX[k]; if (Math.hypot(x - l[0], z - l[1]) < (k === 'arene' ? (REG === 1 ? 72 : 16) : r)) return false; } return true; };
 function points(M, n, seed, pmin, f) { const r = seeded(seed), v = V3(), L = []; for (let e = 0; L.length < n && e < n * 60; e++) { let x = (r() - .5) * 940, z = (r() - .5) * 940; if (M.ART) { const s = r() * M.ART.L, p = M.ART.a(s), o = (r() < .5 ? -1 : 1) * (13.5 + r() * Math.max(1, M.ART.l(s) - 13)); x = p.x - p.tz * o; z = p.z + p.tx * o; } const h = M.sol(x, z); if (h < 3.5 || !libre(M, x, z, 15)) continue; M.pente(x, z, v); if (v.y < pmin) continue; const g = f(x, z, h, v, r); if (g) L.push(...g); } return L; }
 function pierres(M) {

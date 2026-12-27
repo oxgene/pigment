@@ -16,6 +16,7 @@ export default {
   },
   soleil: [-.60, .40, -.62], lumiere: [0xffc4a4, 3.0], ambiance: [0xb8a6cc, 0x6a1424, 1.75],
   mer: true, arbres: false, rivieres: 0, brume: .92,
+  nuitC: { hz: 'vec3(.030,.012,.034)+vec3(.62,.085,.075)*.42*exp(-abs(d.y+.03)*8.)+vec3(.22,.06,.06)*pow(s,5.)', gris: 'vec3(.62,.44,.62)', fort: '.80', peint: 'c*vec3(1.5,1.22,1.22)+c*c*1.2', brume: 'vec3(.38,.065,.10)', dose: '.95*smoothstep(15.,40.,d)' },
   teinte: {
     horizon: ['vec3(.50,.45,.50)', 'vec3(.46,.07,.12)', 'vec3(1.,.42,.28)'],
     haut: 'mix(vec3(.10,.08,.13),vec3(.045,.006,.030),uVie*.8+.1)', nuage: 'vec3(.62,.16,.18)',
@@ -37,7 +38,7 @@ export default {
   ALERTES: ['Attends son coup. Esquive sans bouger, juste avant qu’il te touche.', 'Celui-là a deux rythmes. Regarde le bâton, pas lui.', 'Leur garde ne cède qu’à une parade.', 'Encore eux.'],
   VOIX: [
     [['Des guichets, à perte de vue. On faisait la queue pour quoi ?', 4], ['Pour être servi.', 3.5, 'Une voix']],
-    [['J’ai fait cette queue. Trois jours, avec un nom plié dans la main.', 5, 'Oriane'], ['Ne lis pas les registres.', 3.5]],
+    [['J’ai fait cette queue. Trois jours, avec un nom plié dans la main.', 5, 'Oriane'], ['Ne lis pas les registres. Pour oublier un fils, il faut un témoin. Une patte suffit.', 5.5]],
     [['Personne ne les a forcés. C’est affiché partout.', 4.5, 'Oriane'], ['Le palais a ouvert sa bouche.', 3.5]]
   ],
   MENTI: [['Trop facile.', 2.2, 'Oriane'], ['Ah. Je croyais que tu savais, pour celle-là.', 4]],

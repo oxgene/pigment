@@ -1,12 +1,12 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=2c5b6879';
-import { sol, ART, LIEUX } from './world.js?v=2c5b6879';
-import { vif } from './hero.js?v=2c5b6879';
-import { Rieur } from './rieur.js?v=2c5b6879';
-import { Bras } from './arteres-lieux.js?v=2c5b6879';
-import { Pouls } from './arteres-pouls.js?v=2c5b6879';
-import { Trouvailles } from './arteres-trouvailles.js?v=2c5b6879';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=0917f407';
+import { sol, ART, LIEUX } from './world.js?v=0917f407';
+import { vif } from './hero.js?v=0917f407';
+import { Rieur } from './rieur.js?v=0917f407';
+import { Bras } from './arteres-lieux.js?v=0917f407';
+import { Pouls } from './arteres-pouls.js?v=0917f407';
+import { Trouvailles } from './arteres-trouvailles.js?v=0917f407';
 const a = V3(), b = V3(), c = V3(), d1 = V3(), m4 = new THREE.Matrix4(), NOIR = 0x0c0710, ROUGE = 0xff2a44;
-const cal0 = (j, p) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < 30);
+const cal0 = (j, p, r = 30) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < r);
 const PAL = [['pigment pur', 40, 'Le pigment pur'], ['or', 45, 'L’or'], ['argent', 54, 'L’argent']];
 export class Arteres {
   constructor(j) {
@@ -62,12 +62,13 @@ export class Arteres {
   but(so) {
     const j = this.j, h = j.h, R = this.r; if (R.et === 'combat' || R.et === 'genou') return R.but();
     const l = j.sources.filter(s => s.et !== 'libre'); if (!l.length && this.ch >= 0) return { p: this.pt(Math.min(ART.L, this.s + 62), 0, 6), y: 3, t: `Descente ${this.ch.toFixed(0)} s`, d: ART.L - this.s };
-    const b = l.length ? l.map(s => [s, this.route(s.pos)]).sort((x, y) => x[1].d - y[1].d)[0] : [{ pos: R.F, nom: 'Le Rieur' }, this.route(this.pt(ART.L - 60, 0, 0))]; if (h.pos.distanceTo(b[0].pos) < 75) return { p: b[0].pos, y: 7, t: b[0].nom }; return { p: b[1].p, y: 3, t: b[0].nom, d: b[1].d };
+    const L = l.map(s => [s, this.route(s.pos)]).sort((x, y) => x[1].d - y[1].d), g = L.find(q => q[0] === this.butS), b = l.length ? g && g[1].d < L[0][1].d + 80 ? g : L[0] : [{ pos: R.F, nom: 'Le Rieur' }, this.route(this.pt(ART.L - 60, 0, 0))]; this.butS = b[0]; this.sens = b[1].v; /* il ne change pas d'avis pour quelques mètres */ if (h.pos.distanceTo(b[0].pos) < 75) return { p: b[0].pos, y: 7, t: b[0].nom }; return { p: b[1].p, y: 3, t: b[0].nom, d: b[1].d };
   }
   route(vers) {
-    const p = this.j.h.pos, A = ART.ici(p.x, p.z), B = ART.ici(vers.x, vers.z), av = 58, fl = (s, z) => ({ d: Math.abs(z - s), p: this.pt(Math.abs(z - s) < av ? z : s + Math.sign(z - s) * av, 0, 6) }), br = (b, t, z) => { const u = Math.abs(z - t) < av ? z : t + Math.sign(z - t) * av, i = b.P.findIndex(q => q.t >= u), q = b.P[i < 0 ? b.P.length - 1 : i]; return { d: Math.abs(z - t), p: V3(q.x, q.y + 6, q.z) }; };
+    const p = this.j.h.pos, A = ART.ici(p.x, p.z), B = ART.ici(vers.x, vers.z), voit = q => { for (let i = 1; i < 12; i++) { const k = i / 12; if (sol(lerp(p.x, q.x, k), lerp(p.z, q.z, k)) > lerp(p.y + 2.5, q.y, k)) return false; } return true; }; /* le point le plus loin sur le chemin que rien ne cache ; sinon, le chemin lui-même, au plus près */
+    const pas = (s, z, f) => { let q; for (let av = 58; av >= 13; av -= 9) { q = f(Math.abs(z - s) < av ? z : s + Math.sign(z - s) * av); if (voit(q)) return q; } const q0 = f(s); return Math.hypot(q0.x - p.x, q0.z - p.z) > 12 ? q0 : q; }, fl = (s, z) => ({ d: Math.abs(z - s), v: Math.sign(z - s), p: pas(s, z, u => this.pt(u, 0, 6)) }), br = (b, t, z) => ({ d: Math.abs(z - t), v: 0, p: pas(t, z, u => { const i = b.P.findIndex(q => q.t >= u), q = b.P[i < 0 ? b.P.length - 1 : i]; return V3(q.x, q.y + 6, q.z); }) });
     const sort = (b, t) => [[t, 0, b.a], [b.L - t, b.L, b.b]]; if (A.br && A.br === B.br) return br(A.br, A.t, B.t); const L = []; const de = A.br ? sort(A.br, A.t) : [[0, 0, A.s]], a2 = B.br ? sort(B.br, B.t) : [[0, 0, B.s]];
-    for (const [d0, t0, s0] of de) for (const [d1, t1, s1] of a2) L.push([d0 + Math.abs(s0 - s1) + d1, t0, s0, s1]); L.sort((x, y) => x[0] - y[0]); const [d, t0, s0, s1] = L[0]; let q; if (A.br && Math.abs(t0 - A.t) > 14) q = br(A.br, A.t, t0); else if (Math.abs(s0 - s1) > 14) q = fl(s0, s1); else q = B.br ? br(B.br, s1 === B.br.a ? 0 : B.br.L, B.t) : fl(A.s, B.s); return { d, p: q.p };
+    for (const [d0, t0, s0] of de) for (const [d1, t1, s1] of a2) L.push([d0 + Math.abs(s0 - s1) + d1, t0, s0, s1]); L.sort((x, y) => x[0] - y[0]); const [d, t0, s0, s1] = L[0]; let q; if (A.br && Math.abs(t0 - A.t) > 14) q = br(A.br, A.t, t0); else if (Math.abs(s0 - s1) > 14) q = fl(s0, s1); else q = B.br ? br(B.br, s1 === B.br.a ? 0 : B.br.L, B.t) : fl(A.s, B.s); return { d, p: q.p, v: q.v };
   }
   milieu(d) { const j = this.j, n = j.sources.filter(s => s.et === 'libre').length; if (n !== this.nL) { this.nL = n; this.tN = j.tps; } /* on laisse finir ce que la source vient de dire */ return n > 0 && j.tps - this.tN > 9 && !j.sources.some(s => s.et === 'combat' || s.et === 'pret') && this.r.et === 'dort' && (n === 2 || n < 3 && !this.br && this.s > d.arret && this.s < d.arret + 90); }
   maj(dt) {
@@ -79,7 +80,7 @@ export class Arteres {
     const fini = this.r.et === 'paix'; this.fantome(dt, fini); if (fini && s < 26) { this.ch = 0; this.volE = []; } else if (this.ch >= 0) { this.ch += dt; if (s > ART.L - 58) { const t = this.ch, r = this.rec || 1e9; this.ch = -1; if (t > 20 && t < 300) { const m = t < r; if (m) { this.rec = t; this.fan = this.volE; } const f = x => x.toFixed(1).replace('.', ','), g = PAL.find(q => t <= q[1]), v = PAL.filter(q => q[1] < Math.min(t, r)).sort((x, y) => y[1] - x[1])[0]; j.texte(`${m && r < 1e9 ? 'Record ! ' : ''}${f(t)} s${g && m ? ', ' + g[0] : ''}. ${v ? `${v[2]} est à ${f(v[1])}` : m ? 'Plus personne devant toi' : `Ton record est à ${f(r)}`}`, 6); j.refaire(() => j.jaillit()); j.snd.source(); if (m) { j.gagne(15); h.jauge = 100; j.fx.essence(p, 10); } j.vu.sauve(); } } }
     if (this.capillaire(dt)) return;
     const ph = ART.phase(s), lit = q.d < 10.5 && haut < 16, bas = p.y - sol(p.x, p.z) < 6, o = ART.a(s), aval = h.vel.x * o.tx + h.vel.z * o.tz; if (lit && bas && h.et === 'plane') h.rive = .15;
-    const sur = this.surf > 0, tu = !!(j.secrets && j.secrets.noir), com = tu || this.r.et === 'combat' || !sur && cal0(j, p), fl = lit && p.y - sol(p.x, p.z) < 20 && !com; if (lit && h.surSol && !com && ph > -3 && ph < 7 && s < ART.L - 90 && (!this.v1 || j.I.mag > .3) && h.att <= 0) { const y = Math.atan2(o.tx, o.tz); h.yaw = y; h.et = 'plane'; h.surSol = false; h.sup = null; h.vit = 32; h.vel.set(o.tx * 32, 3, o.tz * 32); p.y += .5; h.bat = .4; h.skim = .4; h.tasse(6); this.v1 = 1; }
+    const sur = this.surf > 0, tu = !!(j.secrets && j.secrets.noir), po = j.I.mag > .3 ? (j.I.wx * o.tx + j.I.wz * o.tz) / (Math.hypot(j.I.wx, j.I.wz) || 1) : 0, com = tu || this.r.et === 'combat' || h.att > 0 || h.garde > 0 || po < -.4 || !(sur && po > .35) && cal0(j, p, 45), /* en combat, le fleuve n'emporte que celui qui pousse vers l'aval ; jamais celui qui frappe, pare ou remonte */ fl = lit && p.y - sol(p.x, p.z) < 20 && !com; if (lit && h.surSol && !com && ph > -3 && ph < 7 && s < ART.L - 90 && (!this.v1 && this.sens > 0 && !(j.I.mag > .3) || po > .3) && h.att <= 0) { const y = Math.atan2(o.tx, o.tz); h.yaw = y; h.et = 'plane'; h.surSol = false; h.sup = null; h.vit = 32; h.vel.set(o.tx * 32, 3, o.tz * 32); p.y += .5; h.bat = .4; h.skim = .4; h.tasse(6); this.v1 = 1; }
     if (!sur && fl && (ph < -12 || ph > 30)) U.uDec.value += 32 * dt; if (fl && this.ph0 > -7 && ph <= -7 && this.ph0 < 20 && !sur) { this.rat = (this.rat || 0) + 1; if (this.rat === 2 && !this.vu) { this.vu = 1; j.dit('Descends au ras du fleuve, devant la crête : elle te portera.', 4); } } if (fl && !sur && this.ph0 > 34 && ph <= 34) j.snd.riviere(); this.ph0 = ph;
     const hs = p.y - sol(p.x, p.z), porte = !com && lit && hs < (sur ? 9 : 6.5) && h.et === 'plane' && ph > (sur ? -18 : -12) && ph < (sur ? 40 : 30) && aval > 10; if (fl && !h.surSol) { this.tF = (this.tF || 0) + dt; if (sur) this.tS = (this.tS || 0) + dt; } if (sur && !porte && !this.lac) { this.lac = 1; const c = !lit ? 'lit' : hs >= 9 ? 'haut' : h.et !== 'plane' ? h.et : ph >= 40 ? 'devant' : ph <= -18 ? 'derriere' : com ? 'combat' : 'lent'; (this.per = this.per || {})[c] = (this.per[c] || 0) + 1; } if (porte) this.lac = 0;
     const eV = -(p.x - o.x) * o.tz + (p.z - o.z) * o.tx, or = this.trace(dt, s, eV, h), Ai = (this.tS || 0) > 20 ? .4 : 1;

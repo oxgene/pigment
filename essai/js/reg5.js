@@ -18,8 +18,8 @@ export default {
     const q = (x / 36) ** 2 + ((z + 95) / 26.4) ** 2; if (q < 1.9) h += 27 * Math.pow(1 - q / 1.9, 1.6);
     const b = (no(x / 17, z / 17) - .5) * 12; return L(-22, h, S(H.l, H.l - 11, Math.abs(x) + b) * S(H.z0 - 6, H.z0 + 14, Z + b) * S(H.z1 + 8, H.z1 - 8, Z + b));
   },
-  soleil: [-.30, .62, -.72], lumiere: [0xfff0dc, 2.9], ambiance: [0xfff0ea, 0xd6808c, 1.75],
-  mer: true, arbres: false, rivieres: 0, brume: .95,
+  soleil: [-.30, .62, -.72], lumiere: [0xffe9cc, 3.3], ambiance: [0xfff0ea, 0xb8647c, 1.42],
+  mer: true, arbres: false, rivieres: 0, brume: .66,
   teinte: {
     horizon: ['(uCam.x>303.?vec3(.52,.62,1.):vec3(1.10,1.055,1.05))', '(uCam.x>303.?vec3(.52,.62,1.):vec3(.98,.30,.13))', '(uCam.x>303.?vec3(1.,.70,.64):vec3(1.,.93,.74))'],
     haut: '(uCam.x>303.?vec3(.045,.075,.44):mix(vec3(1.12,1.08,1.10),vec3(.40,.020,.055),uVie*.96))', nuage: '(uCam.x>303.?vec3(1.,.90,.90):mix(vec3(1.),vec3(1.,.50,.22),uVie))',
@@ -29,7 +29,7 @@ export default {
         float fe=abs(vn(w*.15+fb(w*.05)*2.)-.5), bra=smoothstep(.44,.60,fb(w*.034+2.)+gr*.1); vec3 bas=mix(vec3(.060,.008,.026),vec3(.20,.012,.040),gr+.5)+vec3(1.,.36,.03)*smoothstep(.055,.0,fe)*(.55+.45*sin(uT*1.9+R*.05));
         vec3 sp=mix(bas,pet,bra); sp=mix(sp,vec3(1.,.80,.28),smoothstep(.60,.74,fb(w*.11+31.)+gr*.1)*.75*bra); sp=mix(sp,sp*.42,ner*.8); sp*=1.-.22*fil;
         vec3 mu=mix(vec3(.36,.004,.085),vec3(1.,.20,.05),smoothstep(.25,.7,vn(vec2(an*24.,ht*.045))+gr*.15)); mu=mix(mu,vec3(1.,.66,.16),smoothstep(.62,.9,vn(vec2(an*62.,ht*.02+4.)))*.8); mu*=(1.-.45*fil)*(1.-.35*ner);
-        c=mix(sp,mu,k); vec3 po=mix(vec3(.955,.925,.905),vec3(.80,.745,.775),clamp(smoothstep(.42,.72,b)*.55+ner*.55+fil*.16,0.,1.)); po=mix(po,vec3(.95,.80,.78),smoothstep(.58,.7,fb(w*.05+11.))*.35); float pb=fract(uT/3.4-R/560.), bt=exp(-pow((pb-.15)/.05,2.))+.6*exp(-pow((pb-.29)/.06,2.)); float vr=max(smoothstep(.935,.985,v1),smoothstep(.93,.985,v2)*.55*smoothstep(330.,60.,cd)); po=mix(po,mix(vec3(.93,.42,.42),vec3(1.,.06,.05),bt),vr*(.45+.55*bt)); po=mix(po,vec3(1.,.62,.55),smoothstep(.70,1.,v1)*bt*.45); float hh=smoothstep(6.,92.,ht), pl2=vn(vec2(an*24.,ht*.045)), cq=smoothstep(.045,.0,abs(vn(vec2(an*52.,ht*.10))-.5))*pr2; vec3 pm=mix(vec3(.47,.33,.43),vec3(.90,.83,.84),hh); pm=mix(pm,vec3(1.,.965,.93),smoothstep(.42,.80,pl2)*(.35+.4*hh)); pm*=mix(.70,1.06,smoothstep(.2,.8,vn(vec2(an*170.,ht*.018+2.)))); pm=mix(pm,pm*vec3(.66,.48,.56),cq*.7); pm=mix(pm,mix(vec3(.74,.30,.35),vec3(1.,.09,.05),bt),vr*(.5+.5*bt)*(1.-.45*hh)); pal=mix(po,pm,k); }`,
+        c=mix(sp,mu,k); vec3 po=mix(vec3(.88,.80,.775),vec3(.44,.31,.44),clamp(smoothstep(.42,.72,b)*.55+ner*.55+fil*.16,0.,1.)); po=mix(po,vec3(.95,.80,.78),smoothstep(.58,.7,fb(w*.05+11.))*.35); float pb=fract(uT/3.4-R/560.), bt=exp(-pow((pb-.15)/.05,2.))+.6*exp(-pow((pb-.29)/.06,2.)); float vr=max(smoothstep(.935,.985,v1),smoothstep(.93,.985,v2)*.55*smoothstep(330.,60.,cd)); po=mix(po,mix(vec3(.93,.42,.42),vec3(1.,.06,.05),bt),vr*(.72+.28*bt)); po=mix(po,vec3(1.,.62,.55),smoothstep(.70,1.,v1)*bt*.45); float hh=smoothstep(6.,92.,ht), pl2=vn(vec2(an*24.,ht*.045)), cq=smoothstep(.045,.0,abs(vn(vec2(an*52.,ht*.10))-.5))*pr2; vec3 pm=mix(vec3(.24,.12,.23),vec3(.84,.73,.77),hh); pm=mix(pm,vec3(1.,.965,.93),smoothstep(.42,.80,pl2)*(.35+.4*hh)); pm*=mix(.70,1.06,smoothstep(.2,.8,vn(vec2(an*170.,ht*.018+2.)))); pm=mix(pm,pm*vec3(.66,.48,.56),cq*.7); pm=mix(pm,mix(vec3(.74,.30,.35),vec3(1.,.09,.05),bt),vr*(.5+.5*bt)*(1.-.45*hh)); po*=mix(vec3(.70,.58,.70),vec3(1.),smoothstep(5.,75.,cd)); pm*=mix(vec3(.58,.46,.62),vec3(1.),hh*.7); { float ha=smoothstep(22.,62.,uCam.y-ht)*smoothstep(24.,60.,cd); po=mix(po,dot(po,vec3(.3,.5,.2))*vec3(.66,.62,.86),ha*.80); pm=mix(pm,dot(pm,vec3(.3,.5,.2))*vec3(.60,.56,.80),ha*.70); c=mix(c,c*1.35+c*c*.5,ha); } pal=mix(po,pm,k); }`,
     herbe: 'if(p.x<300.){ a=mix(vec3(.62,.02,.05),vec3(1.,.50,.08),smoothstep(.30,.65,z)); a=mix(a,vec3(1.,.86,.40),step(.90,aI.w)); if(fb(p*.034+2.)<.50) s=0.; }',
     petales: ['vec3(1.,.36,.05)', 'vec3(.92,.03,.16)', 'vec3(1.,.74,.20)', 'vec3(1.,.95,.86)'], eclats: [0xffa62b, 0xff3a3a, 0xfff2d8, 0xff2f86], rebond: [1, .55, .32]
   },
@@ -39,7 +39,7 @@ export default {
   VOIX: [
     [['Elle dansait le soir. Il s’endormait avant la fin.', 4.5, 'Oriane'], ['Tu peux encore t’arrêter là.', 3.5]],
     [['J’ai perdu sa voix. Il me reste le rire de l’autre.', 4.5, 'Oriane'], ['Une porte bleue. Je ne l’ai pas ouverte.', 4]],
-    [['Prends ce que tu veux. Pas ça.', 4, 'Oriane'], ['Le cœur s’ouvre. J’avais signé, moi aussi. Je voulais qu’elle dorme.', 5]]
+    [['Prends ce que tu veux. Pas ça.', 4, 'Oriane'], ['Le cœur s’ouvre. J’avais signé, moi aussi : plus d’Émile, et elle dormirait.', 5.5]]
   ],
   rayons: [112, 112, 112], alerte: ['', '', ''], voix: [[], [], []],
   entree: [['Le Noyau. C’est ici qu’elle l’a demandé.', 4], ['Tiens-toi sur la couleur. Ce blanc-là prend le souffle.', 4.5]],
@@ -48,7 +48,7 @@ export default {
   camps: [[-38, 318, ['goutte', 'goutte', 'masque']], [70, 306, ['pantin', 'masque']], [-150, 232, ['nuee', 'goutte']], [40, 176, ['ecorce', 'masque', 'masque']], [180, 118, ['belier', 'goutte', 'goutte']], [-30, 66, ['battant', 'masque']], [-206, -20, ['pantin', 'pantin']], [112, -84, ['ecorce', 'nuee']], [-96, -128, ['battant', 'masque', 'masque']], [96, -214, ['belier', 'pantin']], [-150, -238, ['pantin', 'goutte', 'goutte']], [206, 14, ['battant', 'goutte']], [-22, -286, ['ecorce', 'masque']], [132, 262, ['pantin', 'goutte']]],
   lieux: [
     { id: 'n_stele1', type: 'stele', x: 24, z: 362, cap: 3.5, texte: 'Un renard de bois, au crayon. Une oreille recollée. En dessous : à Émile.' },
-    { id: 'n_camp1', type: 'camp', x: -92, z: 296, cap: .8, nom: 'La Dernière Garde', garde: ['belier', 'ecorce', 'masque', 'masque'], butin: 2 },
+    { id: 'n_camp1', type: 'camp', x: -92, z: 296, cap: .8, nom: 'La Dernière Garde', garde: ['belier', 'ecorce', 'masque', 'masque'], relais: [['belier', 'battant', 'masque', 'veilleuse'], ['ecorce', 'ecorce', 'masque', 'battant']], butin: 2 },
     { id: 'n_grotte1', type: 'grotte', x: 118, z: 226, cap: 3.6, nom: 'L’Autre Mur', garde: ['ecorce', 'nuee'], butin: 3, texte: 'La toise continue, d’une autre main. 1 m 26. 1 m 33. 1 m 41. Aucune date.' },
     { id: 'n_tour1', type: 'tour', v: 0, x: -196, z: 84, nom: 'L’Étamine', vue: 420 },
     { id: 'n_ruine1', type: 'ruine', v: 1, x: 84, z: 92, cap: 3.9, nom: 'La Petite Chambre', garde: ['battant', 'masque', 'masque'], butin: 2, texte: 'Un lit d’enfant. Les draps ont été changés hier.' },

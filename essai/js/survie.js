@@ -1,10 +1,10 @@
-import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=2c5b6879';
-import { sol } from './world.js?v=2c5b6879';
-import { vif } from './hero.js?v=2c5b6879';
-import { TYPES } from './foes.js?v=2c5b6879';
-import { Plaine } from './gardiens.js?v=2c5b6879';
-import { matL } from './secrets.js?v=2c5b6879';
-import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=2c5b6879';
+import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=0917f407';
+import { sol } from './world.js?v=0917f407';
+import { vif } from './hero.js?v=0917f407';
+import { TYPES } from './foes.js?v=0917f407';
+import { Plaine } from './gardiens.js?v=0917f407';
+import { matL } from './secrets.js?v=0917f407';
+import { visage, pt, bx, geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=0917f407';
 const a = V3(), b = V3(), NO = 0x08070e, IV = 0xfaf6ee, RO = 0xf0305a, ROUGE = 0xff1f4b, OR = 0xffb52e;
 export const SEUIL = .45, JOUR = 360, ANNONCE = 20, NUIT = 150;
 const AN = REG === 1 || REG === 2 || !!(CT && CT.nuit); // une contrée 3 à 5 qui veut ce cycle écrit nuit: true dans son regN.js

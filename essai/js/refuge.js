@@ -1,4 +1,4 @@
-import { V3, clamp, sst } from './core.js?v=2c5b6879';
+import { V3, clamp, sst } from './core.js?v=0917f407';
 export const R = 20; const SORT = 20.4, NID = 28, a = V3(), b = V3(), c = V3(), T0 = V3();
 const COUPS = new Set(['arme', 'bond', 'coupe', 'frappe', 'file', 'riposte', 'lance', 'tire', 'vise', 'gifle', 'queue', 'pluie', 'ciel']);
 export class Refuge {
@@ -20,7 +20,7 @@ export class Refuge {
     const j = this.j, P = this.porteur(); this.l.length = 0; for (const s of j.sources) { this.voile(s); if (s.et === 'libre' && !P) this.l.push(s); } for (const q of j.joueurs()) this.chez(q); if (!this.l.length) return;
     for (const s of this.l) if (j.fx.proj.length) this.efface(s.pos, R);
     if (!j.meneur) return; for (const f of j.foes) { if (f.mort || f.boss || this.libre(f)) continue; const m = this.m.get(f); for (const s of this.l) { const x = f.pos.x - s.pos.x, z = f.pos.z - s.pos.z, d = Math.hypot(x, z) || 1; if (d > R || Math.abs(f.pos.y - s.pos.y) > 18) continue;
-      const v = 9 * dt; f.pos.x += x / d * v; f.pos.z += z / d * v; if (m) { m.in += dt; if (m.in > 6 && f.camp && Array.isArray(f.camp.l)) { m.in = 0; j.fx.gerbe(f.centre(a), [0xffffff, 0xcfd8ff], 18, 7); f.fini(); } } break; } }
+      const v = 9 * dt; f.pos.x += x / d * v; f.pos.z += z / d * v; if (m) { m.in += dt; if (m.in > 6 && f.camp && Array.isArray(f.camp.l)) { m.in = 0; j.fx.gerbe(f.centre(a), [0xffffff, 0xcfd8ff], 18, 7); f.rentre = 1; f.fini(); } } break; } }
   }
   voile(s) {
     const o = s.co, j = this.j, M = o.material; if (!M.transparent) { M.transparent = true; M.needsUpdate = true; } const C = j.cam.position; a.copy(s.pos).setY(s.pos.y + o.position.y); b.copy(j.h.pos).setY(j.h.pos.y + 1).sub(C); c.copy(a).sub(C); const D = c.length(), L = b.length() || 1, t = clamp(c.dot(b) / (L * L), 0, 1), e = T0.copy(b).multiplyScalar(t).sub(c).length(), r = 1.1 * o.scale.x;

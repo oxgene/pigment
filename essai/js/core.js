@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import R3 from './reg3.js?v=2c5b6879';
-import R4 from './reg4.js?v=2c5b6879';
-import R5 from './reg5.js?v=2c5b6879';
+import R3 from './reg3.js?v=0917f407';
+import R4 from './reg4.js?v=0917f407';
+import R5 from './reg5.js?v=0917f407';
 export { THREE };
 export const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -30,9 +30,11 @@ function texBruit() {
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 export const U = { uT: { value: 0 }, uMask: { value: null }, uHgt: { value: null }, uSun: { value: SUN }, uHero: { value: V3() }, uFoe: { value: new THREE.Vector4() }, uUt: { value: new THREE.Vector4() }, uRg: { value: 12 }, uCam: { value: V3() }, uVie: { value: 0 }, uVoir: { value: 0 }, uFar: { value: 1 }, uAur: { value: 0 }, uDec: { value: 0 },
-  uBr: { value: texBruit() }, uNuit: { value: 0 }, uOnd: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uOmb: { value: null }, uOmbM: { value: new THREE.Matrix4() }, uReb: { value: new THREE.Color(...PAL.rebond) } };
+  uBr: { value: texBruit() }, uNuit: { value: 0 }, uOnd: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uSou: { value: new THREE.Vector4(0, 0, 0, 0) }, uOmb: { value: null }, uOmbM: { value: new THREE.Matrix4() }, uReb: { value: new THREE.Color(...PAL.rebond) } };
 
-export const GLSL = `
+const SOUL = `uniform vec4 uSou; float soul(vec2 p){ if(uSou.w<.01) return 0.; float q=(distance(p,uSou.xy)-uSou.z)/(3.5+uSou.z*.075); return uSou.w*(exp(-q*q)+.30*exp(-(q+2.7)*(q+2.7))-.16*exp(-(q-2.2)*(q-2.2))); }\n`;
+const NU = { hz: 'vec3(.016,.022,.062)+vec3(.10,.115,.20)*pow(s,5.)', gris: 'vec3(.40,.47,.74)', fort: '.62', peint: 'c*vec3(1.02,.98,1.06)+c*c*.35', brume: 'vec3(.50,.56,.70)', dose: '.62', ...(CT && CT.nuitC || {}) };
+export const GLSL = `${SOUL}
 uniform float uT, uVie, uFar, uVoir, uNuit, uRg; uniform sampler2D uMask, uHgt, uBr; uniform vec3 uSun, uHero, uCam, uReb; uniform vec4 uOnd[3], uFoe, uUt;
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
@@ -45,28 +47,28 @@ vec3 petCol(float r){ return r<.34?${PAL.petales[0]}:r<.60?${PAL.petales[1]}:r<.
 float hg(vec2 p){ return texture2D(uHgt,(p+512.)/1024.*(512./513.)+.5/513.).r; }
 float nuee(vec2 p){ return smoothstep(.44,.66,fb(p*.0085+vec2(uT*.006,uT*.004)))*(1.-uNuit); }
 ${CT ? `vec3 horizonJ(vec3 d){ float s=max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.); vec3 a=mix(${CT.teinte.horizon[0]},${CT.teinte.horizon[1]},.15+uVie*.85); vec3 r=mix(a,${CT.teinte.horizon[2]},pow(s,3.)*.88); return r*r*(.55+.45*r); } vec3 horizonK(vec3 d){` : REG === 2 ? 'vec3 horizonJ(vec3 d){ float s=max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.); vec3 a=mix(vec3(.74,.52,.52),vec3(.66,.12,.14),.35+uVie*.65); vec3 r=mix(a,vec3(1.,.72,.50),pow(s,3.)*.9); return r*r*(.55+.45*r); } vec3 horizonK(vec3 d){' : 'vec3 horizonJ(vec3 d){'} float s=max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.); vec3 a=mix(vec3(.66,.72,.93),vec3(.50,.60,1.),uVie*.6); vec3 r=mix(a,vec3(1.,.70,.64),pow(s,3.)*.85); return r*r*(.55+.45*r); }
-vec3 horizon(vec3 d){ vec3 r=horizonJ(d); if(uNuit>.002){ float s=max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.); r=mix(r,vec3(.016,.022,.062)+vec3(.10,.115,.20)*pow(s,5.),uNuit); } return r; }
+vec3 horizon(vec3 d){ vec3 r=horizonJ(d); if(uNuit>.002){ float s=max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSun.x,0.,uSun.z))),0.); r=mix(r,${NU.hz},uNuit); } return r; }
 vec3 brumeP(vec3 c, vec3 w, float P0){ vec3 v=w-uCam; float d=length(v); float f=1.-exp(-pow(d*.00115*uFar,1.35)); float low=exp(-max(w.y-2.,0.)*.055)*(1.-exp(-d*.006)); f=clamp(f+low*.42*(1.-f),0.,1.); vec3 hz=horizon(v/max(d,.001));
-  if(uNuit>.002){ float P=max(max(P0,smoothstep(.34,.6,mk(w.xz))),smoothstep(2.4,.9,distance(w,uHero+vec3(0.,1.,0.)))), g=dot(c,vec3(.3,.5,.2)); vec3 n=mix(g*vec3(.40,.47,.74),c*vec3(.62,.62,.80),.35)*.62; vec3 p=c*vec3(1.02,.98,1.06)+c*c*.35; c=mix(c,mix(n,p,P),uNuit);
-    float hs=w.y-hg(w.xz), l=fb(w.xz*.10+vec2(uT*.22,-uT*.13))*.6+fb(w.xz*.31-vec2(uT*.30,uT*.1))*.4; float m=smoothstep(.47,.66,l)*exp(-max(hs,0.)*1.5)*step(-2.,hs)*(1.-P)*smoothstep(9.,26.,d)*smoothstep(170.,60.,d)*smoothstep(12.,0.,w.y-uCam.y); if(m>.01) m*=smoothstep(1.6,.5,abs(hg(w.xz+vec2(1.2,.6))-hg(w.xz-vec2(1.2,.6)))); c=mix(c,vec3(.50,.56,.70),m*.62*uNuit); f*=1.-.72*P*uNuit; }
+  if(uNuit>.002){ float P=max(max(P0,smoothstep(.34,.6,mk(w.xz))),smoothstep(2.4,.9,distance(w,uHero+vec3(0.,1.,0.)))), g=dot(c,vec3(.3,.5,.2)); vec3 n=mix(g*${NU.gris},c*vec3(.62,.62,.80),.35)*${NU.fort}; vec3 p=${NU.peint}; c=mix(c,mix(n,p,P),uNuit);
+    float hs=w.y-hg(w.xz), l=fb(w.xz*.10+vec2(uT*.22,-uT*.13))*.6+fb(w.xz*.31-vec2(uT*.30,uT*.1))*.4; float m=smoothstep(.47,.66,l)*exp(-max(hs,0.)*1.5)*step(-2.,hs)*(1.-P)*smoothstep(9.,26.,d)*smoothstep(170.,60.,d)*smoothstep(12.,0.,w.y-uCam.y); if(m>.01) m*=smoothstep(1.6,.5,abs(hg(w.xz+vec2(1.2,.6))-hg(w.xz-vec2(1.2,.6)))); c=mix(c,${NU.brume},m*${NU.dose}*uNuit); f*=1.-.72*P*uNuit; }
   return mix(c,hz,f); }
 vec3 brume(vec3 c, vec3 w){ return brumeP(c,w,0.); }
 `;
 export function peint(mat, o = {}) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uni || {});
-    s.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + (o.vHead || o.vBegin ? GLSL + (o.vHead || '') + '\n' : '') + s.vertexShader
+    s.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + (o.vHead || o.vBegin ? GLSL + (o.vHead || '') + '\n' : SOUL) + s.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (o.vBegin || ''))
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec4 wq=vec4(transformed,1.); vec3 wn=objectNormal;
         #ifdef USE_INSTANCING
         wq=instanceMatrix*wq; wn=mat3(instanceMatrix)*wn;
         #endif
-        vWp=(modelMatrix*wq).xyz; vWn=normalize(mat3(modelMatrix)*wn);`);
+        vWp=(modelMatrix*wq).xyz; vWn=normalize(mat3(modelMatrix)*wn); if(uSou.w>.01){ vWp.y+=soul(vWp.xz); gl_Position=projectionMatrix*viewMatrix*vec4(vWp,1.); }`);
     s.fragmentShader = 'varying vec3 vWp; varying vec3 vWn;\n' + GLSL + (o.fHead || '') + '\n' + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 wN=normalize(vWn), nB=wN; float cd=distance(vWp,uCam);${o.voir === 0 || o.sol ? '' : ' float pU=0., pS=0.;'}
-        ${o.voir === 0 ? '' : `if(uVoir>.5){ ${o.sol ? '' : 'float gM=step(1.5,uFoe.w);'} vec3 ax=uHero+vec3(0.,1.1,0.)-uCam; float La=length(ax), tt=dot(vWp-uCam,ax)/(La*La); if(tt>0.&&tt<1.){ float R=${o.sol ? '1.15+1.9*tt' : 'mix(1.15+1.9*tt,2.6+3.4*tt,gM)'}, dd=length(vWp-uCam-ax*tt); float kv=(1.-smoothstep(${o.sol ? 'R*.6' : 'R*mix(.6,.86,gM)'},R,dd))*smoothstep(.35,.95,La*(1.-tt))*${o.sol ? '(1.-smoothstep(.6,.85,wN.y))' : o.perce ? '1.' : 'max(min(uFoe.w,1.),1.-smoothstep(.6,.85,wN.y))'}; ${o.sol ? '' : 'pS=gM*(1.-smoothstep(2.6,3.,distance(vWp,uFoe.xyz)))*step(5.,cd); pU=max(pS,gM*(1.-smoothstep(uUt.w*.93,uUt.w+.01,distance(vWp,uUt.xyz)))*step(.01,uUt.w)*step(7.,cd)); float pF=1.-pS;'} kv=max(kv,${o.sol ? '0.' : 'mix((1.-smoothstep(2.4,6.4,cd))*' + (o.perce ? '1.' : '(1.-smoothstep(.5,.8,wN.y))') + ',1.-smoothstep(.93,1.,cd/(vWp.y<uHero.y-.1?4.5:uRg))*(1.-pU),gM)*smoothstep(1.2,2.4,distance(vWp,uHero))'}); if(kv*${o.sol ? (o.voir || .9).toFixed(2) : `mix(${(o.voir || .9).toFixed(2)},1.01,gM)*pF`}>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } ${o.sol ? '' : 'if(uFoe.w>.5){ vec3 af=uFoe.xyz-uCam; float Lf=length(af), tf=dot(vWp-uCam,af)/(Lf*Lf); if(tf>0.&&tf<1.){ float R=mix(1.6+1.6*tf,2.4+3.2*tf,gM); float kf=(1.-smoothstep(R*mix(.65,.86,gM),R,length(vWp-uCam-af*tf)))*mix(smoothstep(4.,5.2,Lf*(1.-tf)),smoothstep(1.4,2.4,Lf*(1.-tf)),gM); if(kf*mix(.92,1.01,gM)*(1.-pS)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }'} }`} float gr=(br(vWp.xz*2.7+vWp.y*1.9).g-.5)*smoothstep(70.,8.,cd)*1.3;
+        ${o.voir === 0 ? '' : `if(uVoir>.5){ ${o.sol ? '' : 'float gM=step(1.5,uFoe.w);'} vec3 ax=uHero+vec3(0.,1.1,0.)-uCam; float La=length(ax), tt=dot(vWp-uCam,ax)/(La*La); if(tt>0.&&tt<1.){ float R=${o.sol ? '1.15+1.9*tt' : 'mix(1.15+1.9*tt,2.6+3.4*tt,gM)'}, dd=length(vWp-uCam-ax*tt); float kv=(1.-smoothstep(${o.sol ? 'R*.6' : 'R*mix(.6,.86,gM)'},R,dd))*smoothstep(.35,.95,La*(1.-tt))*${o.sol ? '(1.-smoothstep(.6,.85,wN.y))' : o.perce ? '1.' : 'max(min(uFoe.w,1.),1.-smoothstep(.6,.85,wN.y))'}; ${o.sol ? '' : 'pS=gM*(1.-smoothstep(2.6,3.,distance(vWp,uFoe.xyz)))*step(5.,cd); pU=max(pS,gM*(1.-smoothstep(uUt.w*.93,uUt.w+.01,distance(vWp,uUt.xyz)))*step(.01,uUt.w)*step(7.,cd)); float pF=1.-pS;'} kv=max(kv,${o.sol ? '0.' : 'mix((1.-smoothstep(2.4,6.4,cd))*' + (o.perce ? '1.' : '(1.-smoothstep(.5,.8,wN.y))') + ',1.-smoothstep(.93,1.,cd/(vWp.y<uHero.y-.1?4.5:uRg))*(1.-pU),gM)*smoothstep(1.2,2.4,distance(vWp,uHero))'}); if(kv*${o.sol ? (o.voir || .9).toFixed(2) : `mix(${(o.voir || .9).toFixed(2)},1.01,gM)*pF`}>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } ${o.sol ? '' : 'if(uFoe.w>.5){ vec3 af=uFoe.xyz-uCam; float Lf=length(af), tf=dot(vWp-uCam,af)/(Lf*Lf); if(tf>0.&&tf<1.){ float R=mix(1.6+1.6*tf,2.4+3.2*tf,gM); float kf=(1.-smoothstep(R*mix(.65,.86,gM),R,length(vWp-uCam-af*tf)))*mix(uFoe.w>1.1?smoothstep(2.2,3.,Lf*(1.-tf)):smoothstep(4.,5.2,Lf*(1.-tf)),smoothstep(1.4,2.4,Lf*(1.-tf)),gM); if(kf*mix(.92,1.01,gM)*(1.-pS)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }'} }`} float gr=(br(vWp.xz*2.7+vWp.y*1.9).g-.5)*smoothstep(70.,8.,cd)*1.3;
         float M=${o.fixe !== undefined ? o.fixe.toFixed(2) : 'mk(vWp.xz)'}; M=smoothstep(.32,.62,M+gr*.22+(fb(vWp.xz*.35)-.5)*.22);
         ${o.frag || ''}
         ${o.brut ? '' : `float lum=dot(diffuseColor.rgb,vec3(.3,.5,.2)); vec3 blanc=mix(vec3(.62,.62,.70),vec3(.97,.94,.88),smoothstep(-.05,.5,lum)); diffuseColor.rgb=mix(blanc,diffuseColor.rgb,M);`}`)

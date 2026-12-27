@@ -1,4 +1,4 @@
-import { THREE, REG, V3 } from './core.js?v=2c5b6879';
+import { THREE, REG, V3 } from './core.js?v=0917f407';
 const PART = .4, RET = .3, NF = 48, CR = 0xff2a3f, a = V3(), b = V3(), d0 = V3();
 const vS = 'uniform vec3 uD;\n#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 vN; varying vec3 vP; void main(){\n#include <skinbase_vertex>\n#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\ntransformed+=uD; vN=objectNormal; vP=transformed; gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.); }';
 const fS = 'uniform float uA; varying vec3 vN; varying vec3 vP; void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vP))); gl_FragColor=vec4(mix(vec3(.012,.004,.012),vec3(1.,.16,.20),smoothstep(.55,.95,f)),uA*.92);\n#include <colorspace_fragment>\n}';

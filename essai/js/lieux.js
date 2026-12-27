@@ -1,4 +1,4 @@
-import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=2c5b6879';
+import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=0917f407';
 const NO = 0x15111d, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, BO = 0x2a2030;
 export const INCONNUE = 0xb4ff2e; // la couleur qui n'existe nulle part ailleurs : elle mène quelque part
 
@@ -46,7 +46,7 @@ const CANYON = [
   { id: 'a_arches', type: 'ruine', v: 3, x: 300, z: -166, cap: .6, petit: 1, nom: 'La Roue du vent', garde: ['dent', 'battant'], butin: 2 },
   { id: 'a_fente', type: 'grotte', s: 470, e: 44, h: 4, nom: 'La Fente', garde: ['sangsue', 'sangsue', 'dent'], piege: 1, butin: 2 },
   { id: 'a_guet', type: 'ruine', v: 0, s: 610, e: -38, h: 22, nom: 'La Porte du haut', garde: ['guetteur', 'battant', 'sangsue'], petit: 1 },
-  { id: 'a_coeur', type: 'coeur', s: 838, e: 31, h: 2.4, nom: 'Le Cœur noyé', garde: ['battant', 'sangsue', 'sangsue'], arret: 915, texte: 'Le fleuve repart. Il n’y a que lui, ici, qui n’ait rien oublié.' },
+  { id: 'a_coeur', type: 'coeur', s: 838, e: 31, h: 2.4, nom: 'Le Cœur noyé', garde: ['battant', 'sangsue', 'sangsue', 'dent'], arret: 915, texte: 'Le fleuve repart. Il n’y a que lui, ici, qui n’ait rien oublié.' },
   { id: 'a_passeur', type: 'gardien', s: 800, e: -34, h: 3, qui: 'passeur', nom: 'Le Passeur', butin: 3, petit: 1 },
   { id: 'a_vanne', type: 'raccourci', s: 985, e: 34, h: 26, nom: 'La Vanne haute', routeS: [[978, 26, 30], [860, 0, 44], [700, 0, 46], [560, 0, 46], [470, 6, 30], [455, 12, 12]] },
   { id: 'a_mur', type: 'grotte', s: 1010, e: -46, h: 4, mur: 1, nom: 'La Chambre sourde', garde: ['dent', 'battant'], butin: 3, texte: 'Deux paires de chaussures alignées. La petite est neuve.' },
