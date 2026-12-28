@@ -1,12 +1,12 @@
-import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=fc2e8014';
-import { Volante } from './volante.js?v=fc2e8014';
-import { tire } from './ville-parade.js?v=fc2e8014';
+import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale, trame } from './core.js?v=840d2432';
+import { Volante } from './volante.js?v=840d2432';
+import { tire } from './ville-parade.js?v=840d2432';
 const a = V3(), b = V3(), OR_ = { parable: true }, ROUGE_ = { rouge: true }, CO = 0xffc861, CR = 0xff2a3f, FORCES = [0, 1550, 620, 1650];
 const LUS = ['et', 'surSol', 'att', 'attN', 'attH', 'attD', 'attAir', 'coup', 'fau', 'nf', 'esq', 'touche', 'lance', 'res', 'skim', 'bat', 'tour', 'sprint', 'frein', 'riposte', 'garde', 'gardeD', 'pareNet'];
 class Reflet {
   constructor(D, i, faux) { const j = this.j = D.j, h = j.h; this.D = D; this.i = i; this.faux = faux; Object.assign(this, { pos: D.c.clone(), vel: V3(), yaw: 0, et: 'sol', surSol: true, hp: 1, max: 0, att: 0, attN: 0, attH: .1, attD: .3, attAir: false, fau: 0, nf: 0, esq: 0, touche: 0, lance: 0, res: 0, skim: 0, bat: 0, tour: 0, sprint: 0, frein: 0, garde: 0, gardeD: 0, pareNet: 0, riposte: 0, inv: 0, r: 1, actif: false, boss: true, etat: 'va', te: 1, imp: 9, teinte: 1, eq: 0, ou: 0, k: 0, t: rnd(9), cib: h, sens: i % 2 ? 1 : -1 }); this.habits(); this.v = new Volante(j, this, { palette: 'double' }); this.g = this.v.g; if (faux) this.g.traverse(o => { o.castShadow = false; }); this.voit(false); }
   couronne(dt) {
-    const D = this.D, on = this.vu && !this.faux && !D.cache && D.et === 'combat'; if (!this.co) { if (!on) return; Reflet.gC = Reflet.gC || merge([...Array(11)].flatMap((_, i) => { const t = (i - 5) * .37, l = i % 2 ? 1.5 : 2.3; return [{ g: petale(l, .2, .1, 6), m: M4(-Math.sin(t) * 1.05, Math.cos(t) * 1.05, 0, 0, 0, t), c: i % 2 ? 0xff2a3f : 0xfff0e4 }]; })); this.co = new THREE.Mesh(Reflet.gC, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); this.j.scene.add(this.co); this.kO = 0; }
+    const D = this.D, on = this.vu && !this.faux && !D.cache && D.et === 'combat'; if (!this.co) { if (!on) return; Reflet.gC = Reflet.gC || merge([...Array(11)].flatMap((_, i) => { const t = (i - 5) * .37, l = i % 2 ? 1.5 : 2.3; return [{ g: petale(l, .2, .1, 6), m: M4(-Math.sin(t) * 1.05, Math.cos(t) * 1.05, 0, 0, 0, t), c: i % 2 ? 0xff2a3f : 0xfff0e4 }]; })); this.co = new THREE.Mesh(Reflet.gC, trame(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))); this.j.scene.add(this.co); this.kO = 0; }
     this.kO = damp(this.kO, on ? 1 : 0, 6, dt); const c = this.co, p = this.pos; c.visible = this.kO > .02; if (!c.visible) return; const s = Math.sin(this.yaw), k = Math.cos(this.yaw), o = this.ou > 0; c.position.set(p.x - s * .55, p.y + 1.25 - (o ? .35 : 0), p.z - k * .55); c.rotation.set(o ? .5 : -.12, this.yaw, Math.sin(this.t * 1.3) * .06, 'YXZ'); c.scale.setScalar(this.kO * (1 + Math.sin(this.t * 2.4) * .03)); c.material.color.setRGB(1, o ? .78 : 1, o ? .3 : 1);
   }
   reflete(dt) { const D = this.D, on = this.vu && !this.faux && D.phase === 3 && D.et === 'combat'; if (!on) { if (this.rf) this.rf.visible = false; return; }
@@ -17,7 +17,11 @@ class Reflet {
   get mort() { return !this.actif || this.D.hp <= 0; }
   centre(o) { return o.set(this.pos.x, this.pos.y + 1.1, this.pos.z); }
   rattrape(q) { return this.D.rattrape(this, q); }
-  montre(dt) { if (!this.vu) return; this.t += dt; this.touche = Math.max(0, this.touche - dt); this.garde = Math.max(0, this.garde - dt); this.v.anime(dt); this.couronne(dt); this.reflete(dt); /* hors de la vue, ni corps ni trait ; le vrai garde son trait, qui porte son ombre */ const c = this.j.cam; c.getWorldDirection(b); a.subVectors(this.pos, c.position); const o = a.dot(b) > a.length() * .4 - 3; this.v.m.visible = o; this.v.k.visible = o || !this.faux; }
+  montre(dt) { if (!this.vu) return; this.t += dt; this.touche = Math.max(0, this.touche - dt); this.garde = Math.max(0, this.garde - dt); this.v.anime(dt); this.couronne(dt); this.reflete(dt); /* hors de la vue, ni corps ni trait ; le vrai garde son trait, qui porte son ombre */ const c = this.j.cam; c.getWorldDirection(b); a.subVectors(this.pos, c.position); const o = a.dot(b) > a.length() * .4 - 3; this.v.m.visible = o; this.v.k.visible = o || !this.faux; this.devant(dt, c); }
+  devant(dt, c) {
+    a.y += 1.1; b.copy(this.j.h.pos).sub(c.position); b.y += 1; const l = a.length(), L = b.length(), e = l < L - .4 ? Math.acos(clamp(a.dot(b) / (l * L), -1, 1)) * l : 9, but = this.j.cine ? 0 : (this.etat === 'arme' ? .55 : .74) * clamp((1.5 - e) / .9, 0, 1), v0 = this.vo || 0;
+    if (!but && !v0) return; this.vo = damp(v0, but, 11, dt); if (this.vo < .02 && !but) this.vo = 0; const k = this.v.k.visible; this.v.voile(this.vo); if (this.faux) this.v.m.castShadow = false; /* l'ombre reste l'indice du vrai */ this.v.k.visible = k && this.vo < .3;
+  }
 }
 export class Double {
   constructor(j, V) { Object.assign(this, { j, V, c: V.c.clone().add(V3(0, .34, 0)), et: 'absente', te: 0, phase: 1, hp: 1, max: 1, nom: 'Ton Double', sceaux: [], corps: [], reflets: [], t: 0, tEch: 12, ech: 0, meme: 0, vus: { pare: 0, renvoi: 0 }, defaites: 0 }); this.centreS = V3(); this.solNu = true; /* un sol poli ne se peint pas : Peinture n'y pose pas son anneau blanc */ this.partage = ['et', 'te', 'phase', 'hp', 'max', 'cache', 'ech', 'pos0', 'yaw0', 'etat0', 'te0', 'pos1', 'yaw1', 'etat1', 'te1']; this.tenus = []; j.suit('dbl.c', () => this.et === 'combat' && j.duo ? this.rangs().map(r => r ? [+r.actif, r.nA || 0, GESTES.indexOf(r.geste), +!!r.teinte, r2(r.T || 0), r2(r.te), +(r.cib === j.h), r2(r.pos.x), r2(r.pos.z), +(r.etat === 'arme')] : 0) : 0, (v, neuf) => this.recoit(v, neuf));

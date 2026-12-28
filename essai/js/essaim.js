@@ -1,7 +1,7 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=fc2e8014';
-import { sol, LIEUX } from './world.js?v=fc2e8014';
-import { vif } from './hero.js?v=fc2e8014';
-import { TYPES } from './foes.js?v=fc2e8014';
+import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=840d2432';
+import { sol, LIEUX } from './world.js?v=840d2432';
+import { vif } from './hero.js?v=840d2432';
+import { TYPES } from './foes.js?v=840d2432';
 const a = V3(), b = V3(), c0 = V3(), N = 12, K = 3, COUL = [0xff3d8b, 0x19bfb4, 0xffb52e], TOUR = TAU * .8;
 export class Essaim {
   constructor(j, S) {
@@ -61,7 +61,7 @@ export class Essaim {
       } else if (q.et === 'fuit') {
         q.fu -= dt; q.c.y = Math.max(q.c.y, sol(q.c.x, q.c.z) + 3); for (let i = 0; i < N; i++) { const u = this.t * 5 + i / N * TAU * 2, r = 2.4 + Math.sin(this.t * 6 + i * 2) * 1.5; a.set(q.c.x + Math.cos(u) * r, q.c.y + Math.sin(u * 1.7 + i) * 1.6, q.c.z + Math.sin(u) * r); q.n[i].lerp(a, 1 - Math.exp(-7 * dt)); } this.uE.value[q.k] = .5;
         if (q.fu < 3.6 && q.c.distanceTo(p) < 8) { q.et = 'noue'; q.tn = 0; q.rang = ++this.fils; this.repris = (this.repris || 0) + 1; j.texte('Reprise !', 1); j.snd.anneau(6); j.vib(20, .8); j.kick(4); j.fx.onde(q.c.x, q.c.y, q.c.z, 10, COUL[q.k], .5); }
-        else if (q.fu <= 0) { q.et = 'libre'; q.dep.copy(q.c).sub(q.c0); j.texte('Elle rentre à son arbre', 1.4); }
+        else if (q.fu <= 0) { q.et = 'libre'; q.dep.copy(q.c).sub(q.c0); j.texte('La nuée rentre à son arbre', 1.4); }
       } else { q.te += dt; const e = clamp(q.te / 1.6, 0, 1), m = this.co[q.k].position; for (let i = 0; i < N; i++) { const u = q.te * (4 - 2.4 * e) + i / N * TAU, r = 13 - 8 * e; a.set(m.x + Math.cos(u) * r, m.y + Math.sin(u * 2 + i) * 1.6, m.z + Math.sin(u) * r); q.n[i].lerp(a, 1 - Math.exp(-5 * dt)); }
         const s = e < .55 ? .001 : 1 - Math.exp(-(q.te - .88) * 5) * Math.cos((q.te - .88) * 13); this.co[q.k].scale.setScalar(Math.max(.001, s)); if (e >= .55 && !q.fl) { q.fl = 1; j.fx.gerbe(m, [COUL[q.k], 0xffffff], 50, 12, { s: 1.6 }); j.snd.sceau(); j.secoue(.35); j.vib(40, .9); j.monde.fleurit(this.ax.x, this.ax.z, 34 + 26 * this.P.filter(o => o.fl).length, 1.6); if (this.P.every(o => o.fl)) this.fin(); } }
       q.ecl = Math.max(0, q.ecl - dt * .9); this.uE.value[q.k] = q.ecl * q.ecl; this.uK.value[q.k] = damp(this.uK.value[q.k], q.et === 'libre' ? 0 : 1, 4, dt); for (let i = 0; i < N; i++) this.uN.value[q.k * N + i].copy(q.n[i]);

@@ -28,7 +28,7 @@ export default {
   soleil: [-.42, .46, -.78], lumiere: [0xffe2b4, 3.1], ambiance: [0xffeccb, 0x14504e, 1.5],
   mer: false, arbres: false, rivieres: 0, brume: .8, nuit: true, nuitTypes: ['mite', 'mite', 'frelon', 'masque'],
   lieux: [
-    { id: 'e_stele1', type: 'stele', x: 18, z: 402, cap: 3.4, texte: 'Une page de cahier, sous verre. Trente-deux bâtons, rangés par cinq.' },
+    { id: 'e_stele1', type: 'stele', x: 18, z: 402, cap: 3.4, texte: 'Une page de cahier, sous verre. Seize bâtons, rangés par quatre.' },
     { id: 'e_stele2', type: 'stele', x: -236, z: 214, cap: 1, texte: 'Trois tours. Pas deux. Souligné deux fois, d’une main d’enfant.' },
     { id: 'e_coffre1', type: 'coffre', x: -330, z: 97, cap: 2, nom: 'Le Haut de l’aiguille', butin: 2 },
     { id: 'e_coffre2', type: 'coffre', x: 348, z: -128, cap: 4, nom: 'Derrière le peigne', butin: 1 },
@@ -46,6 +46,8 @@ export default {
     herbe: 'a=mix(vec3(.01,.34,.34),vec3(1.,.60,.10),smoothstep(.40,.62,z)); a=mix(a,vec3(1.,.90,.55),step(.86,aI.w));'
   },
   sources: [['s1', 'Source des bancs', [['cloche']]], ['s2', 'Source du peigne', [['cloche']]], ['s3', 'Source haute', [['cloche']]]],
+  MELANGE: { vague: 0, rafale: 0, ecart: 0, boire: 0, cadence: 0, enchaine: 0 },
+  ENVIES: ['e-poids1', 'e-volant'],
   large: 100, // on se bat en volant : la source tient plus loin qu'ailleurs
   VAGUES: [
     [['cloche'], ['cloche', 'cloche', 'mite', 'mite']], // montrer, sans risque, puis avec deux gêneuses
@@ -53,7 +55,7 @@ export default {
     [['souffleuse', 'frelon', 'frelon'], ['jumelle', 'souffleuse', 'voilier', 'frelon'], ['voilier', 'voilier', 'souffleuse', 'frelon', 'frelon']] // exiger, sous pression et en l'air
   ],
   rayons: [96, 96, 96], alerte: ['', '', ''],
-  entree: [['Ne te penche pas. Il n’y a rien en bas.', 3.6, 'Dogu'], ['Il y avait trente-deux marches. Il les comptait à voix haute.', 4.6, 'Oriane']],
+  entree: [['Ne te penche pas. Il n’y a rien en bas.', 3.6, 'Dogu'], ['Il y avait seize marches. Il les comptait à voix haute.', 4.6, 'Oriane']],
   VOIX: [
     [['Trois tours, et elles suivent. C’est Émile qui avait trouvé.', 4.6, 'Oriane'], ['Ces bancs ? Des pêcheurs. Sûrement des pêcheurs.', 4, 'Dogu']],
     [['Il en ramenait une dans un bocal. Je l’ouvrais quand il dormait.', 5, 'Oriane'], ['Je n’ai jamais vu de bocal, ici.', 3.4, 'Dogu']],
@@ -63,7 +65,7 @@ export default {
   courants: [[[-88, 76, 236], [-40, 92, 196], [50, 108, 158], [130, 118, 112], [190, 124, 66], [228, 114, 36]], [[232, 116, -6], [196, 138, -70], [110, 152, -140], [0, 160, -190], [-110, 158, -190], [-190, 152, -168], [-224, 146, -156]], [[-222, 146, -132], [-190, 140, -70], [-150, 112, -20], [-96, 78, 10], [-40, 50, 8]]],
   vents: [[-52, 330, 92, 6], [62, 306, 90, 6], [-160, 200, 98, 6], [172, 130, 118, 7], [286, -70, 122, 7], [-262, 20, 150, 7], [40, -250, 126, 7], [-160, -262, 128, 7]],
   camps: [[108, 262, ['mite', 'mite', 'mite', 'mite']], [-238, 222, ['frelon', 'mite', 'mite']], [22, 198, ['fileuse', 'mite', 'mite']], [338, 182, ['fileuse', 'frelon']], [330, -138, ['voilier', 'frelon']], [-96, -332, ['souffleuse', 'voilier']], [-378, -62, ['fileuse', 'fileuse', 'mite', 'mite']], [236, -262, ['frelon', 'frelon', 'souffleuse']], [-206, 42, ['voilier', 'mite', 'mite', 'mite']], [168, -138, ['souffleuse', 'frelon']]],
-  NIDS: [[-68, 288, 11, 0], [-122, 238, 12, 1], [-66, 236, 13, 2], [206, 44, 12, 0], [268, 4, 13, 1], [238, 52, 13, 2], [-206, -128, 12, 0], [-256, -176, 12, 1], [-232, -118, 14, 2], [108, 240, 11, 1], [-216, 240, 11, 2], [40, 206, 12, 0], [316, 166, 12, 1], [312, -120, 12, 2], [-80, -312, 12, 0], [-190, 58, 12, 1], [104, -284, 13, 2], [152, -318, 13, 0], [128, -268, 14, 1], [-308, 78, 14, 2]],
+  NIDS: [[-20, 352, 104, 0], [-68, 288, 11, 0], [-122, 238, 12, 1], [-66, 236, 13, 2], [206, 44, 12, 0], [268, 4, 13, 1], [238, 52, 13, 2], [-206, -128, 12, 0], [-256, -176, 12, 1], [-232, -118, 14, 2], [108, 240, 11, 1], [-216, 240, 11, 2], [40, 206, 12, 0], [316, 166, 12, 1], [312, -120, 12, 2], [-80, -312, 12, 0], [-190, 58, 12, 1], [104, -284, 13, 2], [152, -318, 13, 0], [128, -268, 14, 1], [-308, 78, 14, 2]],
   ILOTS: [[-42, 90, 342, 7, 6], [48, 86, 326, 7, 7], [72, 76, 288, 6, 6], [-158, 78, 252, 6, 6], [-176, 88, 184, 7, 6], [14, 72, 166, 7, 7], [168, 86, 206, 7, 6], [186, 98, 112, 8, 7], [286, 116, -62, 7, 7], [206, 114, -92, 6, 6], [184, 110, -224, 7, 6], [58, 108, -256, 7, 7], [-24, 104, -292, 7, 7], [-152, 120, -246, 7, 6], [-168, 132, -116, 6, 6], [-292, 128, -110, 7, 6], [-306, 116, 8, 7, 6], [-272, 104, 136, 6, 7], [-150, 98, 98, 7, 6], [286, 92, 118, 7, 6]],
   PONTS: [['s1', 'terrasses'], ['verger', 'gue'], ['s2', 'peigne'], ['reine', 'haute'], ['s3', 'ouest'], ['aiguille', 'relais']],
   SECRETS: [

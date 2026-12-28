@@ -1,9 +1,10 @@
-import { REG, THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, merge, petale } from './core.js?v=fc2e8014';
-import { sol, pente, LIEUX } from './world.js?v=fc2e8014';
+import { REG, THREE, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, merge, petale } from './core.js?v=840d2432';
+import { sol, pente, LIEUX } from './world.js?v=840d2432';
 const n = V3(), t = V3(), c = V3(), a = V3(), B = new THREE.Matrix4(), UP = V3(0, 1, 0);
+const SOU = [0x19dcc9, 0xffffff], FORT = { h: 18, l: 1.4 };
 export class Grimpe {
   constructor(j) { this.j = j; this.V = []; this.act = null; this.t = this.tb = this.tc = this.k = 0; this.su = 0; if (REG !== 1) return; j.voie = this; for (const s of ['s2', 's3']) { const v = this.trace(s, LIEUX.s1); if (v) this.V.push(v); } }
-  sauve(S) { S.gri = this.su; } charge(S) { this.su = S.gri | 0; }
+  sauve(S) { S.gri = this.su | (this.mu ? 2 : 0); } charge(S) { this.su = S.gri & 1; this.mu = S.gri & 2; }
   trace(id, de) {
     const [X, Z] = LIEUX[id], a0 = Math.atan2(de[0] - X, de[1] - Z); let m = null, mq = 1e9; for (let i = 0; i < 48; i++) { const an = i / 48 * TAU, s = Math.sin(an), k = Math.cos(an), h = r => sol(X + s * r, Z + k * r); let r0 = 74; while (r0 > 20 && (h(r0 - 1.5) - h(r0)) / 1.5 < 1.1) r0 -= 1; let r1 = r0; while (r1 > 8 && (h(r1 - 1.5) - h(r1)) / 1.5 > .8) r1 -= 1; const y0 = h(r0), dy = h(r1) - y0; if (dy < 9 || y0 < 5 || h(r0 + 9) < 4 || h(r0 + 18) < 3 || Math.abs(h(r0 + 9) - y0) > 7 || h(Math.max(6, r1 - 7)) < h(r1) - 3) continue; const q = Math.abs(wrap(an - a0)) * 14 - dy * .5 + (h(12) - h(r1)) * .6; if (q < mq) { mq = q; m = { s, k, r0, r1 }; } }
     if (!m) return null; { const h = r => sol(X + m.s * r, Z + m.k * r), r1 = m.r0 + 12; while (m.r0 < r1 && (h(m.r0) - h(m.r0 + 1)) > .4) m.r0 += .5; } /* jusqu'en bas du talus : la première prise est à hauteur des yeux */ const P = []; let y = -99; for (let r = m.r0; r >= m.r1 - .5; r -= .1) { const x = X + m.s * r, z = Z + m.k * r, q = sol(x, z); if (q - y > 1.45 || !P.length) { P.push(V3(x, q, z)); y = q; } } const v = { id, P, pied: P[0].clone(), haut: P[P.length - 1].y, dx: -m.s, dz: -m.k, X, Z };
@@ -11,14 +12,36 @@ export class Grimpe {
     im.castShadow = false; this.j.scene.add(im); this.pose(v, 0); im.computeBoundingSphere(); return v;
   }
   pose(v, T) { v.M.forEach((m, i) => { const k = m.k * (1 + .22 * Math.max(0, Math.sin(T * 4.2 - i * .75)) ** 3); v.im.setMatrixAt(i, B.compose(m.p, m.q, a.set(k, k, k))); }); v.im.instanceMatrix.needsUpdate = true; }
+  contact() { const h = this.j.h; if (h.et === 'mur') { if (this.y0 === undefined) this.y0 = h.pos.y; if (h.pos.y - this.y0 > 5) { this.mu = 1; this.j.cons.fait('mur'); return; } this.tC = this.j.tps; } if (this.tC !== undefined && this.j.tps - this.tC < 4) this.j.cons.propose('mur', document.body.classList.contains('tact') ? 'Continue de <b>pousser</b> vers la paroi : tu grimpes' : 'Continue d’<b>avancer</b> vers la paroi : tu grimpes', null, 2); else if (this.tC !== undefined) this.mu = 1; }
   maj(dt) {
-    if (!this.V.length) return; const j = this.j, h = j.h, p = h.pos; this.t += dt; this.act = null; for (const v of this.V) { const s = j.sources.find(s => s.id === v.id) || j.sources[v.id === 's2' ? 1 : 2], D = Math.hypot(p.x - v.X, p.z - v.Z), pr = Math.hypot(p.x - v.pied.x, p.z - v.pied.z); if (pr < 90) this.pose(v, this.t); if (s && s.et !== 'libre' && D < 105 && p.y < v.haut - 5 && h.et !== 'mort') { this.act = v; v.d = pr; } }
-    const v = this.act; if (h.et === 'mur' && v && v.d < 30) { this.tm = (this.tm || 0) + dt; if (this.tm > 1.2) this.su = 1; } else this.tm = 0;
+    if (!this.mu) this.contact(); if (!this.V.length) return; const j = this.j, h = j.h, p = h.pos; this.t += dt; this.act = null; for (const v of this.V) { const s = j.sources.find(s => s.id === v.id) || j.sources[v.id === 's2' ? 1 : 2], D = Math.hypot(p.x - v.X, p.z - v.Z), pr = Math.hypot(p.x - v.pied.x, p.z - v.pied.z); if (pr < 90) this.pose(v, this.t); if (s && s.et !== 'libre' && D < 105 && p.y < v.haut - 5 && h.et !== 'mort') { this.act = v; v.d = pr; } }
+    this.souffle(dt); const v = this.act; if (h.et === 'mur' && v && v.d < 30) { this.tm = (this.tm || 0) + dt; if (this.tm > 1.2) this.su = 1; } else this.tm = 0;
     if (!v || this.su || j.cine) { this.tb = 0; return; }
     if (!v.vu && v.d < 20 && h.surSol) { v.vu = 1; this.tc = 2.4; } if (this.tc > 0) { this.tc -= dt; const i = Math.min(v.P.length - 1, 5), q = v.P[i]; j.cy = dampA(j.cy, Math.atan2(q.x - p.x, q.z - p.z), 3, dt); j.cp = damp(j.cp, -.32, 4, dt); }
     if (v.d < 16 && h.et !== 'mur') { if ((this.tb += dt) > 15) { this.tb = -40; j.crie('Pousse contre la paroi, tu grimpes.', 3.5); } } else if (v.d > 24) this.tb = Math.min(this.tb, 0);
   }
-  but() { const v = this.act, h = this.j.h; if (!v || this.j.foes.some(f => !f.mort && f.dh < 22) || !h.surSol || h.pos.y > v.pied.y + 14) return null; const o = this.o = this.o || { p: V3(), y: 4, t: 'Prises' }; o.p.copy(v.pied); return o; }
+  but() {
+    const v = this.act, h = this.j.h, p = h.pos, S = this.so; if (S && !S.port && p.y < S.v.haut - 12) return S.o; if (!v) { this.gu = null; return null; }
+    if (this.gu !== v) { if (!h.surSol || p.y > v.pied.y + 14 || this.j.foes.some(f => !f.mort && f.dh < 22)) return null; this.gu = v; this.sg = 0; }
+    const o = this.o = this.o || { p: V3(), y: 4, t: 'Prises', d: 0 }, P = v.P; o.d = 0; if (h.et === 'mur' || p.y > v.pied.y + 6) { let i = 0; while (i < P.length - 1 && P[i].y < p.y) i++; o.p.copy(P[Math.min(P.length - 1, i + 2)]); o.y = 2; return o; } o.y = 4;
+    const ah = Math.atan2(p.x - v.X, p.z - v.Z), e = wrap(Math.atan2(-v.dx, -v.dz) - ah), R = Math.hypot(v.pied.x - v.X, v.pied.z - v.Z); if (Math.abs(e) < .6) { this.sg = 0; o.p.copy(v.pied); return o; }
+    if (!this.sg || Math.abs(e) < 2.4) this.sg = Math.sign(e); const an = ah + this.sg * .5, r = R + 8; o.p.set(v.X + Math.sin(an) * r, 0, v.Z + Math.cos(an) * r); o.p.y = Math.max(1, sol(o.p.x, o.p.z)); o.d = Math.abs(e) * R + Math.abs(Math.hypot(p.x - v.X, p.z - v.Z) - R); return o;
+  }
+  souffle(dt) {
+    const j = this.j, h = j.h, p = h.pos, v = this.act; for (const q of this.V) if (h.surSol && p.y > q.haut - 6 && Math.hypot(p.x - q.X, p.z - q.Z) < 60) q.ete = 1;
+    if (this.so) { this.tient(dt); return; } if (!v || j.cine || h.et === 'mort') return; if (h.et === 'mur') { v.tB = 0; return; } if (!h.surSol || p.y > v.haut - 12) return; const pres = j.foes.some(f => !f.mort && f.dh < 22);
+    if (!pres) v.tB = (v.tB || 0) + dt; if (v.tB > (v.ete ? .8 : 40)) { v.tB = 0; this.leve(v); }
+  }
+  leve(v) {
+    const j = this.j, p = j.h.pos, a0 = Math.atan2(p.x - v.X, p.z - v.Z); let x = v.pied.x - v.dx * 7, z = v.pied.z - v.dz * 7; for (let i = 0; i < 13; i++) { const an = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .12, s = Math.sin(an), k = Math.cos(an), f = r => sol(v.X + s * r, v.Z + k * r); let r = 74; while (r > 20 && (f(r - 1.5) - f(r)) / 1.5 < 1.1) r--; if (r <= 20) continue; r += 7; const X = v.X + s * r, Z = v.Z + k * r, y = f(r); if (y < .8 || y > v.haut - 10 || Math.abs(f(r + 5) - y) > 6) continue; if (j.monde.obb.some(o => o.actif && o.c.y > y + 2 && Math.hypot(o.c.x - X, o.c.z - Z) < 4 + Math.min(o.r, 9))) continue; x = X; z = Z; break; }
+    const y = Math.max(0, sol(x, z)); this.so = { v, x, z, y, n: 0, k: 0, port: 0, w: j.monde.vent(x, z, y - 1, v.haut + 12, 6), o: { p: V3(x, y + 1, z), y: 5, t: 'Souffle' } }; this.so.w.r = -1; /* le porter se fait ici, droit et sans dériver contre la paroi */ j.snd.riviere(); if (!this.dS) { this.dS = 1; j.crie('Un souffle se lève. Marche dedans, il te remonte.', 4); }
+  }
+  tient(dt) {
+    const j = this.j, h = j.h, p = h.pos, S = this.so, v = S.v, s = j.sources.find(s => s.id === v.id), D = Math.hypot(p.x - S.x, p.z - S.z); if (S.port) { // porté : droit vers le haut, puis lâché vers la source
+      if (h.et === 'mort' || h.et === 'pique' || j.cine || (S.port += dt) > 6) S.port = 0; else { const ux = v.X - p.x, uz = v.Z - p.z, L = Math.hypot(ux, uz) || 1; h.surSol = false; h.sup = null; h.vol = h.volMax; h.inv = Math.max(h.inv, .3); if (p.y > v.haut + 5) { S.port = 0; h.et = 'plane'; h.vit = 17; h.yaw = Math.atan2(ux, uz); h.vel.set(ux / L * 16, 6, uz / L * 16); } else { h.et = 'air'; h.vel.set((S.x - p.x) * 2, 26, (S.z - p.z) * 2); } }
+    } else if (D < 5 && p.y < v.haut - 4 && !(h.att > 0) && !j.cine && (h.surSol || h.et === 'air' || h.et === 'plane')) { S.port = .01; h.et = 'air'; h.surSol = false; h.sup = null; p.y += .4; j.snd.aile(); j.vib(20, .5); }
+    if (!S.port && (h.surSol && p.y > v.haut - 6 && D < 90 || D > 130 || s && s.et === 'libre')) { S.w.t = 1; this.so = null; return; } if ((S.n -= dt) <= 0 && D < 110) { S.n = .3; S.k = (S.k + 1) % 6; j.fx.onde(S.x, S.y + S.k * 4, S.z, 6, S.k % 2 ? 0xffffff : 0x19dcc9, .9); a.set(S.x, S.y + .5, S.z); j.fx.gerbe(a, SOU, 3, 4, FORT); }
+  }
   mene(d, dt) {
     const v = this.act, h = this.j.h; if (!v || v.d > 34 && h.et !== 'mur' || this.j.cine) { if (this.on) { this.on = 0; d.g.rotation.x = 0; } return false; } const P = v.P, N = P.length - 1; let i = 0; while (i < N && P[i].y < h.pos.y) i++; const suit = h.pos.y > v.pied.y + 3, w = this.t % 5.4, but = Math.min(N, suit ? i + 5 : w < 3.4 ? 3 : 0); if (!this.on) { this.on = 1; this.k = 0; d.g.rotation.order = 'YXZ'; d.vis = 1; }
     const e = but - this.k, s = clamp(e * 3, -7, suit ? 9 : 5), A = clamp(Math.abs(s) / 4, 0, 1); this.k = clamp(this.k + s * dt, 0, N); const q = Math.floor(this.k), f = this.k - q; d.pos.lerpVectors(P[q], P[Math.min(N, q + 1)], f); d.pos.x += v.dz * 1.9; d.pos.z -= v.dx * 1.9; d.pos.y = sol(d.pos.x, d.pos.z); pente(d.pos.x, d.pos.z, n); d.ph += dt * (3 + Math.abs(s) * 2.4); const r = Math.sin(d.ph); d.g.visible = true; d.g.position.copy(d.pos).addScaledVector(n, .15); d.yaw = Math.atan2(-n.x, -n.z); d.g.rotation.y = d.yaw; d.g.rotation.x = damp(d.g.rotation.x, -Math.acos(clamp(n.y, 0, 1)), 8, dt); d.g.scale.setScalar(1); d.c.position.y = 1 + Math.abs(Math.cos(d.ph)) * .12 * A; d.c.rotation.x = 0; d.l.forEach((l, i) => l.rotation.x = (i < 2 ? r : -r) * .9 * A); d.te.rotation.set(0, A < .2 ? 2.2 * Math.sin(this.t * 1.1) : 0, 0); d.q.rotation.set(.2, Math.sin(this.t * 3) * .35, 0); return true;

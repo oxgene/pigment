@@ -1,8 +1,8 @@
-import { CT } from './core.js?v=fc2e8014';
-import { sol, LIEUX } from './world.js?v=fc2e8014';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=fc2e8014';
-import { planche } from './foes.js?v=fc2e8014';
-import { lerp, sst, rnd, dampA, wrap } from './core.js?v=fc2e8014';
+import { CT } from './core.js?v=840d2432';
+import { sol, LIEUX } from './world.js?v=840d2432';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=840d2432';
+import { planche } from './foes.js?v=840d2432';
+import { lerp, sst, rnd, dampA, wrap } from './core.js?v=840d2432';
 const a = V3(), b = V3(), RE = 0xc2331c;
 let G; function geos() {
   if (G) return G; G = {}; const ru = (s = 1) => [.6, 1.1, 1.4, 1.45, 1.2, .8].map((r, i) => ({ g: new THREE.CylinderGeometry(r * s, [1.1, 1.4, 1.45, 1.2, .8, .4][i] * s, .5 * s, 10, 1, true), m: M4(0, (3 - i * .5) * s, 0), c: i % 2 ? JAUNE : IVOIRE }));
@@ -21,7 +21,7 @@ export class Lieux {
       const y = sol(s.x, s.z), L = { ...s, p: V3(s.x, y, s.z), fait: false, et: 'clos', te: 0, u: 0, ob: [], vis: true }; ob = L.ob;
       if (s.genre === 'poids' || s.genre === 'lampes' || s.genre === 'coffre') { L.gr = met(G.graine, s.x, y + 1.4, s.z); L.pe = [0, 1, 2, 3, 4, 5].map(i => { const g = new THREE.Group(); g.position.copy(L.p); g.rotation.y = i * TAU / 6; const q = new THREE.Group(); q.position.z = 1.5; g.add(q); const m = new THREE.Mesh(G.petale, this.mat); m.castShadow = true; q.add(m); sc.add(g); ob.push(g); return q; }); }
       if (s.genre === 'coffre') this.prise(L, 'c', L.p.clone().setY(y + 2), () => { this.ouvre(L); return 1; });
-      if (s.genre === 'poids') { const x = s.x + 9, z = s.z + 3, yy = sol(x, z); L.mat = met(G.mat, x, yy, z); L.po = met(G.poids, x + 3, yy + 3.2, z); L.yp = yy + 3.2; this.prise(L, 'p', L.po.position, q => { L.et = 'leve'; L.te = 7 * q.force; j.snd.ressource(.8); j.texte('Elle le soulève. Vite !', 1.6); return 2; }); }
+      if (s.genre === 'poids') { const x = s.x + 9, z = s.z + 3, yy = sol(x, z); L.mat = met(G.mat, x, yy, z); L.po = met(G.poids, x + 3, yy + 3.2, z); L.yp = yy + 3.2; this.prise(L, 'p', L.po.position, q => { L.et = 'leve'; L.te = 7 * q.force; j.snd.ressource(.8); j.texte('La nuée le soulève. Vite !', 1.6); return 2; }); }
       if (s.genre === 'lampes') { L.la = [0, 1, 2].map(i => { const an = i * TAU / 3 + .4, R = 13, x = s.x + Math.sin(an) * R, z = s.z + Math.cos(an) * R, yy = Math.max(sol(x, z), y - 8); met(G.lampe, x, yy, z); const f = met(G.feu, x, yy + 4.3, z, this.eteinte), e = { f, t: 0 }; this.prise(L, 'l' + i, f.position, q => { e.t = 16 * q.force; f.material = this.vive; j.snd.anneau(3 + L.la.filter(o => o.t > 0).length * 3); j.fx.gerbe(f.position, [JAUNE, 0xffffff], 16, 7); if (L.la.every(o => o.t > 0)) this.ouvre(L); else j.texte(`${L.la.filter(o => o.t > 0).length} sur 3`, 1.2); return .4; }, () => !L.fait && !(e.t > 3)); return e; }); }
       if (s.genre === 'passage') { L.pu = met(G.puits, s.x, y + .2, s.z); this.prise(L, 'u', L.p.clone().setY(y + 1), () => { this.puits(L); this.fini(L); return 1; }); }
       return L; }); this.reperes();

@@ -1,10 +1,10 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale, seeded } from './core.js?v=fc2e8014';
-import { sol, ART } from './world.js?v=fc2e8014';
-import { planche } from './foes.js?v=fc2e8014';
-import { vif } from './hero.js?v=fc2e8014';
-import { Sceau } from './colosse.js?v=fc2e8014';
-import { mZ } from './gardiens.js?v=fc2e8014';
-import { matPouls } from './arteres-pouls.js?v=fc2e8014';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale, seeded } from './core.js?v=840d2432';
+import { sol, ART } from './world.js?v=840d2432';
+import { planche } from './foes.js?v=840d2432';
+import { vif } from './hero.js?v=840d2432';
+import { Sceau } from './colosse.js?v=840d2432';
+import { mZ } from './gardiens.js?v=840d2432';
+import { matPouls } from './arteres-pouls.js?v=840d2432';
 const a = V3(), b = V3(), c = V3(), NOIR = 0x0f0912, BOIS = 0x241722, IV = 0xf4ead6, ROUGE = 0xc4122e, VIF = 0xff1f4b, OR = 0xffb52e, R_ = { rouge: true }, O_ = { parable: true };
 const ATT = { rire: { P: .9, D: 2.7 }, dents: { P: .95, D: 2.1 }, langue: { P: 1.15, D: 2.5 }, gencives: { P: .9, D: 3 }, crachat: { P: 1.05, D: 2.6 }, aspire: { P: .7, D: 3.3 }, pluie: { P: 1, D: 2 }, glotte: { P: .95, D: 1.9 }, molaires: { P: .9, D: 1.7 } };
 const ANNONCE = { rire: 'Saute les anneaux', dents: 'Pare, et renvoie-lui ses dents', langue: 'Sa langue !', gencives: 'Ne reste pas là', crachat: 'Pare la vague d’or', aspire: 'Il aspire. Recule !', pluie: 'Ça goutte', glotte: 'Pare !', molaires: 'Elles sortent du sol' };
@@ -91,7 +91,7 @@ export class Rieur {
     this.n++; if (this.phase > 1) { this.dir = this.n * 2.4; return; } if (this.gu) { const l = this.j.joueurs(), q = p => { const e = this.loc(p.pos); return p.et !== 'mort' && Math.abs(Math.abs(e.x) - 11.5) < 3 && e.z > .5 && e.z < 8 && e.y < 5; }; if (l.length > 1 && l.some(q) && !this.tenu) { this.tenu = 1; this.j.texte('La mâchoire tient !', 1.4); this.j.snd.brise(); return; } this.tenu = 0; this.gu = 0; this.fe = 2; if (!this.phase || this.n % 2) this.att = 1.1; } else if (--this.fe <= 0) { this.gu = 1; this.tenu = 0; } else this.att = .3;
   }
   bascule() { // la bouche vient de s'ouvrir ou de se refermer, sur cet appareil
-    const j = this.j, h = j.h; this.guV = this.gu; if (this.gu) { for (const s of this.sceaux) s.pris = 0; j.snd.eclot && j.snd.eclot(.7); this.mond(0, 0, 26, a); j.fx.onde(a.x, a.y + .4, a.z, 26, OR, .9); this.mond(0, 8, 2, a); j.fx.gerbe(a, [OR, 0xffffff, 0xff1f3c], 26, 14, { d: b.copy(this.f).multiplyScalar(9) }); if (!this.vuO) { this.vuO = 1; j.crie('Ouvert ! Il se referme à la vague suivante.', 3); } return; }
+    const j = this.j, h = j.h; this.guV = this.gu; if (this.gu) { for (const s of this.sceaux) s.pris = 0; j.snd.eclot && j.snd.eclot(.7); this.mond(0, 0, 26, a); j.fx.onde(a.x, a.y + .4, a.z, 26, OR, .9); this.mond(0, 8, 2, a); j.fx.gerbe(a, [OR, 0xffffff, 0xff1f3c], 26, 14, { d: b.copy(this.f).multiplyScalar(9) }); if (!this.vuO) { this.vuO = 1; j.crie('Ouvert ! Ça se referme à la vague suivante.', 3); } return; }
     this.mor = 1; j.snd.impact(); j.snd.pare(); j.secoue(this.dedans ? 1.2 : .5); if (this.dedans && h.et !== 'mort') { if (h.esq > 0 || h.souf > 0) { this.crache(1); j.texte('De justesse', 1); } else { h.blesse(3, this.mond(0, 3, -8, c).clone(), R_); this.crache(.8); this.nMo = (this.nMo || 0) + 1; j.texte('Mordu. Il reprend sa couleur', 1.4); if (j.meneur) for (const s of this.sceaux) if (s.max && s.pris > 0 && s.hp > 0) { s.hp = Math.min(s.max, s.hp + s.pris); s.pris = 0; } if (++this.nM === 2 || !this.nM) { this.nM = this.nM || 1; j.crie('La vague l’ouvre, la suivante le ferme. Saute avant qu’elle touche les dents.', 4.5); } } }
   }
   choisit() {
