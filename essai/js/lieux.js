@@ -1,4 +1,4 @@
-import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=d8b60b34';
+import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=f2f5a963'; import { PIECES, matRuine, trie } from './ruines1.js?v=f2f5a963';
 const NO = 0x15111d, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, BO = 0x2a2030;
 export const INCONNUE = 0xb4ff2e; // la couleur qui n'existe nulle part ailleurs : elle mène quelque part
 
@@ -11,26 +11,26 @@ const HOULE = [
   { id: 'trace1', type: 'trace', x: 62, z: 352, vers: 'heron' },
   { id: 'heron', type: 'gardien', x: 112, z: 268, cap: 2.6, qui: 'heron', nom: 'Le Héron de Paille', texte: 'Des draps mouillés, pliés. Ceux de sa maison. Il n’a étendu que ceux des autres.', butin: 2 },
   { id: 'stele1', type: 'stele', x: -72, z: 340, cap: .4, texte: 'Quelqu’un a compté ici les jours sans vent. Il y en a onze, puis plus rien.' },
-  { id: 'porte', type: 'ruine', v: 0, x: -165, z: 325, cap: 2.1, nom: 'La Porte sans mur', texte: 'Gravé à la main : « Qui trouve un mort le porte. »', garde: ['ecorce', 'goutte', 'goutte'] },
+  { id: 'porte', type: 'ruine', v: 0, x: -165, z: 325, cap: 2.1, nom: 'La Porte sans mur', texte: 'Gravé à la main : « Qui trouve quelqu’un le porte. »', garde: ['ecorce', 'goutte', 'goutte'] },
   { id: 'caché1', type: 'coffre', x: 22, z: 312, cap: 2.4, nom: 'Sous la vague' },
-  { id: 'veille1', type: 'tour', v: 0, x: -92, z: 175, nom: 'La Tour des Guetteurs', vue: 260 },
-  { id: 'camp1', type: 'camp', x: 212, z: 296, cap: 3.6, nom: 'Camp des Racines', texte: 'Talon du bon n° 412. Un paquet, léger. Livré par la navette neuf.', apres: 'Il va pleuvoir. Tu as vu tout ce que tu voulais voir ?', garde: ['guetteur', 'ecorce', 'goutte', 'goutte'] },
+  { id: 'veille1', type: 'tour', v: 0, x: -92, z: 175, nom: 'La Tour des Guetteurs', vue: 260, butin: 1 },
+  { id: 'camp1', type: 'camp', x: 212, z: 296, cap: 3.6, nom: 'Camp des Racines', texte: '« Un homme, deux bras. Un mois de pain. »', apres: 'Il va neiger. Tu as tout vu ?', garde: ['guetteur', 'ecorce', 'goutte', 'goutte'] },
   { id: 'ermite', type: 'grotte', x: 196, z: 168, cap: 2.7, grand: 1, qui: 'ermite', nom: 'La Maison de l’Ermite', texte: 'Une baguette de buis, mordue. Les mêmes dents, chaque soir, depuis très longtemps.', butin: 3 },
   { id: 'masque', type: 'ruine', v: 1, x: 335, z: 172, cap: 4.4, nom: 'Le Visage couché', texte: 'Une tasse. On sonnait, on attendait, on en prenait une. Celle-ci a été agrandie.', garde: ['belier', 'masque', 'masque'] },
   { id: 'vanne1', type: 'raccourci', x: 350, z: 62, cap: 4.2, nom: 'La Vanne de l’est', texte: 'Une jauge, graduée jusqu’à douze. Un trait a été ajouté au couteau, sous le zéro.', route: [[338, 0, 70, 9], [250, 0, 150, 62], [120, 0, 215, 70], [10, 0, 235, 46], [-30, 0, 238, 14]] },
-  { id: 'caché2', type: 'coffre', x: 402, z: -28, cap: 5, nom: 'Le Bout de la terre', texte: 'Reçu d’assurance. Fret tombé en route : remboursé. Fret mort à bord : non couvert.', butin: 2 },
-  { id: 'fresque', type: 'fresque', x: 138, z: 48, cap: 3.8, nom: 'Ceux qui la regardaient', texte: 'Dix-septième jour de la fête. Elle plie, et la fleur descend jusqu’à nous. Elle se frappe le dos, et la fleur s’ouvre.', secret: 'danseuse' },
-  { id: 'camp2', type: 'camp', x: 322, z: -186, cap: 4.2, nom: 'Camp du Vent coupé', texte: 'Coulé dans le bronze : « Qui trouve un mort le garde. »', garde: ['belier', 'guetteur', 'guetteur', 'veilleuse'], butin: 2 },
+  { id: 'caché2', type: 'coffre', x: 402, z: -28, cap: 5, nom: 'Le Bout de la terre', texte: 'Reçu d’assurance. Fret tombé en route : remboursé. Fret arrivé froid : non couvert.', butin: 2 },
+  { id: 'fresque', type: 'fresque', x: 138, z: 48, cap: 3.8, nom: 'Ceux qui la regardaient', secret: 'danseuse' },
+  { id: 'camp2', type: 'camp', x: 322, z: -186, cap: 4.2, nom: 'Camp du Vent coupé', texte: 'Coulé dans le bronze : « Qui trouve quelqu’un le garde. »', garde: ['pantin', 'pantin', 'goutte', 'goutte'], butin: 2 },
   { id: 'trace2', type: 'trace', x: 128, z: -160, vers: 'crevasse' },
   { id: 'crevasse', type: 'grotte', x: 182, z: -262, cap: 5.9, nom: 'La Crevasse aux Dents', garde: ['nuee', 'ecorce'], piege: 1, butin: 2 },
   { id: 'veille2', type: 'tour', v: 1, x: 22, z: -292, nom: 'L’Arbre veilleur', vue: 280 },
-  { id: 'stele3', type: 'stele', x: -62, z: -318, cap: .2, texte: 'Une corde usée, un nœud d’enfant. La moitié du cerf-volant manque.' },
-  { id: 'roue', type: 'ruine', v: 3, x: -182, z: -262, cap: 1, nom: 'La Roue arrêtée', texte: 'Une pince à linge, en os. Elle porte le numéro 6 114.', garde: ['veilleuse', 'ecorce', 'goutte', 'goutte'] },
-  { id: 'passage', type: 'grotte', x: -345, z: -222, cap: 1.5, mur: 1, nom: 'Derrière la paroi', garde: ['nuee', 'nuee', 'belier'], piege: 1, butin: 3, texte: 'Émile, 7 ans, sur le mur : 1 m 21. La marque suivante n’a jamais été tracée.' },
+  { id: 'stele3', type: 'stele', x: -62, z: -318, cap: .2 },
+  { id: 'roue', type: 'ruine', v: 3, x: -182, z: -262, cap: 1, nom: 'La Roue arrêtée', garde: ['veilleuse', 'ecorce', 'goutte', 'goutte'] },
+  { id: 'passage', type: 'grotte', x: -345, z: -222, cap: 1.5, mur: 1, nom: 'Derrière la paroi', garde: ['nuee', 'nuee', 'belier'], piege: 1, butin: 3 },
   { id: 'faucheur', type: 'gardien', x: -208, z: 22, cap: 1.2, qui: 'faucheur', nom: 'Le Faucheur aux Masques', texte: 'Des visages de plâtre, une date derrière chacun. Le dernier n’a pas de date.', butin: 3 },
   { id: 'stele4', type: 'stele', x: -148, z: -112, cap: 1.6, texte: 'Le Blanc ne fait pas mal. C’est écrit trois fois, de trois mains différentes.' },
-  { id: 'arcades', type: 'ruine', v: 2, x: -362, z: 118, cap: 1.4, nom: 'Les Arcades noyées', texte: 'Feuille de cadence. Seize pas, un temps. En marge, d’une autre main : plus vite.', apres: 'Des danseuses, par ici. Il paraît que c’était joli.', garde: ['guetteur', 'nuee', 'masque'] },
-  { id: 'camp3', type: 'camp', x: -262, z: 182, cap: 2, nom: 'Camp de la Veilleuse', texte: 'Une table mise pour quatre. Trois assiettes ont servi.', garde: ['veilleuse', 'ecorce', 'ecorce', 'masque'], butin: 2 },
+  { id: 'arcades', type: 'ruine', v: 2, x: -362, z: 118, cap: 1.4, nom: 'Les Arcades noyées', texte: '« Un pas, un temps. »', garde: ['guetteur', 'nuee', 'masque'] },
+  { id: 'camp3', type: 'camp', x: -262, z: 182, cap: 2, nom: 'Camp de la Veilleuse', garde: ['veilleuse', 'ecorce', 'ecorce', 'masque'], butin: 2 },
   { id: 'autel', type: 'autel', x: -372, z: 5, cap: 1.5, nom: 'Les deux Mains' },
   { id: 'trace3', type: 'trace', x: -300, z: -80, vers: 'passage' }
 ];
@@ -81,6 +81,11 @@ export function planche(pts, ep, s, ox, oy) { const sh = new THREE.Shape(pts.map
 const MASQUE = [[0, 30], [55, 0], [110, 30], [98, 95], [55, 150], [12, 95]];
 export const visage = (k, x, y, z, rx = 0, ry = 0, rz = 0, c = IV, cil = RO) => { const m = M4(x, y, z, rx, ry, rz, k); return [{ g: planche(MASQUE, .26, .0125, 55, 75), c }, ...[-1, 1].map(s => pt(.52, .17, 0, s * .14, .1, .18, 0, 0, -s, NO)), pt(.6, .13, 0, 0, -.78, .18, 0, 0, 0, cil)].map(q => ({ ...q, m: q.m ? m.clone().multiply(q.m) : m })); };
 const totem = (x, z, h, c, r, e = 1.1) => { const n = Math.ceil(h / 2.6), L = []; for (let i = 0; i < n; i++) L.push(bx(x + (r() - .5) * .25, h * (i + .5) / n, z, e * (1.15 - .25 * i / n), h / n * .96, e, i % 3 === 2 ? GR : c, 0, (r() - .5) * .3, 0)); return L; };
+function maison(L, x, z, o) {
+  const S = Math.sin(o), C = Math.cos(o), P = (u, y, v, w, h, d, c, rx = 0, rz = 0) => L.push({ g: new THREE.BoxGeometry(w, h, d), m: M4(0, 0, 0, 0, o, 0).setPosition(x + u * C + v * S, y, z - u * S + v * C).multiply(M4(0, 0, 0, rx, 0, rz)), c });
+  for (let i = 0; i < 8; i++) P(0, .16 + i * .27, 0, 3.99 - (i % 2) * .04, .27, 2.99 - (i % 2) * .04, i % 2 ? 0xfaf6ec : 0xece4d4); for (const s of [-1, 1]) for (const v of [-1, 1]) P(s * 1.97, 1.1, v * 1.47, .16, 2.24, .16, 0xe2d8c4); for (let i = 0; i < 5; i++) P(0, 2.33 + i * .19, 0, 3.6 - i * .76, .2, 2.7, i % 2 ? 0xfaf6ec : 0xece4d4);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) P(s * (1.95 - i * .52), 2.3 + i * .275, 0, .66, .07, 3.7, i % 2 ? 0x4a4152 : NO, 0, -s * .486); P(-.9, 3.3, -.6, .5, 1.3, .5, GR); P(-1.3, 1.25, 1.5, .62, .8, .06, 0x3d5f8a); P(-1.3, 1.25, 1.53, .72, .06, .04, 0xe2d8c4); P(0, .06, 1.95, 1.4, .16, .8, GR);
+}
 const DECOR = {
   ruine(d, r) {
     const L = [], B = [], v = d.v | 0; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3, R = 9 + r() * 2.5; L.push(bx(Math.sin(a) * R, .1, Math.cos(a) * R, 3 + r() * 1.6, .5, 2 + r(), IV, 0, a + r(), 0)); }
@@ -99,7 +104,7 @@ const DECOR = {
     const L = [], B = [], n = 18; for (let i = 0; i < n; i++) { if (i === 0 || i === 1 || i === 10) continue; const a = (i - .5) / n * TAU, R = 16.5, h = 5 + r() * 2.4; for (let k = -1; k < 2; k++) { const b = a + k * .115, x = Math.sin(b) * R, z = Math.cos(b) * R, H = h - Math.abs(k) * .9; L.push({ g: new THREE.CylinderGeometry(.08, .55, H, 5), m: M4(x, H / 2 - .3, z, Math.cos(b) * .1, 0, -Math.sin(b) * .1), c: k ? BO : NO }); } B.push([Math.sin(a) * R, 2.2, Math.cos(a) * R, 2.9, 2.6, .5, a]); }
     L.push(bx(0, 8, -5, .55, 16, .55, NO), bx(0, 15.2, -5, 5.4, .4, .4, NO)); for (let i = 0; i < 5; i++) L.push(pt(8.5 - Math.abs(i - 2) * 1.5, .75, .05, (i - 2) * 1.05, 15, -5, Math.PI, 0, (i - 2) * .02, i % 2 ? IV : MG, 6)); B.push([0, 8, -5, .4, 8, .4]);
     for (const [x, z] of [[-10, 8], [11, -4]]) { L.push(bx(x, .9, z, .3, 1.8, .3, NO)); for (let i = 0; i < 5; i++) L.push(pt(1.7, .4, .2, x, 1.6, z, .3, i * TAU / 5, 0, i % 2 ? OR : 0xff6a1e, 5)); }
-    for (const [x, z, h] of [[-8.5, -8, 2.2], [8.5, -9.5, 1.8]]) { L.push(bx(x, h / 2, z, 4, h, 3, GR, 0, r(), 0), bx(x, h + .2, z, 4.8, .4, 3.8, NO, 0, r() * .3, .05)); B.push([x, h / 2, z, 2.2, h / 2 + .3, 1.7]); } return { L, B, coffre: [0, -9.5] };
+    for (const [x, z, h] of [[-8.5, -8, 2.2], [8.5, -9.5, 1.8]]) { const o = r(); if (d.id === 'camp3' && x < 0) { d.maison = [x, z, o]; /* ecrits.js y met le numéro, la table et le carnet */ /* une porte close, et deux pots de cendre que personne n’a rentrés (univers/objets-2.md, 7) */ const S = Math.sin(o), C = Math.cos(o), q = (u, v) => [x + u * C + v * S, z - u * S + v * C], [px, pz] = q(0, 1.53); L.push(bx(px, .85, pz, 1.15, 1.7, .12, 0x6a5240, 0, o, 0), bx(px, 1.76, pz, 1.4, .14, .2, NO, 0, o, 0)); for (const [u, v] of [[-.95, 2.05], [-.5, 2.3]]) { const [a, b] = q(u, v); L.push({ g: new THREE.CylinderGeometry(.27, .18, .42, 9), m: M4(a, .26, b), c: 0x8a5a42 }, { g: new THREE.CylinderGeometry(.22, .22, .04, 9), m: M4(a, .47, b), c: 0xb9b4b8 }); } } if (d.maison && x < 0) maison(L, x, z, o); else L.push(bx(x, h / 2, z, 4, h, 3, GR, 0, o, 0), bx(x, h + .2, z, 4.8, .4, 3.8, NO, 0, r() * .3, .05)); B.push([x, h / 2, z, 2.2, h / 2 + .3, 1.7]); } return { L, B, coffre: [0, -9.5] };
   },
   grotte(d, r) {
     const { R, l, F, H } = mesures(d), L = [], B = [], y = H, dal = (x, z, w, p) => { L.push(bx(x, y + .1 + r() * .5, z, w, 1.6, p, r() < .5 ? GR : NO, (r() - .5) * .04, (r() - .5) * .1, (r() - .5) * .05)); };
@@ -109,7 +114,7 @@ const DECOR = {
     if (!d.mur) { for (let i = 0; i < 6; i++) L.push(pt(2.9 - Math.abs(i - 2.5) * .35, .5, .05, (i - 2.5) * 1.45, H - .3, F + 1.2, Math.PI - .1, 0, 0, i % 2 ? IV : OR, 5)); for (let i = 0; i < 5; i++) { const a = (i - 2) * .5, h = 11 - Math.abs(i - 2) * 2; L.push(pt(h, 1.5, .28, Math.sin(a) * 7, H + 1.6, Math.cos(a) * 4 - 8, -.25, a, -a * .5, i % 2 ? NO : IV, 7)); } }
     else { L.push(pt(2.6, .7, .1, -2, 1, F + 1.7, 0, 0, .5, IV, 5)); }
     for (const [x, z] of [[-R + 1.5, 0], [R - 1.5, 0], [-l + .4, R + 5], [l - .4, F - 6]]) { L.push(bx(x, 1.4, z, .35, 2.8, .35, NO)); for (let i = 0; i < 5; i++) L.push(pt(1.1, .32, .25, x, 2.6, z, .5, i * TAU / 5, 0, i % 2 ? OR : 0xff6a1e, 5)); }
-    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + .5; L.push(...totem(Math.sin(a) * (R - .4), Math.cos(a) * (R - .4), H - 1, i % 2 ? NO : GR, r, 1.3)); } return { L, B, coffre: [0, -R + 3.4] };
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + .5; L.push(...totem(Math.sin(a) * (R - .4), Math.cos(a) * (R - .4), H - 1, i % 2 ? NO : GR, r, 1.3)); } return { L, B, coffre: d.id === 'crevasse' ? [5.6, -4.6] : [0, -R + 3.4] }; /* à la crevasse, le fond est à Jeanne (ecrits.js) */
   },
   coffre(d, r) { const L = [], B = []; for (let i = 0; i < 4; i++) { const a = i * 1.5 + 2.2, h = 2 + r() * 2.6; L.push(bx(Math.sin(a) * 3.4, h / 2 - .4, Math.cos(a) * 3.4, 2 + r(), h, 1.8, i % 2 ? GR : NO, r() * .3, r() * 3, r() * .3)); if (h > 2.6) B.push([Math.sin(a) * 3.4, h / 2 - .4, Math.cos(a) * 3.4, 1.2, h / 2, 1]); } for (let i = 0; i < 5; i++) L.push(pt(1.5, .35, .3, 2.6, 0, 2.2, .7, i * TAU / 5, 0, INCONNUE, 5)); L.push(pt(6, .1, .3, 2.6, 0, 2.2, .1, 0, -.1, GR, 6)); return { L, B, coffre: [0, 0] }; },
   stele() { const L = [bx(0, 3.4, 0, 2.1, 7.4, .7, NO, -.05, 0, .06), bx(0, .3, 0, 3.6, .8, 2, GR), bx(0, 7.4, 0, 2.7, .5, 1, GR, 0, 0, .06)]; for (let i = 0; i < 5; i++) L.push(pt(1.5, .28, .02, (i % 2 ? -.35 : .35), 1.4 + i * 1.05, .42, 0, 0, i % 2 ? .5 : -.5, VI, 5)); for (let i = 0; i < 6; i++) L.push(pt(1.2, .3, .3, Math.sin(i * 1.05) * 2.6, 0, Math.cos(i * 1.05) * 2.2, .5, i * 1.05, 0, i % 2 ? VI : IV, 5)); return { L, B: [[0, 3.4, 0, 1.05, 3.8, .45]] }; },
@@ -129,7 +134,7 @@ const DECOR = {
   coeur() { const L = [{ g: new THREE.SphereGeometry(2.4, 12, 9), m: M4(0, 4.6, 0, 0, 0, .3, 1, 1.2, .9), c: 0xc01434 }, bx(0, .5, 0, 4.6, 1.2, 4, NO)], B = [[0, 4, 0, 1.9, 2.8, 1.8], [0, .5, 0, 2.3, .7, 2]]; for (const [x, z, a] of [[-1.2, 0, .5], [1.1, .3, -.6], [.2, -.9, -.1]]) L.push({ g: new THREE.CylinderGeometry(.5, .75, 4, 7), m: M4(x * 1.5, 8, z, 0, 0, a), c: NO }, { g: new THREE.TorusGeometry(.6, .16, 4, 10), m: M4(x * 1.5 - Math.sin(a) * 2, 9.9, z, Math.PI / 2, a, 0), c: 0xff2a44 }); for (let i = 0; i < 7; i++) L.push(pt(5, .7, .3, Math.sin(i * .9) * 2, .6, Math.cos(i * .9) * 1.8, .5, i * .9, 0, i % 2 ? RO : NO, 6)); return { L, B }; },
   trace() { return { L: [], B: [] }; }
 };
-export function decor(d) { const r = seeded(d.i * 71 + 13), D = DECOR[d.type](d, r); D.geo = D.L.length ? merge(D.L) : null; D.L = null; return D; }
+export function decor(d) { const r = seeded(d.i * 71 + 13), D = DECOR[d.type](d, r), P = REG === 1 && PIECES[d.id] && PIECES[d.id](d); /* une ruine de l'acte I : autre forme, mêmes boîtes, même coffre (ruines1.js) */ if (P) { D.L = trie(P.L); D.gros = D.L.gros; D.mat = matRuine(); if (P.B) D.B.push(...P.B); } D.geo = D.L.length ? merge(D.L) : null; D.L = null; return D; }
 
 let gC = null; export function geoCoffre() {
   if (gC) return gC; const bas = merge([bx(0, .5, 0, 1.7, 1, 1.15, NO), bx(0, .12, 0, 2, .25, 1.4, GR), ...[-1, 1].map(s => bx(s * .62, .5, 0, .14, 1.06, 1.22, OR)), ...visage(.62, 0, .55, .62)]), haut = merge([bx(0, .22, .55, 1.8, .45, 1.25, NO), ...[-1, 1].map(s => bx(s * .62, .24, .55, .16, .5, 1.32, OR)), ...[-1, 0, 1].map(i => pt(1.1, .3, .25, i * .42, .4, .5, -.35, 0, -i * .5, i ? IV : MG, 6))]); const fl = merge([0, 1, 2, 3, 4, 5, 6].map(i => pt(1.3, .36, .3, 0, .6, 0, .7, i * TAU / 7, 0, [OR, IV, MG][i % 3], 6))); return gC = { bas, haut, fl };

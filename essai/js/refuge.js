@@ -1,4 +1,4 @@
-import { V3, clamp, sst } from './core.js?v=d8b60b34';
+import { V3, clamp, sst } from './core.js?v=f2f5a963';
 export const R = 20; const SORT = 20.4, NID = 28, a = V3(), b = V3(), c = V3(), T0 = V3();
 const COUPS = new Set(['arme', 'bond', 'coupe', 'frappe', 'file', 'riposte', 'lance', 'tire', 'vise', 'gifle', 'queue', 'pluie', 'ciel']);
 export class Refuge {

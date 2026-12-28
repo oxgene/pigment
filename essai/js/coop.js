@@ -1,13 +1,14 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=d8b60b34';
-import { sol, LIEUX, ART } from './world.js?v=d8b60b34';
-import { TYPES } from './foes.js?v=d8b60b34';
-import { Heros } from './hero.js?v=d8b60b34';
-import { LAMES } from './objets.js?v=d8b60b34';
-import { geoLame } from './progres.js?v=d8b60b34';
-import { Salle } from './salle.js?v=d8b60b34';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=f2f5a963';
+import { sol, LIEUX, ART } from './world.js?v=f2f5a963';
+import { TYPES } from './foes.js?v=f2f5a963';
+import { Heros } from './hero.js?v=f2f5a963';
+import { LAMES } from './objets.js?v=f2f5a963';
+import { geoLame } from './progres.js?v=f2f5a963';
+import { Salle } from './salle.js?v=f2f5a963';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
-const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos)$/;
+export const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos|vag\d|mur|marthe|tas|vaast|vaastM|rin|couche)$/;
+export const JOUEUR = /^(opt|prog|lvl|xp|tal|due|talP|dueP|rend|tps|morts|fins|renv|gesD|gra|grg|gri|plg|plP|plE|lec|rec|rol|rev|pei|souf|lameVue|avis|redi|cadeau5|vuP3)$/;
 const lis = (s, k) => { try { return JSON.parse(s.getItem(k)) || null; } catch (e) { return null; } }, ecris = (s, k, v) => { try { v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const BASE = new Set('pos vel yaw et te hp max eq nu tre blanc t dh av dy dd k kr ko fin mort r hy xp alt lourd nom leger teinte portee ty lache o camp type_'.split(' ')), simple = v => typeof v === 'number' ? isFinite(v) : typeof v === 'boolean' || typeof v === 'string' && v.length < 24;
 const autos = f => { const o = {}; for (const k in f) { if (BASE.has(k) || k.startsWith('cp') || k === 'cid') continue; const v = f[k]; if (simple(v)) o[k] = typeof v === 'number' ? r2(v) : v; else if (v && v.isVector3) o[k] = [r2(v.x), r2(v.y), r2(v.z)]; } return o; };
@@ -16,7 +17,7 @@ const MUET = new Proxy({}, { get: () => non });
 class Fantome {
   constructor(j) { const J = this.J = Object.create(j); Object.assign(J, { fantome: true, snd: MUET, vib: non, gel: non, secoue: non, kick: non, pousse: non, texte: non, dit: non, crie: non, combo: non, serie: () => 0, evt: non, mort: non, cibles: () => [], I: { mag: 0, wx: 0, wz: 0, rx: 0, ry: 0 } }); J.h = null; const h = this.h = new Heros(J); J.h = h; h.blesse = () => false; h.cib0.visible = false; h.nomA = 'Ton ami'; h.distant = true; h.tVol = 0; h.aterre = 0; h.rel = 0; this.teinte(); h.g.visible = false; }
   teinte() { const h = this.h; if (h.vis || !h.pl) return; const m = new Map(); for (const q of h.pl) { const o = q.p.children[0]; if (!m.has(o.material)) { const n = o.material.clone(); n.onBeforeCompile = o.material.onBeforeCompile; n.customProgramCacheKey = o.material.customProgramCacheKey; n.color.setRGB(1, .72, .25); m.set(o.material, n); } o.material = m.get(o.material); } h.ru.forEach((r, i) => r.m && r.m.uniforms.uC && r.m.uniforms.uC.value.set(i < 2 ? 0xffb52e : 0x19dcc9)); }
-  arme(id, r) { const h = this.h, k = id + r; if (this.ar === k || !LAMES[id]) return; this.ar = k; h.arme = LAMES[id]; h.coup = h.arme.coups[0]; const g = geoLame(id, r); if (h.vis && h.vis.arme) h.vis.arme(id, g); if (h.lame && h.mat) { h.lame.clear(); h.lame.add(new THREE.Mesh(g, h.mat)); } }
+  arme(id, r, p = 0) { const h = this.h, k = id + r + p; /* p : l'arme est renforcée (la demie de s[20]) */ if (this.ar === k || !LAMES[id]) return; this.ar = k; h.rangA = Math.min(3, r + p); h.arme = LAMES[id]; h.coup = h.arme.coups[0]; const g = geoLame(id, r); if (h.vis && h.vis.arme) h.vis.arme(id, g); if (h.lame && h.mat) { h.lame.clear(); h.lame.add(new THREE.Mesh(g, h.mat)); } }
 }
 
 const GES = ['lame', 'fauche', 'pique', 'corolle'];
@@ -90,7 +91,7 @@ export class Coop {
     const h = this.h, M = this.mobs(), s = h.sup && h.sup.mob ? h.sup : h.gr && h.gr.o.mob ? h.gr.o : null; const n = this.cptH = this.cptH || { a: 0, f: 0, b: 0 }; let m = 0;
     if (s) { m = M.indexOf(s) + 1; if (m) a.copy(h.pos).applyMatrix4(s.inv); } const fl = (h.surSol ? 1 : 0) | (h.esq > 0 ? 2 : 0) | (h.touche > 0 ? 4 : 0) | (h.sprint > .9 ? 8 : 0) | (this.j.ecran || this.reveil ? 16 : 0) | (this.j.cine ? 32 : 0) | (h.lance > 0 ? 64 : 0) | (h.gr ? 128 : 0) | (h.boit > 0 ? 256 : 0) | (h.garde > 0 ? 512 : 0);
     const e = this.j.prog && this.j.prog.equipe, l = e ? e.lame : 'petale', q = this.j.prog && this.j.prog.inv ? this.j.prog.inv.lame[l] : null;
-    return [r2(h.pos.x), r2(h.pos.y), r2(h.pos.z), r1(h.vel.x), r1(h.vel.y), r1(h.vel.z), r2(wrap(h.yaw)), ETATS.indexOf(h.et), fl, n.a, h.attK || 0, n.f, r2(h.fauD), n.b, r1(h.hp), r1(h.max), h.aterre > 0 ? r1(h.aterre) : 0, h.rel || 0, h.jauge | 0, l, q ? q[0] : 0, m, m ? r2(a.x) : 0, m ? r2(a.y) : 0, m ? r2(a.z) : 0, this.j.lvl | 0];
+    return [r2(h.pos.x), r2(h.pos.y), r2(h.pos.z), r1(h.vel.x), r1(h.vel.y), r1(h.vel.z), r2(wrap(h.yaw)), ETATS.indexOf(h.et), fl, n.a, h.attK || 0, n.f, r2(h.fauD), n.b, r1(h.hp), r1(h.max), h.aterre > 0 ? r1(h.aterre) : 0, h.rel || 0, h.jauge | 0, l, q ? q[0] + (q[1] > 0 ? .5 : 0) : 0, m, m ? r2(a.x) : 0, m ? r2(a.y) : 0, m ? r2(a.z) : 0, this.j.lvl | 0];
   }
   mobs() { const o = this.j.monde.obb; if (this.nMob !== o.length) { this.nMob = o.length; this.lMob = o.filter(q => q.mob); } return this.lMob; }
   gestes() { const h = this.h, n = this.cptH = this.cptH || { a: 0, f: 0, b: 0 }, v = this.av = this.av || { a: 0, f: 0, b: 0 }; if (h.att > v.a + .02) n.a++; if (h.fau > v.f + .15) n.f++; if (h.bat > v.b + .1) n.b++; v.a = h.att; v.f = h.fau; v.b = h.bat; }
@@ -224,7 +225,7 @@ export class Coop {
   place(s, o) { const m = s[21] ? this.mobs()[s[21] - 1] : null; if (m) return o.set(s[22], s[23], s[24]).applyMatrix4(m.mat); return o.set(s[0], s[1], s[2]); }
   anime(dt) {
     const F = this.f, h = F.h, l = this.ech, s = F.s; if (!s) return; const rt = this.T - this.dec - RETARD; let i = l.length - 1; while (i > 0 && l[i - 1].t > rt) i--; const B = l[i], A = l[Math.max(0, i - 1)]; this.place(B.s, b); if (A !== B && B.t > A.t) { const k = clamp((rt - A.t) / (B.t - A.t), 0, 1.6); this.place(A.s, a); if (a.distanceTo(b) > 25) a.copy(b); else a.lerp(b, k); } else a.copy(b);
-    if (!this.reg1 || h.pos.distanceTo(a) > 20) { h.pos.copy(a); this.reg1 = 1; h.ru.forEach(r => r.net = true); } else h.pos.lerp(a, 1 - Math.exp(-28 * dt)); h.vel.set(B.s[3], B.s[4], B.s[5]); h.yaw = dampA(h.yaw, B.s[6], 18, dt); const q = B.s, fl = q[8], et = ETATS[q[7]] || 'sol', e0 = h.et; h.et = et; h.surSol = !!(fl & 1); h.esq = fl & 2 ? .2 : 0; h.touche = fl & 4 ? .2 : 0; h.sprint = fl & 8 ? 1 : 0; h.abs = !!(s[8] & 48); h.lance = fl & 64 ? 1 : 0; h.monte = h.vel.length() > 1 ? 1 : 0; const m = q[21] ? this.mobs()[q[21] - 1] : null; h.sup = m && !(fl & 128) ? m : null; h.gr = m && fl & 128 ? { o: m, n: V3(0, 0, 1), l: V3(q[22], q[23], q[24]) } : null; h.hp = s[14]; h.max = Math.max(1, s[15]); h.aterre = s[16]; if (!(h.aterre > 0)) h.rel = 0; else h.rel = Math.max(h.rel || 0, s[17]); h.jauge = s[18]; h.tVol = h.surSol ? 0 : h.tVol + dt; F.arme(String(s[19]), clamp(s[20] | 0, 0, 2));
+    if (!this.reg1 || h.pos.distanceTo(a) > 20) { h.pos.copy(a); this.reg1 = 1; h.ru.forEach(r => r.net = true); } else h.pos.lerp(a, 1 - Math.exp(-28 * dt)); h.vel.set(B.s[3], B.s[4], B.s[5]); h.yaw = dampA(h.yaw, B.s[6], 18, dt); const q = B.s, fl = q[8], et = ETATS[q[7]] || 'sol', e0 = h.et; h.et = et; h.surSol = !!(fl & 1); h.esq = fl & 2 ? .2 : 0; h.touche = fl & 4 ? .2 : 0; h.sprint = fl & 8 ? 1 : 0; h.abs = !!(s[8] & 48); h.lance = fl & 64 ? 1 : 0; h.monte = h.vel.length() > 1 ? 1 : 0; const m = q[21] ? this.mobs()[q[21] - 1] : null; h.sup = m && !(fl & 128) ? m : null; h.gr = m && fl & 128 ? { o: m, n: V3(0, 0, 1), l: V3(q[22], q[23], q[24]) } : null; h.hp = s[14]; h.max = Math.max(1, s[15]); h.aterre = s[16]; if (!(h.aterre > 0)) h.rel = 0; else h.rel = Math.max(h.rel || 0, s[17]); h.jauge = s[18]; h.tVol = h.surSol ? 0 : h.tVol + dt; F.arme(String(s[19]), clamp(s[20] | 0, 0, 2), s[20] % 1 > 0 ? 1 : 0);
     if (F.n && q[9] !== F.n[0]) { const C = h.coup = h.arme.coups[clamp(q[10] | 0, 0, h.arme.coups.length - 1)]; h.attN = C.p; h.att = h.attD = C.D; h.attH = C.H; h.attF = 0; h.attAir = !h.surSol; h.arcs(); if (this.dist < 40) this.j.snd.lame(0); } if (F.n && q[11] !== F.n[1]) { h.fau = h.fauD = clamp(q[12], .2, 1.4); this.j.fx.arc(h.g, 4.8, -3, 3, .1, 0x19dcc9, .9, .34); } if (F.n && q[13] !== F.n[2]) h.bat = .42; F.n = [q[9], q[11], q[13]]; h.t += dt; h.att = Math.max(0, h.att - dt); h.attF += dt; h.fau = Math.max(0, h.fau - dt); h.bat = Math.max(0, h.bat - dt);
     if (e0 === 'pique' && h.surSol) { this.j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 8, 0xffffff, .5); h.tasse(-8); } h.inv = h.abs ? 9 : 0; h.skim = 0; const iv = h.inv; h.inv = 0; h.anime(dt); h.inv = iv; h.cib0.visible = false; const v = !(h.abs && Math.sin(this.T * 6) > .4) && this.j.cine !== 'titre'; h.g.visible = v;
   }

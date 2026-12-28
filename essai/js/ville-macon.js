@@ -1,4 +1,4 @@
-import { THREE, V3, M4, TAU, clamp, lerp, sst, petale, peint } from './core.js?v=d8b60b34';
+import { THREE, V3, M4, TAU, clamp, lerp, sst, petale, peint } from './core.js?v=f2f5a963';
 export const N = 0x1d1519, N2 = 0x2b1a1e, BOIS = 0x3a1f1e, R = 0xb30f22, R2 = 0x7d0c1b, IV = 0xf0e4cf, OR = 0xe0a13c, FEU = 0xff7a2c, PAP = 0xffb768, BL = 0xffffff, TUI = 0x241c26;
 const cc = new THREE.Color(), cols = new Map(), col = h => { let c = cols.get(h); if (!c) { cc.set(h); cols.set(h, c = [cc.r, cc.g, cc.b]); } return c; };
 const u = V3(), v = V3(), n = V3(), PA = [280, 48]; // côté des morceaux

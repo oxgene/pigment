@@ -38,7 +38,7 @@ export const fLame = r => [1, 1.1, 1.22][r];
 
 export const MASQUES = {
   veilleur: { nom: 'Le Veilleur', v: [.35, .55, .8], l: v => `Parade et esquive restent ouvertes ${pc(v)} plus longtemps.`, yeux: 0x9fdcff },
-  affame: { nom: 'L’Affamé', v: [.35, .5, .7], l: v => `Chaque mort te rend ${v1(v)} pétale.`, prix: 'Fioles −50 %', yeux: 0xff5a4a },
+  affame: { nom: 'L’Affamé', v: [.35, .5, .7], l: v => `Chaque ennemi couché te rend ${v1(v)} pétale.`, prix: 'Fioles −50 %', yeux: 0xff5a4a },
   furieux: { nom: 'Le Furieux', v: [.35, .5, .7], l: v => `Sous un tiers de vie, tu frappes ${pc(v)} plus fort.`, yeux: 0xff2f2f },
   prudent: { nom: 'Le Prudent', v: [24, 19, 14], l: v => `Un coup reçu sur ta route est effacé, toutes les ${v} s.`, yeux: 0xe8f6ff },
   moqueur: { nom: 'Le Moqueur', v: [.6, .9, 1.3], l: v => `Tes ripostes gagnent ${pc(v)}.`, prix: 'Autres coups −10 %', yeux: 0xff7fd0 },
@@ -53,8 +53,8 @@ export const AILES = {
   faucon: { nom: 'Ailes de faucon', v: [.35, .5, .7], l: v => `Le piqué frappe ${pc(v)} plus fort et ouvre un cratère plus large.`, col: 0xffa416 },
   libellule: { nom: 'Ailes de libellule', v: [.35, .45, .55], l: v => `Un battement de plus. L’esquive revient ${pc(v)} plus vite.`, col: 0x19dcc9 },
   phalene: { nom: 'Ailes de phalène', v: [14, 20, 28], l: v => `L’esquive laisse un nuage de couleur qui blesse (${v}).`, col: 0x9a5bff },
-  braise: { nom: 'Ailes de braise', v: [30, 42, 58], l: v => `Lâcher au ras du sol embrase tout alentour (${v}).`, col: 0xff3a3a },
-  grandduc: { nom: 'Ailes de grand-duc', v: [.3, .45, .6], l: v => `La fauche frappe ${pc(v)} plus fort et soigne à chaque mort.`, col: 0xd8a06a },
+  braise: { nom: 'Ailes de braise', v: [30, 42, 58], l: v => `Lâcher au ras du sol embrase tout alentour (${v}).`, col: 0x9a4a2a },
+  grandduc: { nom: 'Ailes de grand-duc', v: [.3, .45, .6], l: v => `La fauche frappe ${pc(v)} plus fort et soigne à chaque ennemi couché.`, col: 0xd8a06a },
   cerf: { nom: 'Ailes du cerf-volant', v: [1, 1, 1], l: () => 'Légendaire. Un battement de plus, un vol plus vif, une fauche qui soigne.', col: 0xf0305a, reg: 5, et: { libellule: .4, martinet: .14, grandduc: .35 } }
 };
 
@@ -75,12 +75,12 @@ export const RELIQUES = {
   sou: { nom: 'Sou percé', r: 0, max: 6, l: n => `${10 * n} % de pigment en plus.` },
   encrier: { nom: 'Encrier', r: 0, max: 6, l: n => `La Corolle se charge ${15 * n} % plus vite.` },
   clochette: { nom: 'Clochette', r: 1, max: 4, l: n => `Tous les six coups, ${n > 1 ? n + ' éclats partent seuls' : 'un éclat part seul'}.` },
-  ruban: { nom: 'Ruban de deuil', r: 1, max: 4, l: n => `Après une mort, tes coups gagnent ${20 * n} % pendant 5 s.` },
-  racine: { nom: 'Racine', r: 1, max: 3, l: n => `Sur la terre peinte, un pétale revient toutes les ${Math.round(24 / n)} s.` },
+  ruban: { nom: 'Ruban de deuil', r: 1, max: 4, l: n => `Un ennemi couché, et tes coups gagnent ${20 * n} % pendant 5 s.` },
+  racine: { nom: 'Racine', r: 1, max: 3, l: n => `Sur la terre ouverte, un pétale revient toutes les ${Math.round(24 / n)}\u00a0s.` },
   tesson: { nom: 'Tesson de miroir', r: 1, max: 4, l: n => `Un tir renvoyé frappe ${60 * n} % plus fort.` },
-  pollen: { nom: 'Pollen noir', r: 1, max: 5, l: n => `Un ennemi qui meurt éclate, ${22 * n} autour de lui.` },
+  pollen: { nom: 'Pollen noir', r: 1, max: 5, l: n => `Un ennemi couché éclate, ${22 * n} autour de lui.` },
   goulot: { nom: 'Goulot d’argent', r: 2, max: 2, l: n => `${n} fiole${n > 1 ? 's' : ''} de plus.` },
-  mue: { nom: 'Mue', r: 2, max: 1, l: () => 'Le coup mortel te laisse un pétale. Une fois entre deux repos.' },
+  mue: { nom: 'Mue', r: 2, max: 1, l: () => 'Le coup qui te ferait tomber te laisse un pétale. Une fois entre deux repos.' },
   diapason: { nom: 'Diapason', r: 2, max: 2, l: n => `Le dernier coup d’une suite résonne une fois de plus, à ${50 * n} %.` }
 };
 export const GENRES = { lame: LAMES, masque: MASQUES, ailes: AILES };
@@ -88,46 +88,25 @@ export const VIDES = { lame: 'petale', masque: '', ailes: 'duvet' };
 export const prix = (g, id) => GENRES[g] && GENRES[g][id] && GENRES[g][id].prix || '';
 export const effet = (g, id, r = 0, n = 1) => g === 'relique' ? RELIQUES[id].l(n) : g === 'lame' ? LAMES[id].l : GENRES[g][id].l(GENRES[g][id].v[r]);
 export const MOT = {
-  encre: 'Tirée d’un voleur de draps. Elle a servi à écrire son nom, une fois.',
-  plume: 'Clouée à un piquet, pour l’exemple. Trop grande pour un étourneau.',
-  noyau: 'Poli par une bouche, longtemps. Seize rainures, faites à l’ongle.',
-  ecaille: 'Croûte tombée d’une joue. À l’intérieur, l’empreinte sourit.',
-  ronce: 'On en bordait les champs bleus contre les bêtes. Les épines sont tournées vers l’intérieur.',
-  aiguille: 'Elle a cousu une capitaine dans sa voile. La couturière demandait pardon à chaque point et n’en a pas sauté un.',
-  sifflet: 'Appelle les navettes à trois lieues. Taillé dans la clavicule de l’une d’elles, à sa demande.',
-  cendre: 'Le Noir d’os rend la cendre aux familles, jamais le noir. Celle-ci n’a pas refroidi en trente ans.',
-  coquille: 'Il en faut dix mille pour l’ourlet d’une robe. Quelqu’un a gardé celle-ci.',
-  lanterne: 'Un volet, pour éclairer la serrure et pas le visage. Modèle des Emporteurs, une par équipe.',
-  semelle: 'Feutre tassé par dix-sept jours de marche sur place. On dit qu’elle dansait.',
-  dent: 'Un broyeur l’a payée un sou, à la grille, à un enfant qui attendait sa mère. Il l’a gardée dans son gousset.',
-  clou: 'Un des quatre goujons était trop court, on a complété avec ceci. Le charpentier a demandé que ce soit noté.',
-  sou: 'La Garance paie la saignée à l’once. Le trou sert à les enfiler ; un père de six en portait un collier.',
-  encrier: 'Un condamné en remplit trois. Les lois courtes sont donc les plus clémentes.',
-  clochette: 'On sonnait avant de prendre, et on attendait la réponse. Le battant a été ôté pour gagner du temps.',
-  ruban: 'La Pourpre le porte un an, puis le renvoie à la teinture. Celui-ci y est allé sept fois.',
-  racine: 'Garance de trois ans, l’âge où elle rend. Chaque condamné plantait la sienne.',
-  tesson: 'Les fenêtres qui donnaient sur les cuves étaient des miroirs. D’en bas, on croyait être vu.',
-  pollen: 'Suie des cheminées du tribunal. Par vent d’est, on rentrait le linge et les vieux.',
-  goulot: 'Fiole de médecin, à ne jamais prêter. Une seule bouche en a usé le bord.',
-  mue: 'Moulage si fin qu’on voit le jour au travers. Le modèle s’est réveillé pendant la prise.',
-  diapason: 'Il donne la note sur laquelle marchaient les fouleuses. Au dix-septième coup, il se tait.',
-  petale: 'Lame de navette, pour soulever un sceau sans le rompre. Toutes savaient s’en servir, aucune ne l’a dit.',
-  marteau: 'Il a planté quatre goujons dans un dos, tous à la bonne longueur. Le manche porte la trace de deux mains différentes.',
-  ciseaux: 'Ils ont coupé six cents amarres en une nuit. On les avait donnés à affûter le matin même.',
-  epine: 'Perche à décrocher les draps des plus hauts mâts. Les dernières années, il n’y avait pas que des draps.',
-  miroir: 'Lame de greffier, polie pour relire à l’envers. Il y cherchait une faute, et parfois son visage.',
-  eventail: 'On l’agitait aux tribunes, contre l’odeur. Dix-sept jours, sans changer de place.',
-  pouls: 'Lancette d’éclusier, à enfoncer entre deux battements. La rouille de la pointe est celle qui l’a fait sourire.',
-  moitie: 'Demi-cadre de cerf-volant, affûté. L’autre demi est resté dans une main.',
-  veilleur: 'Masque de nuit des Loges, sans paupières. On le rendait au matin en disant un chiffre.',
-  affame: 'Porté à la Disette, pour manger sans être reconnu. Il y a des marques de dents à l’intérieur.',
-  avare: 'Masque de peseur. Un plomb cousu dans la joue fait pencher la tête du bon côté.',
-  vide: 'Deux cent douze peines, deux cent douze noms. Au dos, un seul est écrit à la main : le tien.',
-  duvet: 'Celles du réveil. On cherche la sangle : il n’y en a pas.',
-  martinet: 'Série du Long Convoi, rescapée de la tempête. Le cuir n’a jamais pris l’eau.',
-  phalene: 'Soie de linceul, cousue mille ans avant toi. Elle connaît mieux le vent.',
-  braise: 'Le bord a roussi, trop près du soleil. Elles sentent l’huile.',
-  cerf: 'Toile rouge, nouée par quelqu’un qui savait et quelqu’un qui apprenait. Seize nœuds, et la place d’un autre.'
+  petale: 'Petit, deux coups devant toi, le troisième en tournant. Mesure ses épaules avant. S’il faut lui plier les bras, c’est trop étroit : recommence.',
+  marteau: 'Posé 3 chevilles, dos de la fouleuse, 3 jours payés. Argent rendu. À défaire cette nuit : 3. Prendre l’échelle, pas de lanterne.',
+  ciseaux: 'Papa, c’est moi. La toile du ballot est dure, déjà cinq coups. Je glisse ce papier dans le trou. Quand tu le sens, pousse.',
+  epine: 'Demi-tour, voleur. Notre mère reste où on l’a mise. Le dernier qui a creusé est reparti à cloche-pied, les mains vides.',
+  duvet: 'Au contrôle, n’ouvre pas en grand : ta toile est usée, ça se voit. Berthe ne volait plus, ils l’ont mise aux ateliers.',
+  faucon: 'Je saute de la tour et je crève la croûte du premier coup. Si je traverse, Lise porte mes sacs un mois. — Tenu. Lise.',
+  braise: 'J’ai frappé trois fois. Vos braises sont sur la marche, à côté de celles d’hier. Rentrez-les avant la nuit. Je repasse demain. La porteuse.',
+  martinet: 'Ne vends pas papa. J’ai ma paie, ça fera du pain. Je rentre sans me poser, attends-moi. Anne.',
+  affame: 'Merci pour ce pain, qu’il dure. Merci à papa, qui en a valu un mois. Merci à Anne, un mois. Merci au petit, quinze jours.',
+  veilleur: 'Nuit 1, des pas. Nuit 2, la porte bouge. Nuit 3, dormi une heure, ils ont pris ma femme. Nuit 4, assis. Nuit 5, assis.',
+  semelle: 'Talon, pointe, non, lever. Je pars toujours après les autres. Ce soir, la cuve est vide. Tout refaire, sans le tambour, jusqu’à tomber juste.',
+  aiguille: 'Robe livrée, bourrée de paille, coutures doubles. Assise, elle tiendra toute la fête. Mon foulard a l’air neuf, envoyez celui de la sœur.',
+  racine: 'Voisine, prends les choux, pas la menthe : mon mari est dessous. Un seau tiède chaque soir, il était frileux. S’ils viennent, étends ta lessive dessus.',
+  goulot: 'Cinq heures et demie. Vingt ouvrières, vingt doses données. C’est faux. La petite du bout n’a rien bu, la sienne est dans ma manche.',
+  coquille: 'Garde du soir. Soldats, une mesure chacun. Prisonniers, une. Celui qui tousse, deux, la seconde à retenir sur la mienne. Reste quatre doigts au bassin.'
+};
+export const PLACE = {
+  crevasse: ['lame', 'epine'], veille1: ['ailes', 'faucon'], et: ['ailes', 'braise'], 'caché2': ['ailes', 'martinet'], camp1: ['masque', 'affame'], faucheur: ['masque', 'veilleur'],
+  arcades: ['relique', 'semelle'], fresque: ['relique', 'aiguille'], riviere: ['relique', 'racine'], roue: ['relique', 'goulot'], camp2: ['relique', 'coquille']
 };
 export const PLUS = { lame: 'force +8 %', masque: 'vie +0,4 pétale', ailes: 'vol et piqué +5 %' }; // ce que donne chaque amélioration
 
@@ -142,21 +121,21 @@ export const TALENTS = {
   cloche: ['Cloche', 'Ta parade étourdit aussi ceux d’à côté.'],
   appel: ['Appel d’air', 'Le piqué attire à lui tout ce qui l’entoure.'],
   echo: ['Écho', 'La Corolle éclate une seconde fois.'],
-  semence: ['Semence', 'Chaque mort repeint loin autour d’elle et te rend un battement d’ailes.'],
+  semence: ['Semence', 'Chaque ennemi couché repeint loin autour de lui et te rend un battement d’ailes.'],
   funambule: ['Funambule', 'Toucher un ennemi en l’air te rend tous tes battements.'],
   gorgee: ['Gorgée vive', 'Boire une fiole repousse et blesse autour de toi.'],
   derniere: ['Dernière goutte', 'Ta dernière fiole te soigne entièrement.'],
   talon: ['Talon', 'L’impact d’un piqué ouvre une riposte.'],
-  fil: ['Fil tendu', 'Une fauche qui tue repart seule sur l’ennemi suivant.'],
+  fil: ['Fil tendu', 'Une fauche qui couche un ennemi repart seule sur l’ennemi suivant.'],
   racines: ['Racines', 'Rien n’interrompt plus ta gorgée.'],
   sillage: ['Sillage', 'Ta course laisse derrière elle une couleur qui brûle.'],
   vertige: ['Vertige', 'Plus tu plonges de haut, plus l’impact frappe.'],
   leste: ['Main leste', 'Après une esquive, tu frappes d’emblée le dernier coup de la suite.'],
   sursaut: ['Sursaut', 'Sous deux pétales, une Corolle part seule. Une fois par repos.'],
-  chasseur: ['Chasseur', 'La nuit, chaque mort te rend un pétale de vie.'],
+  chasseur: ['Chasseur', 'La nuit, chaque ennemi couché te rend un pétale de vie.'],
   peintre: ['Peintre', 'Courir sur la terre peinte charge la Corolle.'],
   orage: ['Orage', 'Cinq touches sans être blessé : la couleur tombe du ciel sur l’ennemi.'],
   double: ['Pas double', 'Deux esquives peuvent s’enchaîner sans attendre.'],
   crue: ['Crue', 'Rase le sol deux secondes : ta prochaine fauche éclate.'],
-  pacte: ['Pacte', 'À ta mort, tu gardes la moitié de ton pigment.']
+  pacte: ['Pacte', 'Si tu tombes, tu gardes la moitié de ton pigment.']
 };

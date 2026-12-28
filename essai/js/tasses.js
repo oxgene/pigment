@@ -1,0 +1,40 @@
+import { THREE, REG, V3, M4, TAU, clamp, sst, merge } from './core.js?v=f2f5a963';
+import { sol, LIEUX } from './world.js?v=f2f5a963';
+import { LISTE } from './lieux.js?v=f2f5a963';
+import { vif } from './hero.js?v=f2f5a963';
+import { OS } from './volante-formes.js?v=f2f5a963';
+const mI = new THREE.Matrix4(), PIED = { stele: 2.3, tour: 5.2, raccourci: 3.4 }; // les tasses qu'on a posées devant ce qui se lit et ce qui s'ouvre
+const a = V3(), BLEU = 0x2f9dff, FORCE = .04, IDS = { heron: 'Le Héron', faucheur: 'Le Faucheur', neko: 'NEKO', vaast: 'L’Ermite' }, TITRE = { 'Le Héron de Paille': 'heron', 'Le Faucheur aux Masques': 'faucheur', 'NEKO, le Totem': 'neko' };
+let GEP = null; const geoPendue = () => GEP || (GEP = merge([{ g: new THREE.LatheGeometry([[.001, .02], [.17, .02], [.17, 0], [.2, 0], [.19, .05], [.30, .2], [.345, .42], [.325, .42], [.28, .2], [.001, .08]].map(p => new THREE.Vector2(...p)), 14), c: 0xfff4de }, { g: new THREE.TorusGeometry(.340, .028, 5, 16), m: M4(0, .41, 0, Math.PI / 2), c: 0xe3263f }, { g: new THREE.TorusGeometry(.12, .030, 5, 12), m: M4(.41, .25, 0, 0, 0, 0), c: 0xfff4de }, { g: new THREE.CylinderGeometry(.018, .018, .34, 4), m: M4(.68, .25, .03, 0, 0, Math.PI / 2 - .1), c: 0xffb52e }]));
+let GEO = null; export const geoTasse = () => GEO || (GEO = merge([{ g: new THREE.LatheGeometry([[.001, .02], [.17, .02], [.17, 0], [.2, 0], [.19, .05], [.30, .2], [.345, .42], [.325, .42], [.28, .2], [.001, .08]].map(p => new THREE.Vector2(...p)), 22), c: 0xf2ead8 }, { g: new THREE.TorusGeometry(.345, .014, 5, 26), m: M4(0, .42, 0, Math.PI / 2), c: 0x2450c8 }, { g: new THREE.TorusGeometry(.10, .022, 6, 14), m: M4(.40, .26, 0, 0, 0, 0), c: 0xf2ead8 }, { g: new THREE.CircleGeometry(.315, 22), m: M4(0, .36, 0, -Math.PI / 2), c: 0x1f8cff }, { g: new THREE.CircleGeometry(.16, 16), m: M4(-.05, .365, -.04, -Math.PI / 2), c: 0xbfe6ff }]));
+export class Tasses {
+  constructor(j) { this.j = j; this.L = {}; this.P = {}; this.V = {}; this.t = 0; if (REG === 1) j.tasses = this; }
+  get bues() { const v = this.j.val; let n = 0; for (const k in IDS) if (v['tas.' + k] === 1) n++; return n; }
+  sauve(S) { if (REG !== 1) { return; } const o = {}, v = this.j.val; for (const k in IDS) if (v['tas.' + k] || this.P[k]) o[k] = [v['tas.' + k] || 0, ...(this.P[k] || [])]; if (Object.keys(o).length) S.tas = o; }
+  charge(S) { const T = S.tas || {}; for (const k in T) { if (T[k].length > 2) this.P[k] = [T[k][1], T[k][2]]; if (T[k][0]) this.j.monte('tas.' + k, T[k][0], true); } }
+  pose(id, x, z) { if (!this.P[id]) this.P[id] = [x, z]; }
+  lieu(id) { if (this.P[id]) return this.P[id]; if (id === 'neko') return this.P.neko = [LIEUX.s3[0] + 9, LIEUX.s3[1] + 7]; if (id === 'vaast') return null; const d = LISTE.find(q => q.id === id); return d && (this.P[id] = [d.x + Math.sin(d.cap) * 5, d.z + Math.cos(d.cap) * 5]); }
+  la(id) { const j = this.j, v = j.val; if (v['tas.' + id]) return false; if (id === 'neko') return j.sources[2].et === 'libre'; if (id === 'vaast') return v.vaast >= 2 && !!this.P.vaast; return v['l.' + id] >= 3; }
+  ceinture() { const o = OS.find(q => q[0] === 'bassin'); for (const q of this.j.joueurs()) { const V = q.vis; if (!V || !V.b || !V.b.bassin || V.tas) continue; const m = V.tas = new THREE.Mesh(geoPendue(), this.mP || (this.mP = vif({ emissive: 0x6b6150 }, {}))); m.scale.setScalar(.32); m.position.set(-.10, .82 - o[3], -.32 - o[4]); m.rotation.set(0, 0, 1.75); V.b.bassin.add(m); } }
+  seme() { const L = this.S = LISTE.filter(d => PIED[d.type]).map(d => { const r = PIED[d.type], x = d.x + Math.sin(d.cap || 0) * r + Math.cos(d.cap || 0) * .9, z = d.z + Math.cos(d.cap || 0) * r - Math.sin(d.cap || 0) * .9; return { id: d.id, x, z }; }); if (!L.length) return; const m = this.mS = new THREE.InstancedMesh(geoTasse(), this.mC || (this.mC = vif({}, {})), L.length); m.frustumCulled = false; this.j.scene.add(m); this.range(); }
+  range() { const m = this.mS, h = this.j.h.pos; if (!m) return; let n = 0; for (const o of this.S) { if ((this.j.val['l.' + o.id] || 0) >= 3 || Math.hypot(o.x - h.x, o.z - h.z) > 120) continue; m.setMatrixAt(n++, mI.makeScale(.8, .8, .8).setPosition(o.x, sol(o.x, o.z), o.z)); } m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
+  evt(n, x) {
+    if (REG !== 1 || !x) return; const j = this.j; if (n === 'valeur' && this.S && x.v >= 3 && !x.vite) { const o = this.S.find(q => 'l.' + q.id === x.cle); if (o) { if (Math.hypot(j.h.pos.x - o.x, j.h.pos.z - o.z) < 30) j.fx.g.push({ k: 0, x: V3(o.x, sol(o.x, o.z) + .5, o.z), v: V3(0, 6, 0), t: 0, c: BLEU, s: .9, fin: () => { j.snd.boit(); j.fx.gerbe(a.copy(j.h.pos).setY(j.h.pos.y + 1.1), [BLEU, 0xffffff], 5, 3, { l: .4, s: .6 }); } }); this.range(); return; } } if (n === 'tue') { const id = TITRE[x.titre || x.nom]; if (id && x.boss) this.P[id] = [x.pos.x, x.pos.z]; return; }
+    if (n !== 'valeur' || !/^tas\./.test(x.cle) || x.vite) return; const id = x.cle.slice(4), p = this.lieu(id), o = this.L[id]; if (!p) return; const y = o ? o.y : sol(p[0], p[1]), pres = Math.hypot(j.h.pos.x - p[0], j.h.pos.z - p[1]) < 60;
+    if (x.v === 1) { if (pres) { for (let i = 0; i < 3; i++) j.fx.g.push({ k: 0, x: V3(p[0], y + .8, p[1]), v: V3((i - 1) * 2, 7 + i, 0), t: -i * .08, c: BLEU, s: 1.1, fin: () => { j.snd.boit(); j.fx.gerbe(a.copy(j.h.pos).setY(j.h.pos.y + 1.1), [BLEU, 0xffffff], 8, 4, { l: .5, s: .7 }); } }); j.h.soigne(3); j.texte('Sa force est en toi', 2.6); j.snd.ancien(); } }
+    else { if (pres) { if (j.terre) j.terre.F.push({ x: p[0], z: p[1], cap: 0, e: 2.2, T: { co: [0, .8], he: .4, ti: 3.4, fin: 5 }, t: 0, h: 0 }); j.monde.fleurit(p[0], p[1], 14, 1.8); j.snd.couche(1); j.fx.onde(p[0], y + .2, p[1], 12, BLEU, .9); j.texte(id === 'vaast' ? 'Un vent se lève, derrière le mur crevé' : 'Un vent se lève, derrière toi', 2.8); } }
+    if (o) { o.fin = x.v; o.tf = 0; } setTimeout(() => j.vu && j.vu.sauve && j.vu.sauve(), 80);
+  }
+  vent(id) { if (this.V[id]) return; const j = this.j, va = id === 'vaast' && j.vaast; let p = this.lieu(id); if (va) { va.monteMur(); p = [va.tr.x, va.tr.z]; } if (!p) return; const y = Math.max(1, sol(p[0], p[1])); this.V[id] = j.monde.vent(p[0], p[1], y, y + 62, 6); }
+  hud(dt) {
+    if (REG !== 1) return; const j = this.j, h = j.h, v = j.val; this.t += dt; if (j.degats && !this.br) { this.br = 1; const o = j.degats; j.degats = (f, d) => o(f, d * (1 + FORCE * this.bues)); }
+    if ((this.tC = (this.tC || 0) - dt) <= 0) { this.tC = .7; this.ceinture(); this.S ? this.range() : this.seme(); }
+    for (const id in IDS) {
+      if (v['tas.' + id] === 2) this.vent(id); let o = this.L[id]; const la = this.la(id); if (!o && !la) continue; const p = this.lieu(id); if (!p) continue; const d = Math.hypot(h.pos.x - p[0], h.pos.z - p[1]);
+      if (!o) { if (d > 90 || j.cine) continue; const m = new THREE.Mesh(geoTasse(), this.mat || (this.mat = vif({}, { voir: .5 }))); m.castShadow = true; const L = id === 'vaast' && j.vaast ? j.vaast.place({ x: p[0], z: p[1] }) : sol(p[0], p[1]); m.position.set(p[0], L, p[1]); j.scene.add(m); o = this.L[id] = { m, y: L, t: 0, vu: 0 }; }
+      o.t += dt; const m = o.m; if (o.fin) { o.tf += dt; const k = clamp(o.tf / (o.fin === 1 ? .35 : 1.6), 0, 1); if (o.fin === 1) m.scale.setScalar(Math.max(.001, .95 * (1 - k))); else m.position.y = o.y - .75 * sst(0, 1, k); if (k >= 1) { j.scene.remove(m); delete this.L[id]; } continue; }
+      m.visible = d < 90; const s = .95 * sst(0, .7, o.t); m.scale.setScalar(Math.max(.001, s)); m.rotation.y = .6; if (d < 60 && this.t - (o.on || 0) > 2.2 && !j.cine) { o.on = this.t; j.fx.onde(p[0], o.y + .1, p[1], 3.2, BLEU, 1); }
+      if (!la || j.cine || h.et === 'mort' || j.ecran) continue; const pr = d < 3.4 && Math.abs(h.pos.y - o.y) < 3; if (pr) { o.vu = 1; j.prog.action('tasse', 'Boire', () => { if (this.la(id)) j.monte('tas.' + id, 1); }, 6); if (j.cons) j.cons.propose('tasse', '<b>Boire</b> : sa force. T’en aller : un vent se lève', 'act', 2); } else if (o.vu && d > 12) { o.vu = 0; if (!j.duo || !j.joueurs().some(q => Math.hypot(q.pos.x - p[0], q.pos.z - p[1]) < 5)) j.monte('tas.' + id, 2); }
+    }
+  }
+}

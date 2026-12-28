@@ -1,4 +1,4 @@
-import { RC, RELIQUES } from './objets.js?v=d8b60b34';
+import { RC, RELIQUES } from './objets.js?v=f2f5a963';
 const E = '#14111c', B = '#fffaf0', hx = r => ['#12c4b4', '#ff2f86', '#ffa416'][r] || '#12c4b4';
 const p = (x, y, a, L, W, c, o = '') => `<path d="M0 0C-.62-.3-.62-.82 0-1C.62-.82.62-.3 0 0Z" transform="translate(${x} ${y})rotate(${a})scale(${W} ${L})" fill="${c}"${o}/>`;
 const li = (d, w = 3, c = E) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -27,7 +27,7 @@ const MA = {
   vide: c => fa(c, li('M-3 12H3', 2.5))
 };
 const ai = (n, L, W, a0, da, cs) => [-1, 1].map(s => Array.from({ length: n }, (_, i) => p(s * 2, 12, s * (a0 + i * da), L - i * L * .13, W + 4, E) + p(s * 3, 11, s * (a0 + i * da), L * .88 - i * L * .13, W, cs[i % cs.length])).join('')).join('');
-const AI = { duvet: () => ai(3, 32, 9, 38, 28, [B, '#bcd8ff']), martinet: () => ai(2, 38, 7, 52, 22, ['#3f63ff', B]), faucon: () => ai(4, 34, 8, 25, 23, ['#ffa416', B]), libellule: () => ai(2, 36, 6, 58, 34, ['#19dcc9', '#bff6ef']), phalene: () => ai(2, 31, 17, 48, 48, ['#9a5bff', '#e3d2ff']), braise: () => ai(4, 34, 7, 18, 26, ['#ff3a3a', '#ffa416']), grandduc: () => ai(3, 36, 13, 30, 30, ['#c98a4e', '#f3dfc2']), cerf: () => ai(3, 38, 12, 34, 30, ['#f0305a', '#3f63ff']) };
+const AI = { duvet: () => ai(3, 32, 9, 38, 28, [B, '#bcd8ff']), martinet: () => ai(2, 38, 7, 52, 22, ['#3f63ff', B]), faucon: () => ai(4, 34, 8, 25, 23, ['#ffa416', B]), libellule: () => ai(2, 36, 6, 58, 34, ['#19dcc9', '#bff6ef']), phalene: () => ai(2, 31, 17, 48, 48, ['#9a5bff', '#e3d2ff']), braise: () => ai(4, 34, 7, 18, 26, ['#9a4a2a', '#d9a066']), grandduc: () => ai(3, 36, 13, 30, 30, ['#c98a4e', '#f3dfc2']), cerf: () => ai(3, 38, 12, 34, 30, ['#f0305a', '#3f63ff']) };
 const cle = Object.keys(RELIQUES);
 function rel(id, c) { const k = cle.indexOf(id), n = 3 + k % 5, f = [c, '#19dcc9', '#3f63ff', '#ff2f86', '#ffa416'][(k * 3 + 1) % 5], L = 25 - (k % 3) * 2, W = 46 / n + 5; return Array.from({ length: n }, (_, i) => p(0, 0, i * 360 / n + (k % 2) * 20, L + 3, W + 4, E)).join('') + Array.from({ length: n }, (_, i) => p(0, 0, i * 360 / n + (k % 2) * 20, L - 1, W, i % 2 && n % 2 === 0 ? B : f)).join('') + (k % 3 ? `<circle r="${5 + k % 3}" fill="${E}"/><circle r="2.500" fill="${c}"/>` : p(0, 5, 0, 11, 8, E)); }
 export function emb(g, id, r = 0) { const c = hx(r); if (g === 'eclat') return sv(p(0, 24, 0, 46, 20, E) + p(0, 20, 0, 38, 14, '#19dcc9') + p(12, 22, 28, 27, 13, E) + p(11.5, 19, 28, 21, 8, '#8ff5ea') + p(-12, 22, -28, 23, 12, E) + p(-11.5, 19, -28, 17, 7, '#8ff5ea')); return sv(g === 'lame' ? LA[id](c) : g === 'masque' ? MA[id](c) : g === 'ailes' ? AI[id]() : rel(id, c)); }

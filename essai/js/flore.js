@@ -1,4 +1,4 @@
-import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=d8b60b34';
+import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=f2f5a963';
 const ART2 = REG === 2, TE = CT ? CT.teinte : {};
 const TETE = `#include <packing>
 attribute vec4 aI; uniform float uR; uniform sampler2D uOmb; uniform mat4 uOmbM; varying vec3 vW, vC;
@@ -8,8 +8,9 @@ vec2 vague(vec2 p){ vec2 o=vec2(0.); for(int i=0;i<3;i++){ vec2 d=p-uOnd[i].xy; 
 float rafale(vec2 p){ return smoothstep(.42,.68,fb(p*.045-vec2(uT*.42,uT*.27))); }
 `;
 const CORPS = `vec2 c=uCam.xz-vec2(viewMatrix[0][2],viewMatrix[2][2])*uR*.38; vec2 p=c+mod(aI.xy-c+uR*.5,uR)-uR*.5; float D=distance(p,c), dc=distance(p,uCam.xz), h=hg(p), hx=hg(p+vec2(1.6,0.))-h, hz=hg(p+vec2(0.,1.6))-h; vec3 n=normalize(vec3(-hx,1.6,-hz)); vec2 mm=mk2(p); float E=eclot(mm.y,aI.w), M=min(E,1.);
- float s=smoothstep(uR*.5,uR*.37,D)*smoothstep(1.,3.,h)*smoothstep(.76,.86,n.y)${ART2 ? '*step(texture2D(uHgt,wuv(p)).g,.02)' : ''};
- float ra=rafale(p); vec2 ve=vec2(.8,.5)*(.10+.42*ra+.07*sin(uT*3.3+aI.z*5.+p.x*.4)); vec2 e=p-uHero.xz; float ed=length(e), pu=smoothstep(1.9,.2,ed)*smoothstep(2.6,.5,abs(uHero.y-h)); ve+=e/max(ed,.1)*pu*1.5+vague(p)*1.6; h+=soul(p);
+ float s=smoothstep(uR*.5,uR*.37,D)*smoothstep(1.,3.,h)*smoothstep(.76,.86,n.y)${ART2 ? '*step(texture2D(uHgt,wuv(p)).g,.02)' : ''};${REG === 1 ? `
+ /* au bord d'un à-pic, l'herbe reste au ras du sol : on voit où la terre finit */ float bd=h-min(min(hg(p+vec2(6.,0.)),hg(p-vec2(6.,0.))),min(hg(p+vec2(0.,6.)),hg(p-vec2(0.,6.)))); s*=1.-.86*smoothstep(4.6,6.6,bd);` : ''}
+ float ra=rafale(p); vec2 ve=vec2(.8,.5)*(.10+.42*ra+.07*sin(uT*3.3+aI.z*5.+p.x*.4)); vec2 e=p-uHero.xz; float ed=length(e), pu=smoothstep(1.9,.2,ed)*smoothstep(2.6,.5,abs(uHero.y-h)); ve+=e/max(ed,.1)*pu*1.5+vague(p)*1.6;${REG === 1 ? ' /* autour de quelqu\'un qu\'on couche, elle se couche aussi (terre.js) */ if(uCou.w>.01){ vec2 eC=p-uCou.xy; float lC=length(eC), cC=uCou.w*(1.-smoothstep(uCou.z*.7,uCou.z,lC)); ve+=eC/max(lC,.1)*cC*1.2; pu=max(pu,cC); s*=1.-.62*cC; }' : ''} h+=soul(p);
  vec2 cA=uCam.xz-uHero.xz; float cL=max(length(cA),.1), cR=(1.-smoothstep(.8,2.2,length(e-cA/cL*clamp(dot(e,cA/cL),0.,min(cL,8.)))))*smoothstep(3.,1.,abs(uHero.y-h)); s*=1.-.66*cR; /* entre l'œil et l'héroïne, l'herbe reste au genou */`;
 const LUM = `float om=ombre(w+vec3(0.,.12,0.))*(1.-.45*nuee(p)); float lit=om*clamp(dot(n,uSun)*1.7,0.,1.); vec3 li=mix(vec3(.40,.43,.60),vec3(1.06,1.,.94),lit)*mix(1.,.34,uNuit); vec3 vu=normalize(w-uCam); float cj=pow(max(dot(vu,uSun),0.),4.)*om*(1.-uNuit*.8);`;
 const FRAG = GLSL + 'varying vec3 vW, vC; void main(){ gl_FragColor=vec4(brume(vC,vW),1.);\n#include <colorspace_fragment>\n}';
