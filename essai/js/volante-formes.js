@@ -1,8 +1,8 @@
-import { THREE, TAU, clamp, lerp, sst, seeded } from './core.js?v=f2f5a963';
-import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=f2f5a963';
-import { MASQUES as YEUX } from './objets.js?v=f2f5a963';
-import { decolle } from './decolle.js?v=f2f5a963';
-import { AILES, osAiles, ailes } from './plumes.js?v=f2f5a963';
+import { THREE, TAU, clamp, lerp, sst, seeded } from './core.js?v=aecede5c';
+import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=aecede5c';
+import { MASQUES as YEUX } from './objets.js?v=aecede5c';
+import { decolle } from './decolle.js?v=aecede5c';
+import { AILES, osAiles, ailes } from './plumes.js?v=aecede5c';
 export { AILES };
 export const OS = [...osAiles(OS0), ['fiole', OS0.findIndex(o => o[0] === 'mainG'), .235, .83, .03]], IX = Object.fromEntries(OS.map((o, i) => [o[0], i])), PO = Object.fromEntries(OS.map(o => [o[0], o.slice(2)]));
 const C = h => new THREE.Color(h);

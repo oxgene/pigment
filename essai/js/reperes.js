@@ -1,6 +1,6 @@
-import { REG, V3, clamp } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import * as O from './objets.js?v=f2f5a963';
+import { REG, V3, clamp } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import * as O from './objets.js?v=aecede5c';
 const $ = i => document.getElementById(i), v = V3(), w = V3();
 const GOUTTE = '<svg viewBox="0 0 14 20" style="display:block;margin:auto;width:18px;height:25px;filter:drop-shadow(0 1px 3px #000a)"><path d="M7 1C3 7 1 10 1 13a6 6 0 0 0 12 0C13 10 11 7 7 1z" fill="#ffb52e" stroke="#fff" stroke-width="1.6"/></svg>';
 const signe = () => { const e = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;display:none;text-align:center;font-weight:700;font-size:.86rem;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px #000c'; e.innerHTML = GOUTTE + '<span></span>'; $('hud').append(e); return e; };

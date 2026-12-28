@@ -1,6 +1,6 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL } from './core.js?v=f2f5a963';
-import { TYPES } from './foes.js?v=f2f5a963';
-import { vif } from './hero.js?v=f2f5a963';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL } from './core.js?v=aecede5c';
+import { TYPES } from './foes.js?v=aecede5c';
+import { vif } from './hero.js?v=aecede5c';
 export const Etre = Object.getPrototypeOf(TYPES.masque), OR = 0xffb52e, ROUGE = 0xff1f3d, NOIR = 0x11131a, IVOIRE = 0xf8f0dc, TURQ = 0x12c4b4, JAUNE = 0xffb01f;
 export const COUL = [0xffb52e, 0x19dcc9, 0xff5a3c];
 export const bx = (w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c });
@@ -9,7 +9,7 @@ export const tour = (pts, n, c, m, cf) => ({ g: new THREE.LatheGeometry(pts.map(
 export const tube = (pts, r, c, seg = 10, n = 5) => ({ g: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), seg, r, n), c });
 let matD; export const matDecor = () => matD || (matD = vif({}, { fixe: 1, rim: '.42,.30,.10', fin: 'outgoingLight+=vec3(1.,.50,.12)*uNuit*smoothstep(.35,.62,vColor.r-vColor.b)*(1.1+.25*sin(uT*1.7+floor(vWp.x*.2)*2.1+floor(vWp.z*.2)));' }));
 const a = V3(), b = V3(), c = V3(), M = new THREE.Matrix4();
-import { SIGNE } from './signe-sol.js?v=f2f5a963';
+import { SIGNE } from './signe-sol.js?v=aecede5c';
 export class Marques {
   constructor(scene) {
     const mat = () => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color() }, uD: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v, s; void main(){ v=uv; s=vec2(length(modelMatrix[0].xyz),length(modelMatrix[2].xyz)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',

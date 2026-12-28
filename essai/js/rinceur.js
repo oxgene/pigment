@@ -1,6 +1,6 @@
-import { THREE, REG, V3, clamp, sst, rnd } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import { vif } from './hero.js?v=f2f5a963';
+import { THREE, REG, V3, clamp, sst, rnd } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import { vif } from './hero.js?v=aecede5c';
 const a = V3(), SEUIL = 2.7, CHAUD = 3.1, BUEE = [0xffffff, 0xe6f1ff, 0x9fd0ff];
 function paroi() { let m = null, s0 = 0; for (let x = -64; x <= 64; x += 4) for (let z = 296; z <= 352; z += 4) { const y = sol(x, z); if (y < 3) continue; for (let i = 0; i < 12; i++) { const t = i / 12 * 6.28318, S = Math.sin(t), C = Math.cos(t), h = sol(x + S * 9, z + C * 9) - y, h2 = sol(x + S * 14, z + C * 14) - y; if (h < 7 || h2 < h - 2) continue; let pl = 0; for (const [u, v] of [[-4, 0], [4, 0], [0, -4], [-4, -4], [4, -4]]) pl += Math.abs(sol(x + C * u + S * v, z - S * u + C * v) - y); const s = Math.min(h2, 17) - pl * 1.6 - Math.hypot(x + 12, z - 326) * .08; if (s > s0) { s0 = s; m = { x, z, y, t, h: Math.max(h, h2) }; } } } return m; }
 function plat(x0, z0, R) { let m = [x0, z0], s0 = 1e9; for (let x = -R; x <= R; x += 2) for (let z = -R; z <= R; z += 2) { const y = sol(x0 + x, z0 + z); let s = Math.hypot(x, z) * .02; for (let i = 0; i < 8; i++) for (const r of [2.5, 4.5]) s += Math.abs(sol(x0 + x + Math.sin(i * .785) * r, z0 + z + Math.cos(i * .785) * r) - y); if (s < s0) { s0 = s; m = [x0 + x, z0 + z]; } } return m; }
@@ -8,10 +8,10 @@ function drap() { const N = 22, M = 16, P = [], C = [], I = [], c = new THREE.Co
 export class Rinceur {
   constructor(j) { this.j = j; this.L = [null, null]; this.t = 0; if (REG === 1) j.rin = this; }
   sauve(S) { if (REG === 1 && this.pret) S.rin = this.L.map((o, i) => o ? [this.j.val['rin.' + i] ? 1 : 0, +o.tx.toFixed(1), +o.tz.toFixed(1)] : 0); }
-  charge(S) { if (REG !== 1) return; this.ch = S.rin || null; this.vieux = !S.rin && !!(S.vic || (S.lib || []).some(v => v) || (S.camps || [])[12]); }
+  charge(S) { if (REG !== 1) return; this.ch = S.rin || null; this.cp = S.camps || []; this.vieux = !S.rin && !!(S.vic || (S.lib || []).some(v => v) || (S.camps || [])[12]); }
   pose() {
     this.pret = 1; const j = this.j, C = j.vu.CAMPS, p = paroi(), k0 = C[12]; k0.solo = 1; const k1 = p && { x: p.x, z: p.z, t: ['goutte'], ok: false, l: null, solo: 1 }; if (k1) C.push(k1); this.p = p;
-    [k0, k1].forEach((k, i) => { if (!k) return; const s = this.ch && this.ch[i], [x, z] = i ? [k.x, k.z] : plat(2, 379, 8), o = this.L[i] = { k, i, x, z, tx: s ? s[1] : x, tz: s ? s[2] : z, cap: i ? p.t : 2.5 }; if (s && s[0] || this.vieux) { k.ok = true; if (s && s[0]) j.monte('rin.' + i, 1, true); } });
+    [k0, k1].forEach((k, i) => { if (!k) return; const s = this.ch && this.ch[i], [x, z] = i ? [k.x, k.z] : plat(2, 379, 8), o = this.L[i] = { k, i, x, z, tx: s ? s[1] : x, tz: s ? s[2] : z, cap: i ? p.t : 2.5 }; if (s && s[0] || this.vieux || (this.cp || [])[12 + i]) { k.ok = true; if (s && s[0]) j.monte('rin.' + i, 1, true); } });
   }
   evt(n, f) { if (n !== 'tue' || !this.pret || !f || !f.camp) return; const o = this.L.find(q => q && q.k === f.camp); if (!o || this.j.val['rin.' + o.i]) return; o.tx = f.pos.x - Math.sin(f.yaw) * .8; o.tz = f.pos.z - Math.cos(f.yaw) * .8; o.t0 = this.t; if (this.j.meneur !== false) this.j.monte('rin.' + o.i, 1); }
   hud(dt) {

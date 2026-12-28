@@ -1,6 +1,6 @@
-import { THREE, REG, clamp } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import { mZ } from './gardiens.js?v=f2f5a963';
+import { THREE, REG, clamp } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import { mZ } from './gardiens.js?v=aecede5c';
 const OR = 0xffb52e, ROUGE = 0xff1f3d;
 export class SignesTotem {
   constructor(j) { this.j = j; this.z = null; this.nV = []; }

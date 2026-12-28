@@ -1,10 +1,10 @@
-import { THREE, REG, U, V3, M4, TAU, clamp, lerp, sst, damp, rnd, merge, seeded } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import { vif } from './hero.js?v=f2f5a963';
-import { MU } from './musique.js?v=f2f5a963';
-import { rangs } from './rangs.js?v=f2f5a963';
-import { geoTasse } from './tasses.js?v=f2f5a963';
-import { marthe, prete, menton, foulard, PEINT } from './marthe-corps.js?v=f2f5a963';
+import { THREE, REG, U, V3, M4, TAU, clamp, lerp, sst, damp, rnd, merge, seeded } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import { vif } from './hero.js?v=aecede5c';
+import { MU } from './musique.js?v=aecede5c';
+import { rangs } from './rangs.js?v=aecede5c';
+import { geoTasse } from './tasses.js?v=aecede5c';
+import { marthe, prete, menton, foulard, PEINT } from './marthe-corps.js?v=aecede5c';
 const a = V3(), b = V3(), c = V3(), E = 15, BLEU = 0x2f9dff, VINGT = [0xff2f86, 0xff5fa4, 0xc01434, 0xffa416, 0xffb52e, 0xffd27a, 0xff6a2b, 0x19dcc9, 0x2ee0cf, 0x0f8f86, 0x3f63ff, 0x2450c8, 0x6a8cff, 0x7a3df0, 0xb07aff, 0x4fbf4a, 0xa6e05a, 0x8a3a1c, 0xffffff, 0x9fc0ff], CORDE = 0xb59a6a, PLOMB = 0xa9b2c8, PL2 = 0xdde4f4, BOIS = 0x8a5a34, FER = 0x3a3d4a;
 const T = { al: [2.2, 5.6], vis: 6.2, fo: 9.6, bl: 13, ta: 16.6, ep: 20.4, fin: 26.6 }, ATTENTE = 13;
 const u = (d, f, t) => clamp((t - d) / (f - d), 0, 1);
@@ -55,7 +55,7 @@ export class Marthe {
     const ge = sst(2.2, 5.4, t), y0 = lerp(-.36, -.78, ge) * E, pl = lerp(1, 0, al), to = sst(0, .75, u(T.al[0] - 1, T.al[1] - .8, g)); this.point(o.lie.x * to, o.lie.z * to, a); M.g.position.set(a.x, lerp(o.y + y0, o.yF + 1.5, al), a.z); M.g.rotation.set((-Math.PI / 2 - o.inc * -1) * al, o.yaw + Math.PI / 2 * to, 0); const en = this.en || 0; M.g.position.y -= en * 5.2; /* elle pèse : l'herbe s'écrase sous elle, et se relève quand la terre la prend */ if (al > .3) { this.point(.5, 12, a); U.uCou.value.set(a.x, a.z, 15, sst(.55, 1, al) * (1 - en)); }
     O.dos.rotation.set((lerp(.62, .36, ge) + .16 * ch) * pl + .03 * res * pl - .05 * al, .10 * Math.sin(t * .7) * ch, 0); O.tete.rotation.set((.42 - .62 * le + .10 * ch) * pl + .10 * al, .10 * Math.sin(t * .5) * pl - .22 * al, .10 * al);
     const k = pl, tat = Math.sin(t * 1.7); O.brasD.rotation.set((-.30 - .52 * ch) * k - .04 * al, 0, (.20 - .22 * ch + .10 * ch * tat) * k - .34 * al); O.avantD.rotation.set((-.22 - .16 * ch) * k - .04 * al, -.60 * al, .10 * ch * tat * k); O.mainD.rotation.set((-.35 * ch + .12 * ch * Math.sin(t * 3.4)) * k - .12 * al, -.90 * al, 0);
-    O.brasG.rotation.set((-.28 - .14 * ch) * k - .42 * al, 0, -.18 * k + .02 * al); O.avantG.rotation.set(-.26 * k - .62 * al, 0, -1.30 * al); O.mainG.rotation.set(-.1 * k, 0, -.10 * al); M.g.updateMatrixWorld(true);
+    O.brasG.rotation.set((-.28 - .14 * ch) * k - .42 * al, 0, -.18 * k + .02 * al); O.avantG.rotation.set(-.26 * k - .62 * al, 0, -1.30 * al); O.mainG.rotation.set(-.1 * k, 0, -.10 * al); M.tombe(al); M.g.updateMatrixWorld(true);
   }
   touche() { const o = this.sc; if (!o || !o.at || o.g) return !!(o && o.at && !(o.g && this.j.cine !== 'fin')) && !o.g; this.j.monte('marthe', 1); if (!o.g) o.g = o.t; return true; }
   bouton(v) { let e = this.bo; if (v && !e) { e = this.bo = document.createElement('div'); e.innerHTML = '<svg viewBox="0 0 80 40" width="96" height="48"><path d="M4 30Q40 38 76 30" fill="none" stroke="#fff8ea" stroke-width="3" stroke-linecap="round"/><path d="M12 24Q16 15 24 17Q30 9 40 15Q58 15 68 25Q40 31 12 24Z" fill="#2f9dff" stroke="#fff8ea" stroke-width="2.500"/></svg><b>Coucher</b>'; e.style.cssText = 'position:fixed;right:calc(34px + var(--sa-right,0px));bottom:calc(46px + var(--sa-bottom,0px));width:148px;height:104px;border-radius:52px;background:#14111ccc;color:#fff8ea;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.15rem;opacity:0;transition:opacity .5s;pointer-events:none;z-index:30'; document.body.append(e); requestAnimationFrame(() => e.style.opacity = 1); } else if (!v && e) { this.bo = null; e.style.opacity = 0; setTimeout(() => e.remove(), 500); } }

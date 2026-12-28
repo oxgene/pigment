@@ -1,8 +1,8 @@
-import { THREE, U, GLSL, sst, CLE, REG, PAL, TAU, clamp, damp, lerp } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import { Qualite, NIVEAUX } from './qualite.js?v=f2f5a963';
-import { essai } from './atelier.js?v=f2f5a963';
-import { mZ } from './gardiens.js?v=f2f5a963';
+import { THREE, U, GLSL, sst, CLE, REG, PAL, TAU, clamp, damp, lerp } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import { Qualite, NIVEAUX } from './qualite.js?v=aecede5c';
+import { essai } from './atelier.js?v=aecede5c';
+import { mZ } from './gardiens.js?v=aecede5c';
 const LOURDS = new Set(['cloche', 'jumelle', 'pale', 'reine', 'juge', 'bourreau', 'jumeaux', 'blancD', 'blancG', 'blancC', 'blancO', 'copie']); // les grands se préparent pendant leur entrée
 const tmp = new THREE.Vector3();
 export class Rendu {

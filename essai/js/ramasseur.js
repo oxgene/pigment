@@ -1,12 +1,12 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, sst, merge, seeded } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import { Volante } from './volante.js?v=f2f5a963';
-import { IX, PO } from './volante-formes.js?v=f2f5a963';
-import { FIN, GROS } from './heroine-corps.js?v=f2f5a963';
-import { assis, debouts } from './vivants-corps.js?v=f2f5a963';
-import { gaine } from './ecrits.js?v=f2f5a963';
-import { souffle } from './haleine.js?v=f2f5a963';
-import { allege } from './glaise.js?v=f2f5a963';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, sst, merge, seeded } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import { Volante } from './volante.js?v=aecede5c';
+import { IX, PO } from './volante-formes.js?v=aecede5c';
+import { FIN, GROS } from './heroine-corps.js?v=aecede5c';
+import { assis, debouts } from './vivants-corps.js?v=aecede5c';
+import { gaine } from './ecrits.js?v=aecede5c';
+import { souffle } from './haleine.js?v=aecede5c';
+import { allege } from './glaise.js?v=aecede5c';
 const a = V3(), b = V3(), c = V3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), UP = V3(0, 1, 0), EC = 1.42, EV = 1.0, BOIS = 0x5a3a26, BOIS2 = 0x7a5236, FER = 0x23202c;
 const CENDRE = { nuit: 0x4a4856, tunique: 0x6e6c80, robe: 0x5c5a70, robe2: 0xa3a1b4, bord: 0xcfc9c4, ivoire: 0xd8d2ca, or: 0x8a7a58, natte: 0x3a3844, natte2: 0x77848c, lueur: 0x55586a, seve: 0x55606a, ailes: [[0x7a4a5e, 0xb5a4ae], [0x4a7270, 0x9fb2b2], [0x4a5684, 0x9aa3c0], [0x9c9cac, 0xdad8de]], masque: [0xd8d2ca, 0x8a8694] };
 let CH = null, BR = null, GA = null;
@@ -60,8 +60,9 @@ class Morte {
     const g = this.v.g; g.rotation.set(lerp(this.s < 0 ? .74 : -.02, 1.12, av) + .05 * rel, this.s < 0 ? .12 * (1 - av) : 0, lerp(this.s < 0 ? .10 : -.30, -this.s * .06, av)); this.pas = bat;
   }
   gisante(m, k = 1) {
-    const L = (x, y) => lerp(x, y, m); for (const [c, s] of [['G', 1], ['D', -1]]) { for (let i = 0; i < 4; i++) { this.r('aile' + c + i, .0, -s * L(.17, .10) * k, s * L([.62, .16, -.40, -.88][i], [-.42, -.72, -1.02, -1.24][i]) * k); this.r('bout' + c + i, 0, 0, s * L(-.10 + .06 * i, -.14)); } this.r('bras' + c, L(s > 0 ? -.12 : .06, .04), 0, s * L(s > 0 ? 1.05 : .55, s === this.s ? .20 : .34) * k); this.r('avant' + c, L(s > 0 ? -.55 : -.25, s === this.s ? -.10 : -.28), 0, 0); this.r('main' + c, 0, L(0, s * -1.2), 0); this.r('cuisse' + c, L(s > 0 ? -.22 : -.02, 0), 0, s * L(.10, .01)); this.r('tibia' + c, L(s > 0 ? .50 : .10, 0)); this.r('pied' + c, .8); }
-    this.r('bassin', 0, L(.12, 0)); this.r('dos'); this.r('torse', L(-.06, 0), L(-.10, 0)); this.r('cou', L(-.06, .06)); this.r('tete', L(-.05, .06), L(.75 * this.s, 0), 0); for (let i = 0; i < 8; i++) { this.jupe(i, .04 + .42 * Math.abs(Math.sin((i + .5) / 8 * TAU))); this.r('pan' + i); } this.r('natte0', -.2, 0, .5 * this.s * (1 - m)); this.r('natte1', 0, 0, .3 * this.s); this.r('natte2', 0, 0, .3 * this.s);
+    const L = (x, y) => lerp(x, y, m); for (const [c, s] of [['G', 1], ['D', -1]]) { for (let i = 0; i < 4; i++) { this.r('aile' + c + i, .0, -s * L(.17, .10) * k, s * L([.62, .16, -.40, -.88][i], [-.42, -.72, -1.02, -1.24][i] * (s === this.s ? 1 : this.s < 0 ? .35 : .62)) * k); this.r('bout' + c + i, 0, 0, s * L(-.10 + .06 * i, -.14)); } this.r('bras' + c, L(s > 0 ? -.12 : .06, .04), 0, s * L(s > 0 ? 1.05 : .55, s === this.s ? .20 : .34) * k); this.r('avant' + c, L(s > 0 ? -.55 : -.25, s === this.s ? -.10 : -.28), 0, 0); this.r('main' + c, 0, L(0, s * -1.2), 0); this.r('cuisse' + c, L(s > 0 ? -.22 : -.02, 0), 0, s * L(.10, .01)); this.r('tibia' + c, L(s > 0 ? .50 : .10, 0)); this.r('pied' + c, .8); }
+    const g = L(1, .68) * k, J = this.s < 0 ? { G: [.72, 1.3, 1.4], D: [-.10, -.2, .12] } : { G: [-.34, -1.15, 1.2], D: [-.66, -1.25, 1.0] }; for (const c of ['G', 'D']) { const [ab, ex, ge] = J[c]; this.v.b['cuisse' + c].quaternion.setFromAxisAngle(a.set(0, 0, 1), ab * g).multiply(q1.setFromAxisAngle(b.set(0, 1, 0), ex * g)); this.r('tibia' + c, ge * g); }
+    this.r('bassin', 0, L(.12, 0)); { const y = (this.s < 0 ? .34 : -.52) * g, z = (this.s < 0 ? .12 : -.10) * g; this.r('bassin', 0, y, z); this.r('dos', 0, -y * .5, -z * 1.3); this.r('torse', L(-.06, 0), -y * .5, -z * .6); } this.r('cou', L(-.06, .06)); this.r('tete', L(-.05, .06), L(.75, .5) * this.s, 0); for (let i = 0; i < 8; i++) { this.jupe(i, .04 + .42 * Math.abs(Math.sin((i + .5) / 8 * TAU))); this.r('pan' + i); } this.r('natte0', -.2, 0, .5 * this.s * (1 - m)); this.r('natte1', 0, 0, .3 * this.s); this.r('natte2', 0, 0, .3 * this.s);
   }
   ote() { this.v.ote(); }
 }
