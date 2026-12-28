@@ -1,8 +1,8 @@
-import { sol } from './world.js?v=dace168b';
-import { planche } from './foes.js?v=dace168b';
-import { Ruban } from './fx.js?v=dace168b';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, OR, ROUGE, COUL, TYPES, bx, pet, tour, tube, vif, porte } from './essaim-outils.js?v=dace168b';
-import { lerp, sst, rnd } from './core.js?v=dace168b';
+import { sol } from './world.js?v=aecede5c';
+import { planche } from './foes.js?v=aecede5c';
+import { Ruban } from './fx.js?v=aecede5c';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, GLSL, NOIR, IVOIRE, TURQ, JAUNE, OR, ROUGE, COUL, TYPES, bx, pet, tour, tube, vif, porte } from './essaim-outils.js?v=aecede5c';
+import { lerp, sst, rnd } from './core.js?v=aecede5c';
 const a = V3(), b = V3(), c = V3(), d = V3(), e_ = V3(), UP = V3(0, 1, 0), M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Quaternion(), RE = 0xc2331c;
 const LON = 184, PAS = 2, NS = 23, ESP = 8, COL = 45, RAN = 6;
 class Agrafe {

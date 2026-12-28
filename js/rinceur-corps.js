@@ -1,9 +1,9 @@
-import { THREE, V3, M4, clamp, lerp, damp, sst, merge } from './core.js?v=dace168b';
-import { cede } from './couches.js?v=dace168b';
-import { parGlaise, parAllege, joins, corps } from './glaise.js?v=dace168b';
-import { ouvrage, grain } from './atelier.js?v=dace168b';
-import { contour, vif } from './hero.js?v=dace168b';
-import { Pan, file, peau, sangle, miroir, couture, long, et, ou, plus } from './ouvriers.js?v=dace168b';
+import { THREE, V3, M4, clamp, lerp, damp, sst, merge } from './core.js?v=aecede5c';
+import { cede } from './couches.js?v=aecede5c';
+import { parGlaise, parAllege, joins, corps } from './glaise.js?v=aecede5c';
+import { ouvrage, grain } from './atelier.js?v=aecede5c';
+import { contour, vif } from './hero.js?v=aecede5c';
+import { Pan, file, peau, sangle, miroir, couture, long, et, ou, plus } from './ouvriers.js?v=aecede5c';
 const LIN = 0xc9c4d8, GRIS = 0x6672a8, DESSOUS = 0x383a6c, POU = 0xc42352, PEAU = 0xa8685e, OMBRE = 0x4a2c4c, TEINT = 0xc02c50, CHEM = 0x3a4684, TAB = 0x6e4030, PANT = 0x342e60, TERRE = 0x5e4048, SABOT = 0xb67c42;
 const J = { bassin: [0, .70, -.06], dos: [0, .86, -.04], cou: [0, 1.20, .12], tete: [0, 1.33, .22], eD: [-.235, 1.115, .05], eG: [.235, 1.115, .05], cD: [-.41, .885, .06], cG: [.41, .885, .06], mD: [-.50, .66, .21], mG: [.50, .66, .21], hD: [-.105, .68, -.05], hG: [.105, .68, -.05], gD: [-.20, .40, .12], gG: [.20, .40, .12], pD: [-.20, .09, -.04], pG: [.20, .09, -.04], linge: [0, 1.10, 0] };
 const OS = [['bassin', -1, 'bassin'], ['dos', 0, 'dos'], ['tete', 1, 'cou'], ['brasD', 1, 'eD'], ['avantD', 3, 'cD'], ['brasG', 1, 'eG'], ['avantG', 5, 'cG'], ['cuisseD', 0, 'hD'], ['tibiaD', 7, 'gD'], ['cuisseG', 0, 'hG'], ['tibiaG', 9, 'gG'], ['linge', 1, 'linge'], ['mainD', 4, 'mD'], ['mainG', 6, 'mG']].map(([n, p, k]) => [n, p, ...J[k]]);

@@ -1,5 +1,5 @@
-import { THREE, V3, M4, TAU, clamp, damp, wrap, merge, petale } from './core.js?v=dace168b';
-import { sol } from './world.js?v=dace168b';
+import { THREE, V3, M4, TAU, clamp, damp, wrap, merge, petale } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
 const N = 5, PAS = 27, a = V3(), b = V3(), m = new THREE.Matrix4(), Z = V3(0, 0, 1), UN = V3();
 export class Risees {
   constructor(j) { this.j = j; this.l = Array.from({ length: N }, () => ({ x: V3(0, -99, 0), q: new THREE.Quaternion(), k: 0, v: 0, p: 0 })); this.on = false; this.tV = 0; this.n = this.lignes = this.pleines = this.paye = 0; this.sens = 1;

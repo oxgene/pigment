@@ -1,6 +1,6 @@
-import { THREE, M4, merge, TAU } from './core.js?v=dace168b';
-import { parGlaise, parAllege, joins, corps } from './glaise.js?v=dace168b';
-import { ouvrage } from './atelier.js?v=dace168b';
+import { THREE, M4, merge, TAU } from './core.js?v=aecede5c';
+import { parGlaise, parAllege, joins, corps } from './glaise.js?v=aecede5c';
+import { ouvrage } from './atelier.js?v=aecede5c';
 const DRAP = 0x2c3358, DRAP2 = 0x3a4474, LAINE = 0x6d4a34, LIN = 0xd9cdb6, PEAU = 0xc99a78, FEUTRE = 0x231c26, BARBE = 0xc9c3bd, CUIR = 0x4a2d20, ROSE = 0xc22046, OR = 0xffb52e;
 export const OS = [['tronc', -1, 0, .56, -.02], ['dos', 0, 0, .84, -.04], ['tete', 1, 0, 1.17, .09], ['brasD', 1, -.215, 1.1, .02], ['avantD', 3, -.33, .84, .13], ['brasG', 1, .215, 1.1, .02], ['avantG', 5, .33, .84, .13], ['cuisseD', 0, -.1, .55, .04], ['tibiaD', 7, -.2, .55, .43], ['cuisseG', 0, .1, .55, .04], ['tibiaG', 9, .2, .55, .43]];
 let CAISSE = null, TAMB = null, TAB = null;

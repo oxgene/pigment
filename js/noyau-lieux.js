@@ -1,7 +1,7 @@
-import { THREE, CT, U, V3, M4, TAU, clamp, lerp, sst, damp, merge, petale } from './core.js?v=dace168b';
-import { sol, LIEUX } from './world.js?v=dace168b';
-import { vif } from './hero.js?v=dace168b';
-import { phase, P_ } from './noyau-monde.js?v=dace168b';
+import { THREE, CT, U, V3, M4, TAU, clamp, lerp, sst, damp, merge, petale } from './core.js?v=aecede5c';
+import { sol, LIEUX } from './world.js?v=aecede5c';
+import { vif } from './hero.js?v=aecede5c';
+import { phase, P_ } from './noyau-monde.js?v=aecede5c';
 const a = V3(), b = V3(), c = V3(), NO = 0x17101f, IV = 0xf7f1e4, RO = 0xf0305a, BL = 0x3f63ff, NU = 0x1a2fa0, OR = 0xffb52e, TQ = 0x19dcc9;
 const bx = (x, y, z, w, h, d, co, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c: co }), pe = (L, W, g, x, y, z, rx, ry, rz, co, n = 6) => ({ g: petale(L, W, g, n), m: M4(x, y, z, rx, ry, rz), c: co });
 const tige = (P, Q, r, co) => { const d = V3().subVectors(Q, P), L = d.length(), m = new THREE.Matrix4().compose(V3().addVectors(P, Q).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize()), V3(1, 1, 1)); return { g: new THREE.CylinderGeometry(r * .8, r, L, 7), m, c: co }; };

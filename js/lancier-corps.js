@@ -1,10 +1,10 @@
-import { THREE, V3, clamp, lerp, damp, sst } from './core.js?v=dace168b';
-import { parGlaise, parAllege, joins } from './glaise.js?v=dace168b';
-import { ouvrage, grain } from './atelier.js?v=dace168b';
-import { contour, vif } from './hero.js?v=dace168b';
-import { francs, ombrage } from './rinceur-corps.js?v=dace168b';
-import { cede } from './couches.js?v=dace168b';
-import { C, S2, TAU, l3, pl, has, Pan, file, boite, visage, poing, PRISE, etoffe, peau, sangle, eclats, membres, couture, long, ou, ouverte, miroir, Ouvrier } from './ouvriers.js?v=dace168b';
+import { THREE, V3, clamp, lerp, damp, sst } from './core.js?v=aecede5c';
+import { parGlaise, parAllege, joins } from './glaise.js?v=aecede5c';
+import { ouvrage, grain } from './atelier.js?v=aecede5c';
+import { contour, vif } from './hero.js?v=aecede5c';
+import { francs, ombrage } from './rinceur-corps.js?v=aecede5c';
+import { cede } from './couches.js?v=aecede5c';
+import { C, S2, TAU, l3, pl, has, Pan, file, boite, visage, poing, PRISE, etoffe, peau, sangle, eclats, membres, couture, long, ou, ouverte, miroir, Ouvrier } from './ouvriers.js?v=aecede5c';
 const CAP = 0x2f3c74, CAP2 = 0x232c58, GAR = 0x9c2440, GAR2 = 0x6a1832, PEAU = 0xa07a78, CREUX = 0x4a3048, BANDE = 0xe2d8c8, BANDE2 = 0x9a8fae, BUF = 0xb8aca8, LIG = 0x15102a, NOIR = 0x231c33, OR = 0xe0a030, TERRE = 0x5e4048, BLANC = 0xf4eee6, RACINE = 0x6a4632;
 const J = { bassin: [0, 1.20, 0], dos: [0, 1.40, 0], cou: [0, 2.03, -.01], tete: [0, 2.22, .02], eD: [-.285, 1.925, -.01], eG: [.285, 1.925, -.01], cD: [-.40, 1.50, -.03], cG: [.40, 1.50, -.03], mD: [-.44, 1.09, .14], mG: [.44, 1.09, .14], hD: [-.115, 1.17, 0], hG: [.115, 1.17, 0], gD: [-.145, .64, .03], gG: [.145, .64, .03], pD: [-.155, .11, -.03], pG: [.155, .11, -.03] };
 const OS = [['bassin', -1, 'bassin'], ['dos', 0, 'dos'], ['tete', 1, 'cou'], ['brasD', 1, 'eD'], ['avantD', 3, 'cD'], ['brasG', 1, 'eG'], ['avantG', 5, 'cG'], ['cuisseD', 0, 'hD'], ['tibiaD', 7, 'gD'], ['cuisseG', 0, 'hG'], ['tibiaG', 9, 'gG'], ['mainD', 4, 'mD'], ['mainG', 6, 'mG']].map(([n, p, k]) => [n, p, ...J[k]]);

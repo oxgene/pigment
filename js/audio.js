@@ -1,5 +1,5 @@
-import { REG } from './core.js?v=dace168b';
-import { MU } from './musique.js?v=dace168b';
+import { REG } from './core.js?v=aecede5c';
+import { MU } from './musique.js?v=aecede5c';
 let A, M, R, bus, ventG, ventF, on = true; const hz = n => 440 * Math.pow(2, (MU.cale(n) - 69) / 12);
 let pan = 0; function sortie(g, o) { const d = o.bus || bus; if (pan && !o.bus && A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(d); } else g.connect(d); }
 function env(g, t, a, p, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
