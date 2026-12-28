@@ -1,5 +1,5 @@
 // Classes, voies, monstres et calcul des caractéristiques.
-import { OBJETS } from './donjon.js?v=91644241';
+import { OBJETS } from './donjon.js?v=5a98b621';
 
 const T = (id, nom, desc, o) => Object.assign({ id, nom, desc }, o);
 const S = (FOR, DEX, CON, INT, SAG, CHA) => ({ FOR, DEX, CON, INT, SAG, CHA });
@@ -163,7 +163,7 @@ export const MONSTRES = {};
 ].forEach(m => { MONSTRES[m.id] = m; });
 
 const NUM = ['pv', 'pvPct', 'atk', 'atkPct', 'mag', 'arm', 'res', 'vit', 'crit', 'critDeg', 'vol', 'mana', 'regenMana', 'soin', 'portee', 'esquive', 'epines', 'invoc', 'bouclier', 'executer', 'degBoss'];
-// Au niveau 5, chaque héros choisit ce qu'il devient : une spécialité, qui lui ouvre aussi une troisième voie.
+// Au niveau 4, chaque héros choisit ce qu'il devient : une spécialité, qui lui ouvre aussi une troisième voie.
 const Ar = (id, nom, voie, desc, mods, effet) => ({ id, nom, voie, desc, mods, effet });
 export const ARCHETYPES = {
   chevalier: [Ar('bastion', 'Bastion', 'Vie', '+20 % PV, l’équipe gagne +10 armure.', { pvPct: 20, equipe: { arm: 10 } }), Ar('capitaine', 'Capitaine', 'Sauvage', '+25 % attaque, l’équipe gagne +10 % vitesse d’attaque.', { atkPct: 25, equipe: { vit: 10 } })],

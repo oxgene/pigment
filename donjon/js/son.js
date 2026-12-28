@@ -15,8 +15,8 @@ function cree() {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.2;
   sortie.connect(comp); comp.connect(ctx.destination);
-  effets = ctx.createGain(); effets.gain.value = 0.8; effets.connect(sortie);
-  nappes = ctx.createGain(); nappes.gain.value = 0.5; nappes.connect(sortie);
+  effets = ctx.createGain(); effets.gain.value = 1.3; effets.connect(sortie);
+  nappes = ctx.createGain(); nappes.gain.value = 0.2; nappes.connect(sortie);
   // bruit réutilisé
   bruitBuf = ctx.createBuffer(1, sr * 2, sr);
   const b = bruitBuf.getChannelData(0);

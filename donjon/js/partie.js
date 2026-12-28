@@ -1,7 +1,7 @@
 // La partie : un seul téléphone (l'hôte) fait autorité. S est un état JSON complet, envoyé aux autres ; les autres n'envoient que des actions.
-import { CLASSES, TALENTS_COMMUNS, PACTES, ARCHETYPES, mod } from './classes.js?v=91644241';
-import { creeCombat, avance, destin, ordonne } from './combat.js?v=91644241';
-import { OBJETS, EVENEMENTS, genereCarte, composeCombat, butin, FINS } from './donjon.js?v=91644241';
+import { CLASSES, TALENTS_COMMUNS, PACTES, ARCHETYPES, mod } from './classes.js?v=5a98b621';
+import { creeCombat, avance, destin, ordonne } from './combat.js?v=5a98b621';
+import { OBJETS, EVENEMENTS, genereCarte, composeCombat, butin, FINS } from './donjon.js?v=5a98b621';
 // change dès que combat, classes, donjon ou forme de S changent : deux versions ne jouent pas ensemble
 export const VERSION = 2;
 export const TPS = 20, NIV_MAX = 10, STATS = ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA'];
@@ -68,7 +68,7 @@ export class Partie {
   va(n) { const S = this.S; S.noeud = { id: n.id, type: n.type, titre: n.titre, evt: n.evt }; S.essais = 0; S.chemin.push(n.type); if (n.type === 'evenement') return this.phase('evenement'); this.gagneNoeud = true;
     if (n.type === 'repos') { this.xp(XP.repos); return this.phase('repos'); } if (n.type === 'marchand') { this.xp(XP.marchand); const l = [...new Set([...butin(graine(), S.strate, 'elite'), ...butin(graine(), S.strate, 'combat')])].slice(0, 5); S.etal = { items: l, pris: {} }; return this.phase('marchand'); } this.prepare(); }
   prepare() { const S = this.S; S.type = S.embuscade ? 'combat' : S.noeud.type; S.gr = graine(); S.monstres = composeCombat(S.gr, S.strate, S.etage, S.type); this.phase('prep'); }
-  lance() { const S = this.S; S.combats++; S.combat = { graine: S.gr, n: S.combats, heros: S.joueurs.map(j => ({ pid: j.pid, nom: j.nom, classe: j.classe, niveau: j.niveau, stats: { ...j.stats }, talents: [...j.talents], objets: [...j.objets], pactes: [...S.pactes], arche: j.arche || null, blessures: j.blessures, c: j.c, r: j.r })), monstres: S.monstres, force: Math.max(.7, ([.96, 1.18, 1.45][S.strate - 1] + (S.etage - 2) * .03) * (1 - .1 * S.essais)), cmds: [] }; this.monte(0); this.autoD = {}; for (const j of S.joueurs) if (j.auto || !j.la) this.autoD[j.pid] = TPS * (8 + de(14)); this.phase('combat'); }
+  lance() { const S = this.S; S.combats++; S.combat = { graine: S.gr, n: S.combats, heros: S.joueurs.map(j => ({ pid: j.pid, nom: j.nom, classe: j.classe, niveau: j.niveau, stats: { ...j.stats }, talents: [...j.talents], objets: [...j.objets], pactes: [...S.pactes], arche: j.arche || null, blessures: j.blessures, c: j.c, r: j.r })), monstres: S.monstres, force: Math.max(.7, ([.96, 1.27, 1.45][S.strate - 1] + (S.etage - 2) * .03) * (1 - .1 * S.essais)), cmds: [] }; this.monte(0); this.autoD = {}; for (const j of S.joueurs) if (j.auto || !j.la) this.autoD[j.pid] = TPS * (8 + de(14)); this.phase('combat'); }
   monte(t) { this.C = creeCombat(this.S.combat); this.acc = 0; this.apres = 0; this.mal = {}; while (this.C.t < t && !this.C.fini) this.pas(); }
   pas() { for (const c of this.S.combat.cmds) if (c.t === this.C.t) c.o !== undefined ? ordonne(this.C, c.pid, c.o) : destin(this.C, c.pid, c.d); avance(this.C); const C = this.C; for (const e of C.evts) if (e.val > 0 && e.de !== null && e.vers !== null && e.k !== 'soin' && e.k !== 'bouclier') { const a = C.unites.find(u => u.id === e.de), b = C.unites.find(u => u.id === e.vers); if (a && b && a.camp === 1 && b.pid !== undefined) this.mal[a.type] = (this.mal[a.type] || 0) + e.val; } }
   // ---- le temps, donné par l'hôte
@@ -94,7 +94,7 @@ export class Partie {
     B.or = libres.length * 12; S.or += B.or; this.phase('partage'); }
   donne(j, id) { if (j.objets.includes(id)) { this.S.or += Math.round(OBJETS[id].prix / 2); return; } const v = remplace(j, id); if (v) { j.objets.splice(j.objets.indexOf(v), 1); this.S.or += Math.round(OBJETS[v].prix / 2); } j.objets.push(id); }
   // ---- progression
-  xp(n) { for (const j of this.S.joueurs) { if (j.niveau >= NIV_MAX) continue; j.xp += n; while (j.xp >= 100 && j.niveau < NIV_MAX) { j.xp -= 100; j.niveau++; if (j.niveau === 5) this.du(j, 'arche'); this.du(j, 'talent'); if (j.niveau % 3 === 0) this.du(j, 'stat'); } if (j.niveau >= NIV_MAX) j.xp = 0; } }
+  xp(n) { for (const j of this.S.joueurs) { if (j.niveau >= NIV_MAX) continue; j.xp += n; while (j.xp >= 100 && j.niveau < NIV_MAX) { j.xp -= 100; j.niveau++; if (j.niveau === 4) this.du(j, 'arche'); this.du(j, 'talent'); if (j.niveau % 3 === 0) this.du(j, 'stat'); } if (j.niveau >= NIV_MAX) j.xp = 0; } }
   du(j, type) { j.dus.push({ type, options: [] }); if (j.dus.length === 1) this.options(j, j.dus[0]); }
   options(j, d) { if (d.options.length) return; if (d.type === 'stat') { d.options = STATS; return; } if (d.type === 'arche') { d.options = melange(ARCHETYPES[j.classe].map(x => x.id)); return; } const libre = l => melange(l.map(t => t.id).filter(id => !j.talents.includes(id))), a = libre(CLASSES[j.classe].talents), b = libre(TALENTS_COMMUNS); d.options = [...a.slice(0, 2), ...b, ...a.slice(2)].slice(0, 3); if (!d.options.length) { d.type = 'stat'; d.options = STATS; } }
 }

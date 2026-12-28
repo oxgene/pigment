@@ -42,5 +42,5 @@ input{font:inherit;font-size:19px;color:var(--b);background:#141413;border:1px s
 @media(prefers-reduced-motion:reduce){.de.roule{animation:none}}
 @media(orientation:landscape) and (max-height:500px){#jeu:after{content:"Tourne ton téléphone à la verticale.";position:absolute;inset:0;background:var(--n);display:grid;place-items:center;z-index:9;font-size:20px}}
 #bas>canvas[data-d=p]{display:block;width:min(210px,24vh)!important;height:auto!important;margin:0 auto}
-@media(max-height:720px){.cl canvas{aspect-ratio:1.55!important;object-fit:cover}.dc p{font-size:13.5px;line-height:1.3}#bas.jeu{top:65%;gap:6px;padding-top:8px}#bas.jeu .h{padding:4px 8px;font-size:13px}#bas.jeu .bt{min-height:44px;padding:7px 14px}#bas.jeu .bas{padding-top:8px}.enn button{min-height:32px;padding:4px 9px}.de.pt{width:52px;height:52px}#bas.jeu .s{font-size:12.5px}}
+@media(max-height:720px){.cl canvas{aspect-ratio:1.55!important;object-fit:cover;object-position:50% 12%}.dc p{font-size:13.5px;line-height:1.3}#bas.jeu{top:65%;gap:6px;padding-top:8px}#bas.jeu .h{padding:4px 8px;font-size:13px}#bas.jeu .bt{min-height:44px;padding:7px 14px}#bas.jeu .bas{padding-top:8px}.enn button{min-height:32px;padding:4px 9px}.de.pt{width:52px;height:52px}#bas.jeu .s{font-size:12.5px}}
 .dc{min-height:112px}
