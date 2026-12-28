@@ -1,6 +1,6 @@
-import { THREE, U, V3, M4, TAU, merge } from './core.js?v=dace168b';
-import { sol } from './world.js?v=dace168b';
-import { bx, pet, tube, matDecor, NOIR, IVOIRE, JAUNE, TURQ } from './essaim-outils.js?v=dace168b';
+import { THREE, U, V3, M4, TAU, merge } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import { bx, pet, tube, matDecor, NOIR, IVOIRE, JAUNE, TURQ } from './essaim-outils.js?v=aecede5c';
 export class Perches {
   constructor(j, nids, sources) {
     this.t = 0; const L = this.l = []; for (const s of sources) for (const [x, z] of nids) if (Math.hypot(x - s.pos.x, z - s.pos.z) < 52 && sol(x, z) > 3) L.push({ s, p: V3(x, sol(x, z), z) }); if (!L.length) return;

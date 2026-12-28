@@ -1,4 +1,4 @@
-import { THREE, V3, clamp, lerp, sst } from './core.js?v=dace168b';
+import { THREE, V3, clamp, lerp, sst } from './core.js?v=aecede5c';
 const has = i => { const x = Math.sin(i * 78.233 + 4.1) * 43758.5453; return x - Math.floor(x); }; let seul = 0;
 export const tirage = f => { const n = f.cid || ++seul; return { v: n % 3, s: Math.floor(n / 3) & 1 ? -1 : 1, tour: (n & 1 ? 1 : -1) * (.25 + .55 * has(n % 997)), n }; };
 const POSES = [

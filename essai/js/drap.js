@@ -1,6 +1,6 @@
-import { THREE, REG, V3, clamp, damp, rnd, peint } from './core.js?v=dace168b';
-import { TYPES, Etre } from './foes.js?v=dace168b';
-import { sol } from './world.js?v=dace168b';
+import { THREE, REG, V3, clamp, damp, rnd, peint } from './core.js?v=aecede5c';
+import { TYPES, Etre } from './foes.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
 const L = 1.05, H = 1.75, a = V3(); let G = null;
 const geo = () => { if (!G) { G = new THREE.PlaneGeometry(L * 2, H * 2, 12, 18); } return G; };
 const mat = () => { const u = { uC: { value: 0 }, uS: { value: rnd(40) } }, m = peint(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), { fixe: 1, brut: 1, voir: .8, uni: u, vHead: 'uniform float uC, uS; varying vec2 vD; varying float vP;',

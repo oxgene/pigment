@@ -1,4 +1,4 @@
-import { THREE, REG } from './core.js?v=dace168b';
+import { THREE, REG } from './core.js?v=aecede5c';
 const L = [], BASE = 'pigment-corps', TABLE = 'peaux';
 export function ouvrage(nom, rang, url, faire, veut) { const o = { nom, rang, url, faire, veut, v: null, lit: 0, ms: 0, pire: 0, pas: 0, prends: () => prends(o) }; if (REG === 1) { L.push(o); L.sort((a, b) => a.rang - b.rang); } return o; }
 function finit(o, v) { o.v = v; o.it = null; if (o.cle) garde(o); }
