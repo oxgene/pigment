@@ -1,6 +1,6 @@
-import { THREE, REG, V3, M4, clamp, lerp, damp, merge, peint, seeded } from './core.js?v=aecede5c';
-import { sol, LIEUX } from './world.js?v=aecede5c';
-import { LISTE } from './lieux.js?v=aecede5c';
+import { THREE, REG, V3, M4, clamp, lerp, damp, merge, peint, seeded } from './core.js?v=e5fe7ca5';
+import { sol, LIEUX } from './world.js?v=e5fe7ca5';
+import { LISTE } from './lieux.js?v=e5fe7ca5';
 const A = V3(-100, 0, 135), B = V3(-142, 0, -60), RANGS = [-24, -12, 0, 12, 24], VERGUE = [40, 84, 126, 160], a = V3(), b = V3(), m4 = new THREE.Matrix4(), HAUT = V3(0, 1, 0), NOIR = 0x1c1518, FIL = 0x574638, BRIQ = 0x5e1c17, OS = 0xd9c9a8;
 const D = B.clone().sub(A), L = D.length(), CAP = Math.atan2(D.x, D.z); D.normalize(); const X = V3().crossVectors(HAUT, D).normalize(), PAIRE = L / 3, ici = (t, e, o = V3()) => o.copy(A).addScaledVector(D, t).addScaledVector(X, e);
 const barre = (p, q, w, c) => { const d = q.clone().sub(p), l = d.length(); return { g: new THREE.BoxGeometry(w, w, l), m: new THREE.Matrix4().compose(p.clone().lerp(q, .5), new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), d.normalize()), V3(1, 1, 1)), c }; };

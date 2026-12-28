@@ -1,7 +1,7 @@
-import { terrasse, pris } from './lieux.js?v=aecede5c';
-import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=aecede5c';
-import { flore, arbres } from './flore.js?v=aecede5c';
-import { LAMPE, LAMPE2, conduit } from './lampe.js?v=aecede5c';
+import { terrasse, pris } from './lieux.js?v=e5fe7ca5';
+import { CT, OUT, THREE, U, GLSL, REG, SIZE, HALF, COL, SUN, V3, M4, TAU, clamp, lerp, sst, fbm, noise, seeded, rnd, peint, merge, petale, motif } from './core.js?v=e5fe7ca5';
+import { flore, arbres } from './flore.js?v=e5fe7ca5';
+import { LAMPE, LAMPE2, conduit } from './lampe.js?v=e5fe7ca5';
 
 export const LIEUX = CT ? CT.LIEUX : REG === 2 ? { depart: [0, 415], s1: [0, 0], s2: [0, 0], s3: [0, 0], arene: [0, 0], neko: [0, 0] } : { depart: [0, 398], s1: [-45, 262], s2: [255, 20], s3: [-265, -175], arene: [0, -95], neko: [-265, -175] };
 const N = 513, H = new Float32Array(N * N);

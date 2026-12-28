@@ -1,5 +1,5 @@
-import { THREE, U, GLSL, V3, M4, TAU, lerp, merge, petale, seeded } from './core.js?v=aecede5c';
-import { vif } from './hero.js?v=aecede5c'; import { colonnes, matRuine, trie, loin } from './ruines1.js?v=aecede5c';
+import { THREE, U, GLSL, V3, M4, TAU, lerp, merge, petale, seeded } from './core.js?v=e5fe7ca5';
+import { vif } from './hero.js?v=e5fe7ca5'; import { colonnes, matRuine, trie, loin } from './ruines1.js?v=e5fe7ca5';
 const TON = { 0: [0x3f63ff, 0x9fc0ff], 2: [0xff1f4b, 0xffb08a], 3: [0x12c7b6, 0xd8fff2], 4: [0x7a4dff, 0xffb52e], 5: [0xffa416, 0xfff3d2] };
 function corne(f, R, n = 16, m = 7) {
   const P = [], I = [], p = V3(), q = V3(), t = V3(), u = V3(), v = V3(); for (let i = 0; i <= n; i++) { const k = i / n; f(k, p); f(Math.min(1, k + .02), q); f(Math.max(0, k - .02), t); t.subVectors(q, t).normalize(); u.set(0, 0, 1).addScaledVector(t, -t.z).normalize(); v.crossVectors(t, u); const r = R * ((1 - k) ** .75 + .03) * (1 + .1 * (i % 2)); for (let j = 0; j < m; j++) { const a = j / m * TAU, c = Math.cos(a) * r * 1.35, s = Math.sin(a) * r; P.push(p.x + u.x * c + v.x * s, p.y + u.y * c + v.y * s, p.z + u.z * c + v.z * s); if (i) { const A = (i - 1) * m + j, B = (i - 1) * m + (j + 1) % m, C = i * m + j, D = i * m + (j + 1) % m; I.push(A, B, C, B, D, C); } } }

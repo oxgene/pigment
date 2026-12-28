@@ -1,8 +1,8 @@
-import { CT } from './core.js?v=aecede5c';
-import { sol, LIEUX } from './world.js?v=aecede5c';
-import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=aecede5c';
-import { planche } from './foes.js?v=aecede5c';
-import { lerp, sst, rnd, dampA, wrap } from './core.js?v=aecede5c';
+import { CT } from './core.js?v=e5fe7ca5';
+import { sol, LIEUX } from './world.js?v=e5fe7ca5';
+import { THREE, U, V3, M4, TAU, clamp, damp, merge, petale, NOIR, IVOIRE, TURQ, JAUNE, COUL, TYPES, bx, pet, tour, tube, matDecor, vif } from './essaim-outils.js?v=e5fe7ca5';
+import { planche } from './foes.js?v=e5fe7ca5';
+import { lerp, sst, rnd, dampA, wrap } from './core.js?v=e5fe7ca5';
 const a = V3(), b = V3(), RE = 0xc2331c;
 let G; function geos() {
   if (G) return G; G = {}; const ru = (s = 1) => [.6, 1.1, 1.4, 1.45, 1.2, .8].map((r, i) => ({ g: new THREE.CylinderGeometry(r * s, [1.1, 1.4, 1.45, 1.2, .8, .4][i] * s, .5 * s, 10, 1, true), m: M4(0, (3 - i * .5) * s, 0), c: i % 2 ? JAUNE : IVOIRE }));

@@ -1,6 +1,6 @@
-import { THREE, U, clamp, damp } from './core.js?v=aecede5c';
-import { sol } from './world.js?v=aecede5c';
-import { R } from './refuge.js?v=aecede5c';
+import { THREE, U, clamp, damp } from './core.js?v=e5fe7ca5';
+import { sol } from './world.js?v=e5fe7ca5';
+import { R } from './refuge.js?v=e5fe7ca5';
 
 const L = .42, H = 1.8;
 const mat = () => new THREE.ShaderMaterial({

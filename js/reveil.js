@@ -1,6 +1,6 @@
-import { THREE, REG, U, V3, M4, SUN, clamp, lerp, sst, merge, seeded, peint } from './core.js?v=aecede5c';
-import { sol } from './world.js?v=aecede5c';
-import { MU } from './musique.js?v=aecede5c';
+import { THREE, REG, U, V3, M4, SUN, clamp, lerp, sst, merge, seeded, peint } from './core.js?v=e5fe7ca5';
+import { sol } from './world.js?v=e5fe7ca5';
+import { MU } from './musique.js?v=e5fe7ca5';
 export const DUREE = 9.6;
 const a = V3(), b = V3(), BORD = [[53, 0], [47, 11], [56, 21], [49, 33], [58, 45], [46, 56], [53, 68], [45, 80], [51, 90], [47, 100]];
 function creux(R, L, n, haut, fond, gr) { const r = seeded(gr), P = [{ g: new THREE.CircleGeometry(1, 18).rotateX(-Math.PI / 2), m: M4(0, .05, 0, 0, 0, 0, R, 1, L), c: fond }]; for (let i = 0; i < n; i++) { const t = i / n * 6.2832 + r() * .25, s = .7 + r() * .6, g = new THREE.CylinderGeometry(.42 * s, .5 * s, .1, 5, 1); P.push({ g, m: M4(Math.cos(t) * (R + .12), .06 + haut * s * .5, Math.sin(t) * (L + .12), Math.sin(t) * -haut * 1.3, r() * 3, Math.cos(t) * haut * 1.3), c: i % 3 ? 0xf3ecdd : 0xdfe3f2 }); } return merge(P); }
