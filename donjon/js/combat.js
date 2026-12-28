@@ -1,10 +1,10 @@
 // Combat automatique, 20 ticks par seconde, strictement déterministe. C est un objet JSON simple.
-import { CLASSES, MONSTRES, calcule, modsEquipe, sources } from './classes.js?v=5a98b621';
+import { CLASSES, MONSTRES, calcule, modsEquipe, sources } from './classes.js?v=aa71aca0';
 
 const COLS = 6, RANGS = 8, SEC = 20, H = 0.866;
 export const VISAGE = { cols: COLS, rangs: RANGS };
 // Équilibrage mesuré : multiplicateurs [PV, dégâts] par genre, strates 1 à 3.
-const EQUIL = { normal: [[5, 1.46], [6.8, 2.05], [10.8, 3.1]], elite: [[3.9, 1.32], [5.8, 1.83], [4.6, 2.45]], boss: [[3.1, 1.4], [4.8, 2.2], [7.2, 4.1]] };
+const EQUIL = { normal: [[5.3, 1.55], [6.8, 2.05], [10.8, 3.1]], elite: [[4.2, 1.42], [5.8, 1.83], [4.6, 2.45]], boss: [[3.1, 1.4], [4.8, 2.2], [7.5, 4.25]] };
 
 function alea(C) { // mulberry32
   C.s = (C.s + 0x6D2B79F5) | 0; let t = C.s;
@@ -62,7 +62,7 @@ function gagneMana(u, v) { if (u.manaMax) u.mana = Math.min(u.manaMax, u.mana + 
 // Dégâts. o : { genre, brut, crit (forcé), sort, k, nom, sec (sans effets secondaires) }
 // combien de héros ont reçu l'ordre d'abattre cet ennemi : à deux ou trois, il encaisse 15 % de plus
 export const vises = (C, u) => { let n = 0; for (const h of C.unites) if (h.camp === 0 && h.ordre === u.id && h.pv > 0) n++; return n; };
-export function ordonne(C, pid, id) { const u = C.unites.find(v => v.camp === 0 && v.pid === pid && !v.invoque), e = C.unites.find(v => v.id === id); if (!u || !e || e.camp !== 1 || !vif(u) || !vif(e)) return false; u.ordre = u.ordre === id ? null : id; return true; }
+export function ordonne(C, pid, id) { const u = C.unites.find(v => v.camp === 0 && v.pid === pid && !v.invoque), e = C.unites.find(v => v.id === id); if (!u || !e || e.camp !== 1 || !vif(u) || !vif(e)) return false; u.ordre = u.ordre === id ? null : id; u.releve = null; return true; }
 function blesse(C, src, u, val, o) {
   if (u.camp === 1 && src && src.camp === 0 && vises(C, u) >= 2) val *= 1.15;
   o = o || {}; if (!vif(u)) return 0;
@@ -78,6 +78,7 @@ function blesse(C, src, u, val, o) {
   }
   if (!o.brut) { let d = phys ? u.f.arm : u.f.res; val *= 100 / (100 + d); }
   if (a(C, u, 'marque')) val *= 1.15;
+  if (a(C, u, 'effroi')) val *= 1.1;
   if (u.camp === 0 && !o.brut && C.unites.some(p => p !== u && p.camp === 0 && vif(p) && sp(p, 'pa_aura') && dist(p, u) <= 2)) val *= 0.85;
   if (a(C, u, 'endormi')) val *= 0.4;
   if (C.t > 75 * SEC) val *= 1 + (C.t - 75 * SEC) / SEC * 0.05;
@@ -113,7 +114,8 @@ function meurt(C, u, src) {
     if (p) { p.fait.sacrifice = 1; p.pv -= Math.round(p.pvMax * 0.2); u.pv = Math.round(u.pvMax * 0.25); ev(C, 'soin', p, u, { val: u.pv, genre: 'foi', nom: 'Sacrifice' }); return; }
   }
   if (ef(u, 'second_souffle') && !u.fait.souffle) { u.fait.souffle = 1; u.pv = Math.round(u.pvMax * 0.3); ev(C, 'soin', u, u, { val: u.pv, genre: 'vie', nom: 'Second souffle' }); return; }
-  u.pv = 0; u.etat = 'mort'; u.cible = null; u.bouclier = 0; u.mortA = C.t; ev(C, 'mort', src, u, { genre: 'ombre' });
+  if (talisman(C, u)) return;
+  u.pv = 0; u.etat = 'mort'; u.cible = null; u.releve = null; u.ordre = null; u.bouclier = 0; u.mortA = C.t; ev(C, 'mort', src, u, { genre: 'ombre' });
   const boum = u.type === 'cendreux' ? u.f.atk * 1.7 : ef(u, 'explosion_mort') ? u.pvMax * 0.25 : u.instable ? u.instable : 0;
   if (boum) { ev(C, 'zone', u, u, { nom: 'Explosion', genre: 'feu', rayon: 1 }); for (const v of ennemis(C, u)) if (dist(u, v) <= 1) blesse(C, u, v, boum, { genre: 'feu', sort: true, sec: true, nom: 'Explosion' }); }
   if (u.zoneMorts !== 0) for (const v of C.unites) if (vif(v) && sp(v, 'ne_moisson')) gagneMana(v, 20);
@@ -121,7 +123,61 @@ function meurt(C, u, src) {
   if (u.camp === 0 && !u.invoque) {
     const s = allies(C, u).find(v => sp(v, 'so_retour') && !v.fait.retour);
     if (s) { s.fait.retour = 1; if (occupe(C, u.c, u.r)) { const l = libre(C, u, 3); if (l) pose(u, l); } u.etat = 'attente'; u.pv = Math.round(u.pvMax * 0.35); u.statuts = {}; u.dot = {}; ev(C, 'soin', s, u, { val: u.pv, genre: 'vie', nom: 'Retour' }); }
+    else { u.esprit = true; u.ex = u.x; u.ey = u.y; u.espritPret = C.t; C.releves[u.pid] = true; }
   }
+}
+
+/* ---------- Après la mort : talisman, relève, esprit ---------- */
+const GENOU = 3 * SEC;
+// Vie partagée : les vivants paient de leurs PV pour que le mourant reste debout.
+function talisman(C, u) {
+  if (u.camp !== 0 || u.invoque || C.t < C.talismanPret) return false;
+  const porteur = C.unites.find(v => v.camp === 0 && !v.invoque && ef(v, 'vie_partagee')); if (!porteur) return false;
+  const l = allies(C, u).filter(v => v !== u && !v.invoque); if (!l.length || l.some(v => ratio(v) <= 0.15)) return false;
+  let total = 0; const draines = [];
+  for (const v of l) { const reste = Math.max(Math.ceil(v.pvMax * 0.05), Math.round(v.pv - v.pvMax * 0.22)), val = Math.max(0, v.pv - reste); v.pv -= val; total += val; draines.push({ id: v.id, val: Math.round(val) }); }
+  u.pv = Math.min(u.pvMax, Math.round(Math.max(total, u.pvMax * 0.2))); C.talismanPret = C.t + 6 * SEC;
+  ev(C, 'talisman', porteur, u, { val: u.pv, genre: 'vie', nom: 'Vie partagée', draines }); return true;
+}
+const heros = (C, pid) => C.unites.find(v => v.camp === 0 && v.pid === pid && !v.invoque);
+const relevable = v => !!v && v.camp === 0 && !v.invoque && v.etat === 'mort' && !v.releveFaite;
+const corpsRelevable = C => C.unites.find(relevable);
+function debutCommande(C) { if (!C.neuf) C.evts = []; C.neuf = 1; } // événements gardés pour le prochain avance
+function ranime(C, de, u, part) {
+  const l = libre(C, u, 8); if (l) pose(u, l);
+  u.etat = 'attente'; u.pv = Math.round(u.pvMax * part); u.statuts = {}; u.dot = {}; u.dotDe = {}; u.pause = 6; u.esprit = false; u.releveFaite = true; C.releves[u.pid] = true;
+  for (const v of C.unites) if (v.releve && v.releve.id === u.id) v.releve = null;
+  ev(C, 'releve', de, u, { etape: 'reussi', val: u.pv, genre: 'vie' });
+}
+// Ordre de relève : le héros rejoint le corps et s'agenouille. u.releve.reste est en ticks.
+export function releve(C, pid, idCorps) {
+  const u = heros(C, pid), v = parId(C, idCorps); if (C.fini || !vif(u) || !relevable(v)) return false;
+  if (u.releve && u.releve.id === idCorps) return true;
+  u.ordre = null; u.releve = { id: idCorps, reste: GENOU, genou: false }; debutCommande(C); ev(C, 'releve', u, v, { etape: 'ordre', genre: 'vie' }); return true;
+}
+// Vrai si la relève a occupé ce tick.
+function vaRelever(C, u) {
+  const o = u.releve, v = parId(C, o.id); if (!relevable(v)) { u.releve = null; return false; }
+  if (dist(u, v) <= 1) {
+    if (!o.genou) { o.genou = true; ev(C, 'releve', u, v, { etape: 'debut', val: o.reste, genre: 'vie' }); }
+    u.etat = 'releve'; u.cible = v.id; if (--o.reste <= 0) { u.etat = 'attente'; u.cible = null; ranime(C, u, v, 0.35); } return true;
+  }
+  if (a(C, u, 'racine')) return false;
+  const ch = chemin(C, u, q => dist(q, v) <= 1 ? v : null); if (!ch || !ch.pas) return false;
+  marche(C, u, ch.pas, a(C, u, 'gel') ? 12 : 8); return true;
+}
+// Le mort touche une unité : allié, ennemi, ou son propre corps pendant qu'on le relève.
+export function esprit(C, pid, idCible) {
+  const u = heros(C, pid), v = parId(C, idCible); if (C.fini || !u || !u.esprit || !v || C.t < u.espritPret) return false;
+  const aide = v === u ? C.unites.filter(w => vif(w) && w.releve && w.releve.id === u.id) : []; if (v === u ? !aide.length : !vif(v)) return false;
+  debutCommande(C); u.espritPret = C.t + 4 * SEC; u.ex = v.x; u.ey = v.y;
+  ev(C, 'esprit', u, v, { effet: v === u ? 'corps' : v.camp === 0 ? 'soin' : 'effroi', genre: v.camp === 0 ? 'vie' : 'ombre' });
+  if (v === u) for (const w of aide) w.releve.reste = Math.max(0, w.releve.reste - SEC);
+  else if (v.camp === 0) {
+    const val = Math.min(v.pvMax - v.pv, Math.round(v.pvMax * 0.08 * (C.t > 75 * SEC ? 0.5 : 1)));
+    if (val > 0) { v.pv += val; C.bilan[pid].soins += val; ev(C, 'soin', u, v, { val, genre: 'vie' }); } statut(C, u, v, 'hate', 2);
+  } else { if (v.boss) statut(C, u, v, 'gel', 3); else statut(C, u, v, 'etourdi', 0.9); statut(C, u, v, 'effroi', 3); } // gel divisé par deux sur un boss : 1,5 s
+  return true;
 }
 
 function pose(u, l) { u.c = l.c; u.r = l.r; u.x = mondeX(l.c, l.r); u.y = mondeY(l.r); u.pas = 0; }
@@ -174,12 +230,12 @@ function squelette(C, u, p, k, puis) {
 }
 
 export function creeCombat({ graine, heros, monstres, force }) {
-  const C = { t: 0, s: (graine | 0) ^ 0x5bd1e995, n: 0, force: force || 1, unites: [], evts: [], zones: [], frappes: [], fini: null, bilan: {} };
+  const C = { t: 0, s: (graine | 0) ^ 0x5bd1e995, n: 0, force: force || 1, unites: [], evts: [], zones: [], frappes: [], fini: null, bilan: {}, releves: {}, talismanPret: 0 };
   const eq = modsEquipe(heros);
   for (const h of heros) {
     const f = calcule(h, eq), src = sources(h); C.bilan[h.pid] = { degats: 0, soins: 0, encaisse: 0 };
     let p = { c: h.c, r: h.r }; if (!dans(p.c, p.r) || occupe(C, p.c, p.r)) p = libre(C, { c: 2, r: 6 }, 8);
-    const u = unite(C, 0, h.classe, h.nom, f, p, { pid: h.pid, niv: h.niveau || 1, sp: src.map(x => x.special).filter(Boolean), ef: src.map(x => x.effet).filter(Boolean), sortNom: CLASSES[h.classe].sort.nom });
+    const u = unite(C, 0, h.classe, h.nom, f, p, { pid: h.pid, niv: h.niveau || 1, sp: src.map(x => x.special).filter(Boolean), ef: src.map(x => x.effet).filter(Boolean), sortNom: CLASSES[h.classe].sort.nom, esprit: false, ex: 0, ey: 0, espritPret: 0, releve: null, releveFaite: false });
     if (f.bouclier) u.bouclier = Math.round(f.pv * f.bouclier / 100);
     if (sp(u, 'vo_embuscade')) { u.statuts.invisible = 60; u.embuscade = 1; }
   }
@@ -238,6 +294,7 @@ function lance(C, u, k, echo) {
       if (sp(u, 'so_vigueur')) statut(C, u, w, 'hate', 4);
       if (sp(u, 'so_ronce')) { const e = mini(visibles(C, u), q => dist(w, q)); if (e) { statut(C, u, e, 'racine', 2.5); blesse(C, u, e, P * 0.8, { genre: 'vie', sort: true, nom: 'Ronces' }); } } break; }
     case 'pretre': {
+      const mort = !u.fait.rappel && corpsRelevable(C); if (mort) { u.fait.rappel = 1; ev(C, 'sort', u, mort, { nom: 'Rappel', genre: 'foi', rayon: 0 }); ranime(C, u, mort, 0.45); break; }
       const w = centre(C, u, 1) || v; dit(w, 1);
       for (const q of autour(w, 1)) { blesse(C, u, q, P * 1.05 * (sp(u, 'pr_exorcisme') && (litige(q) || q.invoque) ? 1.6 : 1), { genre: 'foi', sort: true, nom: u.sortNom }); q.mana = Math.max(0, q.mana - 30); statut(C, u, q, 'silence', 2); if (sp(u, 'pr_silence')) statut(C, u, q, 'etourdi', 1); }
       for (const q of allies(C, u)) if (!q.invoque) { bouclier(C, u, q, P * 0.6 * (1 + u.f.soin / 200)); if (sp(u, 'pr_ferveur')) statut(C, u, q, 'hate', 4); } break; }
@@ -262,7 +319,7 @@ function lance(C, u, k, echo) {
 function toutes(C, u, n) { const s = (u.tim.b || 0); if (C.t >= s) { u.tim.b = C.t + Math.round(n * SEC); return s > 0; } return false; }
 function phase(C, u, n, nom) { if (!u.fait['p' + n]) { u.fait['p' + n] = 1; u.phase = n; ev(C, 'phase', u, u, { val: n, nom }); return true; } return false; }
 function hasard(C, l) { return l[Math.floor(alea(C) * l.length)]; }
-function esprit(C, u) {
+function manie(C, u) {
   const p = ratio(u), P = u.f.atk, cib = () => { const l = visibles(C, u).filter(v => !v.invoque); return l.length ? hasard(C, l) : null; };
   if (u.type === 'jumeaux' && p < 0.5 && !u.jumeau && !u.fait.div) { u.fait.div = 1; ev(C, 'phase', u, u, { nom: 'Le second se détache' }); const l = libre(C, u, 3); if (l) { const v = monstre(C, 'jumeaux', l, 0.55); v.jumeau = 1; v.nom = 'Le Second'; ev(C, 'invoque', u, v, { genre: 'ombre' }); } }
   if (u.type === 'portier') {
@@ -355,14 +412,18 @@ function agit(C, u) {
   if (u.pas > 0) { // glissement
     u.pas--; const k = 1 - u.pas / u.pasMax, X = mondeX(u.c, u.r), Y = mondeY(u.r); u.x = u.x0 + (X - u.x0) * k; u.y = u.y0 + (Y - u.y0) * k; if (u.pas > 0) return;
   }
-  if (a(C, u, 'etourdi') || a(C, u, 'endormi')) { u.etat = 'attente'; return; }
+  if (a(C, u, 'etourdi') || a(C, u, 'endormi')) {
+    u.etat = 'attente'; const o = u.releve; if (o && o.genou) { o.genou = false; o.reste = GENOU; ev(C, 'releve', u, parId(C, o.id), { etape: 'rompu', genre: 'ombre' }); } return;
+  }
   if (u.pause > 0) { u.pause--; return; }
   if (!u.fait.ouvert) { if (C.t < 8) return; u.fait.ouvert = 1; ouverture(C, u); if (u.pas) return; }
-  if (u.genre !== 'normal') esprit(C, u);
+  if (u.genre !== 'normal') manie(C, u);
+  if (u.releve && dist(u, parId(C, u.releve.id)) <= 1 && vaRelever(C, u)) return; // à genoux, on ne bouge plus
   if (u.camp === 0 && C.frappes.length && !a(C, u, 'racine') && !(a(C, u, 'provoque')) && fuitMarque(C, u)) return;
+  if (u.releve && vaRelever(C, u)) return;
   const pretMana = u.manaMax && u.mana >= u.manaMax && !a(C, u, 'silence');
   if (u.pret || pretMana || u.rejoue) {
-    const besoin = u.type === 'soigneur' ? allies(C, u).some(w => ratio(w) < 0.85) : u.type === 'veilleuse' ? allies(C, u).some(w => ratio(w) < 0.9) : u.type === 'barbare' ? sp(u, 'ba_bond') || ennemis(C, u).some(w => dist(u, w) <= (sp(u, 'ba_large') ? 2 : 1)) : u.type === 'chevalier' || u.type === 'colosse' ? ennemis(C, u).some(w => dist(u, w) <= (u.type === 'colosse' ? 1 : 2)) : visibles(C, u).some(w => dist(u, w) <= Math.max(3, u.f.portee));
+    const besoin = u.type === 'soigneur' ? allies(C, u).some(w => ratio(w) < 0.85) : u.type === 'veilleuse' ? allies(C, u).some(w => ratio(w) < 0.9) : u.type === 'barbare' ? sp(u, 'ba_bond') || ennemis(C, u).some(w => dist(u, w) <= (sp(u, 'ba_large') ? 2 : 1)) : u.type === 'chevalier' || u.type === 'colosse' ? ennemis(C, u).some(w => dist(u, w) <= (u.type === 'colosse' ? 1 : 2)) : u.type === 'pretre' && !u.fait.rappel && corpsRelevable(C) ? true : visibles(C, u).some(w => dist(u, w) <= Math.max(3, u.f.portee));
     if (besoin || u.pret) { if (!u.pret && !u.rejoue) u.mana = 0; u.pret = 0; u.rejoue = 0; if (lance(C, u, 1)) return; }
   }
   // cible : provocateur, sinon cible gardée si à portée, sinon la plus proche atteignable
@@ -419,7 +480,7 @@ export function avance(C) {
 export function destin(C, pid, d20) {
   const u = C.unites.find(v => v.camp === 0 && v.pid === pid && !v.invoque);
   if (C.fini || !u || !vif(u) || u.destin) return false;
-  if (!C.neuf) C.evts = []; C.neuf = 1; u.destin = true;
+  debutCommande(C); u.destin = true;
   ev(C, 'destin', u, u, { val: d20, crit: d20 === 20, genre: 'foi', nom: d20 === 1 ? 'Échec' : u.sortNom });
   if (d20 <= 1) { u.statuts.inebranlable = 0; statut(C, u, u, 'etourdi', 1.5); return true; }
   u.statuts.etourdi = 0; lance(C, u, d20 >= 20 ? 3 : 0.7 + d20 * 0.07); return true;

@@ -3,7 +3,7 @@ let ctx = null, sortie, effets, nappes, echo, bruitBuf;
 let coupe = false, voulue = null, nappe = null, voix = 0;
 const dernier = {};
 // intervalle minimal (ms) entre deux sons du même nom ; au-delà de MAX_VOIX les petits sons sont ignorés
-const ECART = { coup: 70, lame: 70, tir: 70, critique: 110, feu: 110, glace: 110, ombre: 120, foi: 140, soin: 180, bouclier: 160, mort: 130, invoque: 160 };
+const ECART = { coup: 70, lame: 70, tir: 70, critique: 110, feu: 110, glace: 110, ombre: 120, foi: 140, soin: 180, bouclier: 160, mort: 130, invoque: 160, pas: 150, pasPierre: 150, parole: 90, or: 90, elan: 250 };
 const MAX_VOIX = 14;
 
 function cree() {
@@ -93,6 +93,16 @@ const SONS = {
   victoire: [3.6, 0.8, 0.45, (c, t) => { [[0, 147], [0, 220], [0.35, 294], [0.7, 349], [1.05, 440], [1.4, 587]].forEach(([d, f]) => ton(c, t + d, f, f, 1.8, 0.26, 'triangle', 0.05)); cloche(c, t + 1.4, 294, 2, 0.22); }],
   defaite: [3.8, 0.9, 0.5, (c, t) => { [[0, 294], [0.5, 277], [1.0, 220], [1.6, 147]].forEach(([d, f]) => ton(c, t + d, f, f * 0.985, 1.6, 0.32, 'triangle', 0.06)); ton(c, t + 1.6, 73, 55, 2, 0.5, 'triangle', 0.1); }],
   boss: [3.6, 0.9, 0.6, (c, t) => { cloche(c, t, 98, 3, 0.5); ton(c, t, 58, 41, 1.6, 0.7, 'sine', 0.01); ton(c, t + 0.25, 104, 98, 2, 0.2, 'sawtooth', 0.6); souffle(c, t, 'lowpass', 400, 80, 0.7, 1.4, 0.5); }],
+  // exploration
+  pas: [0.16, 0.02, 0.2, (c, t, h) => { souffle(c, t, 'lowpass', 620 * h, 240, 0.7, 0.06, 0.8, 0.006); souffle(c, t + 0.035, 'bandpass', 1900 * h, 1300, 1.2, 0.04, 0.22, 0.008); }],
+  pasPierre: [0.2, 0.22, 0.2, (c, t, h) => { ton(c, t, 190 * h, 95, 0.05, 0.5, 'sine', 0.002); souffle(c, t, 'bandpass', 1500 * h, 800, 1.6, 0.035, 0.7); souffle(c, t + 0.05, 'highpass', 3200 * h, 2600, 0.7, 0.03, 0.1, 0.006); }],
+  porte: [1.3, 0.45, 0.5, (c, t, h) => { ton(c, t, 210 * h, 330 * h, 0.4, 0.09, 'sawtooth', 0.12); ton(c, t + 0.3, 290 * h, 205 * h, 0.3, 0.06, 'sawtooth', 0.08); souffle(c, t, 'bandpass', 500, 900, 5, 0.5, 0.4, 0.1); ton(c, t + 0.72, 105, 48, 0.25, 0.9); souffle(c, t + 0.72, 'lowpass', 900, 200, 0.7, 0.12, 0.6); }],
+  herse: [2.0, 0.6, 0.55, (c, t, h) => { for (let i = 0; i < 8; i++) { const d = i * 0.13; souffle(c, t + d, 'bandpass', 2100 * h, 1500, 5, 0.05, 0.7); ton(c, t + d, 640 * h + i * 14, 610 * h, 0.07, 0.12, 'triangle', 0.002); } souffle(c, t, 'lowpass', 260, 420, 0.8, 0.95, 0.5, 0.1); ton(c, t + 1.12, 88, 40, 0.45, 1); souffle(c, t + 1.12, 'bandpass', 1400, 500, 1, 0.2, 0.5); }],
+  arrivee: [2.6, 0.75, 0.38, (c, t) => { ton(c, t, 73, 73, 1.7, 0.5, 'triangle', 0.25); [147, 220, 330].forEach((f, i) => ton(c, t + 0.12 + i * 0.16, f, f, 1.3, 0.2, 'triangle', 0.12)); souffle(c, t, 'bandpass', 260, 520, 1.5, 1.2, 0.3, 0.4); }],
+  trouve: [1.1, 0.5, 0.36, (c, t) => { [330, 494, 740].forEach((f, i) => ton(c, t + i * 0.09, f, f, 0.55, 0.28, 'triangle', 0.008)); souffle(c, t, 'bandpass', 1300, 2200, 2, 0.12, 0.3, 0.02); }],
+  or: [0.6, 0.25, 0.32, (c, t, h) => { [0, 0.06, 0.15].forEach((d, i) => { const f = (2350 + i * 410) * h; ton(c, t + d, f, f * 0.995, 0.16, 0.24, 'sine', 0.001); ton(c, t + d, f * 1.51, f * 1.5, 0.08, 0.1, 'sine', 0.001); souffle(c, t + d, 'highpass', 5000, 4200, 0.7, 0.015, 0.25); }); }],
+  parole: [0.4, 0.15, 0.24, (c, t, h) => { [0, 0.085, 0.18].forEach((d, i) => { const f = 135 * h * (1 + (Math.random() - 0.5) * 0.18); ton(c, t + d, f, f * 0.9, 0.06, 0.32, 'triangle', 0.012); ton(c, t + d, f * 4, f * 3.4, 0.05, 0.13, 'sine', 0.012); souffle(c, t + d, 'bandpass', 900 + i * 260, 700, 4, 0.05, 0.3, 0.01); }); }],
+  elan: [0.6, 0.25, 0.32, (c, t, h) => { souffle(c, t, 'bandpass', 380 * h, 1500, 1.4, 0.2, 0.7, 0.14); ton(c, t, 98, 165 * h, 0.22, 0.4, 'triangle', 0.08); }],
 };
 
 // ------- nappes : graves tenus + harmoniques audibles sur haut-parleur, vent, détails rares
@@ -101,6 +111,9 @@ const NAPPES = {
   1: { notes: [73.4, 110, 174.6], coupe: 480, vent: 0.08, rare: 'pierre' },
   2: { notes: [65.4, 98, 155.6], coupe: 380, vent: 0.06, rare: 'goutte' },
   3: { notes: [69.3, 103.8, 146.8], coupe: 560, vent: 0.13, rare: 'marteau' },
+  // guilde : feu, voix sourdes, bois ; dehors : vent, corbeaux lointains, chaîne
+  guilde: { notes: [73.4, 110, 164.8], coupe: 340, vent: 0.03, rare: 'foyer', rythme: [0.12, 0.5] },
+  dehors: { notes: [73.4, 98, 146.8], coupe: 300, vent: 0.2, rare: 'plaine', rythme: [2.2, 4.5] },
   combat: { notes: [73.4, 110, 116.5], coupe: 520, vent: 0.05, pouls: 0.62, motif: [1, 0, 0.5, 0, 0.8, 0, 0.5, 0.4] },
   boss: { notes: [58.3, 87.3, 92.5, 123.5], coupe: 640, vent: 0.08, pouls: 0.48, motif: [1, 0.5, 0, 0.8, 0.5, 0, 1, 0.6] },
 };
@@ -143,7 +156,22 @@ function demarre(cle) {
         if (r === 'pierre') ton(g, suite, 90, 60, 0.5, 0.22, 'triangle', 0.02);
         if (r === 'marteau') { ton(g, suite, 1250, 1220, 0.25, 0.04, 'triangle'); ton(g, suite + 0.55, 1250, 1220, 0.25, 0.03, 'triangle'); }
         if (r === 'vent') souffle(g, suite, 'bandpass', 300, 600, 3, 2.5, 0.18, 1.5);
-        suite += 3.5 + Math.random() * 6;
+        if (r === 'foyer') {
+          souffle(g, suite, 'highpass', 1800 + Math.random() * 2600, 1500, 0.8, 0.02, 0.12 + Math.random() * 0.2);
+          const x = Math.random();
+          if (x < 0.14) { // une phrase dite à la table d'à côté
+            const b = 105 + Math.random() * 85, k = 3 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < k; i++) { const h = b * (0.92 + Math.random() * 0.2); ton(g, suite + i * 0.17, h, h * 0.9, 0.11, 0.1, 'triangle', 0.03); souffle(g, suite + i * 0.17, 'bandpass', 480, 380, 3, 0.09, 0.14, 0.03); }
+          } else if (x < 0.18) { ton(g, suite, 130, 78, 0.09, 0.28); souffle(g, suite, 'bandpass', 700, 420, 3, 0.06, 0.25); }
+          else if (x < 0.2) ton(g, suite, 235, 290, 0.35, 0.025, 'sawtooth', 0.12);
+        }
+        if (r === 'plaine') {
+          const x = Math.random();
+          if (x < 0.5) souffle(g, suite, 'bandpass', 260, 700, 2.5, 2.4, 0.3, 1.4);
+          else if (x < 0.78) { const k = 2 + Math.floor(Math.random() * 2); for (let i = 0; i < k; i++) { const d = suite + i * 0.36; ton(g, d, 620, 470, 0.17, 0.035, 'sawtooth', 0.03); souffle(g, d, 'bandpass', 1250, 950, 4, 0.17, 0.14, 0.03); } }
+          else for (let i = 0; i < 5; i++) { const d = suite + i * (0.09 + Math.random() * 0.05); souffle(g, d, 'bandpass', 2300 + Math.random() * 700, 1900, 7, 0.05, 0.16); ton(g, d, 860 + i * 45, 840, 0.09, 0.03, 'triangle', 0.002); }
+        }
+        suite += N.rythme ? N.rythme[0] + Math.random() * N.rythme[1] : 3.5 + Math.random() * 6;
       }
     }
   }, 150);

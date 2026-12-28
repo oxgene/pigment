@@ -37,6 +37,7 @@ const LIB_EFFET = {
   brulure: 'Les attaques brûlent la cible.', gel: 'Les attaques peuvent geler la cible.', saignement: 'Les attaques font saigner.',
   ricochet: 'Les attaques rebondissent sur un ennemi proche.', second_souffle: 'Une fois par combat, revient à 30 % de ses PV.',
   egide: 'Un bouclier se lève à mi-vie.', explosion_mort: 'Les ennemis tués explosent.', double_sort: '25 % de chances de relancer le sort.',
+  vie_partagee: "Quand un héros va mourir, les deux autres perdent 22 % de leurs PV et il reste debout. Sans effet si l'un d'eux est sous 15 %. Attente : 6 s.",
 };
 function phraseMods(m) {
   const p = [];
@@ -94,13 +95,16 @@ const L = [
   ['oeil_verre', "Œil de verre d'arpenteur", 'relique', 3, 120, { portee: 1, crit: 12 }, 'ricochet', "Il voit les angles, pas les gens."],
   ['mortier', 'Poignée de mortier frais', 'relique', 3, 125, { pvPct: 14, equipe: { pvPct: 6 } }, 'egide', "Il ne sèche pas tant qu'on le tient."],
   ['page_arrachee', 'Page arrachée du Registre', 'relique', 3, 130, { mag: 16, equipe: { mag: 8 } }, 'double_sort', "Vos trois noms y sont déjà, l'encre est vieille."],
+  // ne se trouve que dans l'histoire, jamais au butin ni au marché
+  ['talisman', 'Talisman de vie partagée', 'relique', 3, 150, {}, 'vie_partagee', "Trois mèches de cheveux dans un seul nœud, il serre quand l'un de vous tombe.", true],
 ];
 export const OBJETS = {};
-for (const [id0, nom, type, rarete, prix, mods, effet, lore] of L) {
+for (const [id0, nom, type, rarete, prix, mods, effet, lore, trouve] of L) {
   const id = id0;
-  let desc = phraseMods(mods); desc = desc.charAt(0).toUpperCase() + desc.slice(1) + '.';
+  let desc = phraseMods(mods); desc = desc.charAt(0).toUpperCase() + desc.slice(1) + (desc ? '.' : '');
   const o = { id, nom, type, rarete, desc, lore, prix, mods };
-  if (effet) { o.effet = effet; o.desc += ' ' + LIB_EFFET[effet]; }
+  if (effet) { o.effet = effet; o.desc = (o.desc + ' ' + LIB_EFFET[effet]).trim(); }
+  if (trouve) o.trouve = true;
   OBJETS[id] = o;
 }
 
@@ -353,7 +357,7 @@ export function butin(graine, strate, type) {
     if (i === 0 && type === 'boss') r = 3;
     // les trois premiers couvrent arme, armure et relique
     const genre = ['arme', 'armure', 'relique'][i];
-    const l = Object.keys(OBJETS).filter((k) => OBJETS[k].rarete === r && !pris.includes(k) && (!genre || OBJETS[k].type === genre));
+    const l = Object.keys(OBJETS).filter((k) => OBJETS[k].rarete === r && !OBJETS[k].trouve && !pris.includes(k) && (!genre || OBJETS[k].type === genre));
     pris.push(R.un(l));
   }
   return R.melange(pris);
