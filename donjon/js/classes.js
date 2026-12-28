@@ -1,5 +1,5 @@
 // Classes, voies, monstres et calcul des caractéristiques.
-import { OBJETS } from './donjon.js?v=aa71aca0';
+import { OBJETS } from './donjon.js?v=655e1c14';
 
 const T = (id, nom, desc, o) => Object.assign({ id, nom, desc }, o);
 const S = (FOR, DEX, CON, INT, SAG, CHA) => ({ FOR, DEX, CON, INT, SAG, CHA });

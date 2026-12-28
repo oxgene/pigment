@@ -1,10 +1,10 @@
 // La partie : un seul téléphone (l'hôte) fait autorité. S est un état JSON complet, envoyé aux autres ; les autres n'envoient que des actions et leur position.
 // Aucun écran de choix : on décide en se tenant quelque part. Voir ETAT3.md.
-import { CLASSES, TALENTS_COMMUNS, PACTES, ARCHETYPES, mod } from './classes.js?v=aa71aca0';
-import { creeCombat, avance, destin, ordonne, esprit, releve } from './combat.js?v=aa71aca0';
-import { OBJETS, EVENEMENTS, butin } from './donjon.js?v=aa71aca0';
-import { monde, sorties, compo, origine, valeurOr, marchable } from './monde.js?v=aa71aca0';
-import { Conteur } from './conteur.js?v=aa71aca0';
+import { CLASSES, TALENTS_COMMUNS, PACTES, ARCHETYPES, mod } from './classes.js?v=655e1c14';
+import { creeCombat, avance, destin, ordonne, esprit, releve } from './combat.js?v=655e1c14';
+import { OBJETS, EVENEMENTS, butin } from './donjon.js?v=655e1c14';
+import { monde, sorties, compo, origine, valeurOr, marchable } from './monde.js?v=655e1c14';
+import { Conteur } from './conteur.js?v=655e1c14';
 // change dès que combat, classes, donjon ou forme de S changent : deux versions ne jouent pas ensemble
 export const VERSION = 3;
 export const TPS = 20, NIV_MAX = 10, STATS = ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA'];

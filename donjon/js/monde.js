@@ -1,8 +1,8 @@
 // monde.js : la géographie. De S (état partagé) on tire le monde continu : pièces, passages, lieux, figurants.
 // Tout est déterministe ; M reste en mémoire tant que sa clé ne change pas, seuls votes, fort, pris et actif bougent en place.
-import { CLASSES, PACTES } from './classes.js?v=aa71aca0';
-import { OBJETS, EVENEMENTS, genereCarte, composeCombat } from './donjon.js?v=aa71aca0';
-import { GUILDE, APPROCHE, CLASSES_DIT, PALIERS, LIEUX_EVT } from './recit.js?v=aa71aca0';
+import { CLASSES, PACTES } from './classes.js?v=655e1c14';
+import { OBJETS, EVENEMENTS, genereCarte, composeCombat } from './donjon.js?v=655e1c14';
+import { GUILDE, APPROCHE, CLASSES_DIT, PALIERS, LIEUX_EVT } from './recit.js?v=655e1c14';
 
 export const ECART = 7.8, PAS_HAUT = 14, ROUTE_DEHORS = 18, SEUIL = 0.42, POINT_SORTIE = 0.32, ENTREE = { x: 2.75, y: 6.2 };
 const HAUT = -0.8, BAS = 6.85, CX = 2.75, CORPS = 0.35;

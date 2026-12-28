@@ -3,7 +3,7 @@
 // toucheUnite(u) : combat et préparation. toucheSol({ x, y, c, r }) : préparation, une case touchée (coordonnées monde + case).
 // pas({ x, y, dehors }) : facultatif, à chaque foulée de mon héros (aussi via this.surPas).
 // tic rend aussi `contact` : les lieux 'auto' actifs que mon héros touche.
-import { marchable, glisse, origine } from './monde.js?v=aa71aca0';
+import { marchable, glisse, origine } from './monde.js?v=655e1c14';
 
 const VIT = 3.3, VESP = 4.2, SEUIL = 10, PLEIN = 55, RETARD = .12, FOULEE = .95, ECART = .62, PAS = .11, MAILLE = .35;
 const borne = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), cent = v => Math.round(v * 100) / 100;

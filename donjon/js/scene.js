@@ -1,5 +1,5 @@
 // LA TOUR MUETTE — image : décors gravés, silhouettes d'encre, mise en scène du combat.
-import { outille, HABITANTS, H_HAB, PROPS, PLATS, DRESSES, couche, tourLoin, texSalle, texPassage, ton as tonS, brumeC } from './decor.js?v=aa71aca0';
+import { outille, HABITANTS, H_HAB, PROPS, PLATS, DRESSES, couche, tourLoin, texSalle, texPassage, ton as tonS, brumeC } from './decor.js?v=655e1c14';
 const N = '#0c0c0e', F = '#1c1b1d', M = '#383635', G = '#67635e', K = '#a39d92', B = '#ddd5c5', R = '#a83a25', I = '#f1d8a2';
 const RIM = { [N]: '#5b5751', [F]: '#7b766d', [M]: '#98928673', [G]: '#b9b2a4', [K]: '#e6dfd0', [B]: '#fffaf0', [R]: '#d9644a', [I]: '#fff4d6' };
 RIM[M] = '#989286';

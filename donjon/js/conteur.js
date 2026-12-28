@@ -1,10 +1,10 @@
 // conteur.js : qui parle, quand, et ce dont la tour se souvient. Tourne chez l'hôte seulement.
 // Tout ce qui doit survivre à un changement d'hôte est dans S.hist (notes compris) ; la file d'attente, non.
-import { FILS, JOURNAL_FILS } from './fils.js?v=aa71aca0';
-import { SCENES, EVT_DRAPEAUX, MORT, JOURNAL } from './scenes.js?v=aa71aca0';
-import { GUILDE, CLASSES_DIT, APPROCHE, PALIERS, LIEUX_EVT, INSCRIPTIONS, EN_CHEMIN } from './recit.js?v=aa71aca0';
-import { EVENEMENTS, FINS } from './donjon.js?v=aa71aca0';
-import { MONSTRES } from './classes.js?v=aa71aca0';
+import { FILS, JOURNAL_FILS } from './fils.js?v=655e1c14';
+import { SCENES, EVT_DRAPEAUX, MORT, JOURNAL } from './scenes.js?v=655e1c14';
+import { GUILDE, CLASSES_DIT, APPROCHE, PALIERS, LIEUX_EVT, INSCRIPTIONS, EN_CHEMIN } from './recit.js?v=655e1c14';
+import { EVENEMENTS, FINS } from './donjon.js?v=655e1c14';
+import { MONSTRES } from './classes.js?v=655e1c14';
 
 // importance : une réplique ne coupe que ce qui pèse moins qu'elle
 export const POIDS = { bavardage: 1, scene: 2, evenement: 3, fil: 4, mort: 5 };

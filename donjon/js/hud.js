@@ -1,9 +1,9 @@
 // Interface du monde continu : rare, posée sur la scène, jamais un écran de choix.
-import { CLASSES, ARCHETYPES, archeDe, PACTES, MONSTRES, VOIES, calcule, mod, talentDe, voiesActives } from './classes.js?v=aa71aca0';
-import { OBJETS, EVENEMENTS } from './donjon.js?v=aa71aca0';
-import { portrait } from './scene.js?v=aa71aca0';
-import { FILS, JOURNAL_FILS } from './fils.js?v=aa71aca0';
-import { JOURNAL } from './scenes.js?v=aa71aca0';
+import { CLASSES, ARCHETYPES, archeDe, PACTES, MONSTRES, VOIES, calcule, mod, talentDe, voiesActives } from './classes.js?v=655e1c14';
+import { OBJETS, EVENEMENTS } from './donjon.js?v=655e1c14';
+import { portrait } from './scene.js?v=655e1c14';
+import { FILS, JOURNAL_FILS } from './fils.js?v=655e1c14';
+import { JOURNAL } from './scenes.js?v=655e1c14';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATS = ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA'], TPS = 20, NIV_MAX = 10;
 const STN = { FOR: 'Force', DEX: 'Dextérité', CON: 'Constitution', INT: 'Intelligence', SAG: 'Sagesse', CHA: 'Charisme' };

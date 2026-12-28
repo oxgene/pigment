@@ -1,12 +1,12 @@
 // Connexion, marche, caméra et rejeu du combat. L'état S vient de l'hôte ; chaque téléphone recalcule lui-même le combat à partir de la même graine.
-import { VERSION, Partie, neuf, commande, TPS } from './partie.js?v=aa71aca0';
-import { creeCombat, avance } from './combat.js?v=aa71aca0';
-import { Scene } from './scene.js?v=aa71aca0';
-import { son } from './son.js?v=aa71aca0';
-import { Liaison, nouveauCode, propre } from './liaison.js?v=aa71aca0';
-import { monde, origine } from './monde.js?v=aa71aca0';
-import { Marche } from './marche.js?v=aa71aca0';
-import { Hud } from './hud.js?v=aa71aca0';
+import { VERSION, Partie, neuf, commande, TPS } from './partie.js?v=655e1c14';
+import { creeCombat, avance } from './combat.js?v=655e1c14';
+import { Scene } from './scene.js?v=655e1c14';
+import { son } from './son.js?v=655e1c14';
+import { Liaison, nouveauCode, propre } from './liaison.js?v=655e1c14';
+import { monde, origine } from './monde.js?v=655e1c14';
+import { Marche } from './marche.js?v=655e1c14';
+import { Hud } from './hud.js?v=655e1c14';
 const $ = id => document.getElementById(id), bas = $('bas'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lis = k => { try { return JSON.parse(localStorage.getItem('tour.' + k)); } catch (e) { return null; } }, ecris = (k, v) => { try { localStorage.setItem('tour.' + k, JSON.stringify(v)); } catch (e) {} };
 // ?banc : essais sur un seul appareil, plusieurs onglets, sans réseau
@@ -59,7 +59,7 @@ const marche = new Marche({ canvas: $('scene'), scene, envoiePos: (p, pid) => { 
   toucheSol: k => agir({ a: 'place', c: k.c, r: k.r }), pas: p => son.joue(p && p.dehors ? 'pas' : 'pasPierre', { force: .5 }) });
 function dehors(y) { const R = S.route; if (R.length > 3) return null; const p = R.length === 3 ? origine(S).y : R.length === 2 ? origine(S).y * 2 : -44; return y > 0 ? null : Math.min(1, Math.max(0, y / p)); }
 // ce qui change quand un nouvel état arrive : sons, annonces, et ceux restés loin derrière rejoignent la salle
-function suit() { if (!S || ecran !== 'partie' || !J()) return; M = monde(S, moi); scene.monde(M); marche.maj(S, M, moi); hud.maj(S, M, moi, { hote: !!P, code }); const o = S.route[S.route.length - 1], k = S.graine + '.' + S.route.length, h = J();
+function suit() { if (!S || ecran !== 'partie' || !J()) return; if (bas.innerHTML) dessine(); M = monde(S, moi); scene.monde(M); marche.maj(S, M, moi); hud.maj(S, M, moi, { hote: !!P, code }); const o = S.route[S.route.length - 1], k = S.graine + '.' + S.route.length, h = J();
   if (vu.graine !== undefined && vu.graine !== S.graine) { const O = origine(S); marche.tpTous(O.x + 2.75, O.y + 5.9); pris.clear(); vu = {}; }
   if (vu.k && vu.k !== k) { const O = origine(S), p = marche.positions()[moi]; if (p && p.y > O.y + 7.4) marche.place(O.x + 2.2 + Math.random(), O.y + 6.1); son.joue('arrivee'); }
   if (vu.k && vu.ouvert !== S.ouvert && S.ouvert !== null) son.joue('herse'); if (vu.k === k && !vu.fait && o.fait && o.t !== 'boss') son.joue('porte'); if (vu.k && vu.or < S.or) son.joue('or'); if (vu.k && h.niveau > vu.niv) son.joue('niveau'); if (S.dit && S.dit.n !== vu.dit) son.joue('parole');
