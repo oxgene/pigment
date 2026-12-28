@@ -1,6 +1,6 @@
-import { THREE, REG, V3, M4, clamp, lerp, damp, merge, peint, seeded } from './core.js?v=d8b60b34';
-import { sol, LIEUX } from './world.js?v=d8b60b34';
-import { LISTE } from './lieux.js?v=d8b60b34';
+import { THREE, REG, V3, M4, clamp, lerp, damp, merge, peint, seeded } from './core.js?v=f2f5a963';
+import { sol, LIEUX } from './world.js?v=f2f5a963';
+import { LISTE } from './lieux.js?v=f2f5a963';
 const A = V3(-100, 0, 135), B = V3(-142, 0, -60), RANGS = [-24, -12, 0, 12, 24], VERGUE = [40, 84, 126, 160], a = V3(), b = V3(), m4 = new THREE.Matrix4(), HAUT = V3(0, 1, 0), NOIR = 0x1c1518, FIL = 0x574638, BRIQ = 0x5e1c17, OS = 0xd9c9a8;
 const D = B.clone().sub(A), L = D.length(), CAP = Math.atan2(D.x, D.z); D.normalize(); const X = V3().crossVectors(HAUT, D).normalize(), PAIRE = L / 3, ici = (t, e, o = V3()) => o.copy(A).addScaledVector(D, t).addScaledVector(X, e);
 const barre = (p, q, w, c) => { const d = q.clone().sub(p), l = d.length(); return { g: new THREE.BoxGeometry(w, w, l), m: new THREE.Matrix4().compose(p.clone().lerp(q, .5), new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), d.normalize()), V3(1, 1, 1)), c }; };
@@ -54,7 +54,7 @@ export class Etendoir {
   }
   ecrit() { const E = this.aE.array; for (const d of this.L) { E[d.i * 4] = d.l; E[d.i * 4 + 1] = d.t; E[d.i * 4 + 2] = d.c; E[d.i * 4 + 3] = d.r; } this.aE.needsUpdate = true; }
   ouvre() { if (this.ouv) return; this.ouv = true; const M = this.j.monde, c = this.ch, [x, z] = LIEUX.s3, y1 = this.haut; M.vent(c.x, c.z, Math.max(0, sol(c.x, c.z)), y1 + 9, 10); const d = Math.hypot(x - c.x, z - c.z), f = k => [lerp(c.x, x, k), z0(k), lerp(c.z, z, k)], yb = sol(x, z) + 11, z0 = k => lerp(y1 + 10, yb, k * k * .9 + k * .1) + 7 * Math.sin(k * Math.PI); const e0 = 13 / d; M.courant([e0, .28, .55, .8, .95].map(f)); this.r = M.courants[M.courants.length - 1]; this.r.et = 1; }
-  evt(n, x) { if (!this.on || n !== 'valeur' || !/^l\.et/.test(x.cle)) return; const j = this.j, c = x.cle; if (c === 'l.et') { this.ouvre(); if (x.vite) return; if (x.v === 1) { j.snd.riviere(); j.secoue(.25); j.monde.fleurit(this.ch.x, this.ch.z, 18, 1.6); } else if (x.v === 2) { j.snd.source(); j.prog.butin(2, j.h.pos, 'L’Étendoir'); } } else if (c[4] === '_') for (const d of this.g[c.slice(5)] || []) if (!d.tB) { d.tB = 1; if (x.vite) d.t = 1; } }
+  evt(n, x) { if (!this.on || n !== 'valeur' || !/^l\.et/.test(x.cle)) return; const j = this.j, c = x.cle; if (c === 'l.et') { this.ouvre(); if (x.vite) return; if (x.v === 1) { j.snd.riviere(); j.secoue(.25); j.monde.fleurit(this.ch.x, this.ch.z, 18, 1.6); } else if (x.v === 2) { j.snd.source(); j.prog.place = 'et'; j.prog.butin(2, j.h.pos, 'L’Étendoir'); } } else if (c[4] === '_') for (const d of this.g[c.slice(5)] || []) if (!d.tB) { d.tB = 1; if (x.vite) d.t = 1; } }
   maj(dt) {
     if (!this.on) return; const j = this.j, h = j.h, p = h.pos, v = h.vel; a.copy(p).sub(A); const t = a.dot(D), e = a.dot(X), pres = t > -60 && t < L + 90 && Math.abs(e) < 80; if (j.val['l.et'] && !this.ouv) this.ouvre(); this.tN -= dt; if (this.tN <= 0) this.n = 0; if (this.im.castShadow !== pres) this.im.castShadow = this.mat.castShadow = pres; { const g = this.im.geometry, q = t > -70 && t < L + 70 && Math.abs(e) < 70 ? g.pres : g.loin; if (g.index !== q) g.setIndex(q); const c = this.pc.distanceToSquared(p) < 14400; if (this.cab.visible !== c) this.cab.visible = c; } if (!pres && !this.vifs) return;
     const V = v.length(), y = p.y + .7, xs = this.ch.x - p.x, zs = this.ch.z - p.z, ls = Math.hypot(xs, zs); // venu à pied, le souffle le soulève aussi ; dedans, aucun autre vent ne le prend avant le sommet

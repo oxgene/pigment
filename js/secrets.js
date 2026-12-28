@@ -1,8 +1,12 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=d8b60b34';
-import { sol, ART, LIEUX } from './world.js?v=d8b60b34';
-import { TYPES } from './foes.js?v=d8b60b34';
-import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=d8b60b34';
-import './gardiens.js?v=d8b60b34';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=f2f5a963';
+import { Ecrits } from './ecrits.js?v=f2f5a963';
+import { tombe } from './drap.js?v=f2f5a963';
+import { Vivants } from './vivants.js?v=f2f5a963';
+import { Bassin } from './bassin.js?v=f2f5a963';
+import { sol, ART, LIEUX } from './world.js?v=f2f5a963';
+import { TYPES } from './foes.js?v=f2f5a963';
+import { loin } from './ruines1.js?v=f2f5a963'; import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=f2f5a963';
+import './gardiens.js?v=f2f5a963';
 const a = V3(), b = V3(), OR = 0xffb52e, ROUGE = 0xff1f4b;
 const mP = new THREE.Matrix4(), qP = new THREE.Quaternion(), eP = new THREE.Euler(), vP = V3(), sP = V3(), mP4 = (x, y, z, rx, ry, rz, s) => mP.compose(vP.set(x, y, z), qP.setFromEuler(eP.set(rx, ry, rz)), sP.set(s, s, s)); // la même matrice resservie : setMatrixAt en fait une copie
 export const matL = () => peint(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { brut: 1, voir: .85, rim: '.10,.12,.22', frag: 'float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)), sa=(mx-mn)/max(mx,.02)*smoothstep(.10,.35,mx); vec3 pa=mix(vec3(.20,.19,.25),vec3(.90,.87,.81),smoothstep(.03,.4,mx)); diffuseColor.rgb=mix(pa,diffuseColor.rgb,max(M,smoothstep(.45,.7,sa))); diffuseColor.rgb*=.86+.28*fb(vWp.xz*.6+vWp.y*.9);' });
@@ -17,7 +21,7 @@ const formes = {}, forme = type => {
 class Lieu {
   constructor(S, d) {
     this.S = S; this.j = S.j; this.d = d; this.id = d.id; this.cle = 'l.' + d.id; this.pos = V3(d.x, d.y, d.z); this.t = rnd(9); this.ouv = 0; this.cT = 0; if (d.type === 'trace') return;
-    const D = decor(d), g = this.g = new THREE.Group(); g.position.copy(this.pos); g.rotation.y = d.cap; this.m = new THREE.Mesh(D.geo, S.mat); this.m.receiveShadow = true; g.add(this.m); this.j.scene.add(g); g.updateMatrixWorld(true); this.haut = D.haut;
+    const D = decor(d), g = this.g = new THREE.Group(); g.position.copy(this.pos); g.rotation.y = d.cap; this.m = loin(new THREE.Mesh(D.geo, D.mat || S.mat), D.gros); this.m.receiveShadow = true; g.add(this.m); this.j.scene.add(g); g.updateMatrixWorld(true); this.haut = D.haut;
     this.B = D.B.map(([x, y, z, hx, hy, hz, ry = 0, rx = 0, rz = 0]) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); const q = this.j.monde.boite(o, hx, hy, hz); q.actif = false; return q; });
     if (d.type === 'grotte') { const M = mesures(d); for (const [z, X, Y, Z, y0] of [[0, M.R + 7, 5.5, M.R + 7, .6], [(M.R + M.F) / 2 - 1, M.l + 5.5, 3.6, (M.F - M.R) / 2 + 5, .8]]) { const o = new THREE.Object3D(); o.position.set(0, M.H - y0, z); g.add(o); const q = this.j.monde.boite(o, X, Y, Z); q.dos = (x, w) => { const e = 1 - x * x / (X * X) - w * w / (Z * Z); return e > 0 ? Y * Math.sqrt(e) : null; }; q.bas = 1.5 + y0 - .6; q.mou = true; q.actif = false; this.B.push(q); } } // la butte se foule : sans cela on s'enfonçait dans le toit
     if (D.coffre) this.c = this.ici(D.coffre[0], 0, D.coffre[1]); if (d.type === 'tour') this.j.monde.vent(d.x + Math.sin(d.cap + 1.6) * 8, d.z + Math.cos(d.cap + 1.6) * 8, d.y + .5, d.y + D.haut + 5, 4);
@@ -35,8 +39,8 @@ class Lieu {
     if (v === 2 && !vite && d.type === 'trace' && h.pos.distanceTo(this.pos) < 60) { j.texte('Des pas. Suis-les', 2); j.snd.anneau(4); j.vib(30, .5); j.gagne(6); j.fx.onde(this.pos.x, this.pos.y + .5, this.pos.z, 14, INCONNUE, .9); j.fx.gerbe(a.copy(this.pos).setY(this.pos.y + 2), [INCONNUE, 0xffffff], 30, 9, { h: 5 }); }
     if (v < 3) return; if (this.mur) this.brise(true); if (d.type === 'raccourci') this.route(); if (d.secret) this.S.lit = d.secret; if (vite) { this.ouv = 1; return; }
     const pres = h.pos.distanceTo(this.pos) < 100, p = this.c && h.pos.distanceTo(this.c) < 40 ? a.copy(this.c).setY(this.c.y + 1).clone() : h.pos.clone().setY(h.pos.y + 1);
-    if (d.type === 'tour') { let n = 0; for (const l of this.S.L) if (l !== this && l.pos.distanceTo(this.pos) < (d.vue || 260)) { if (l.et < 1) n++; if (j.meneur) l.monte(1); } j.snd.source(); j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 60, OR, 1.6); j.texte(n ? n + (n > 1 ? ' lieux aperçus' : ' lieu aperçu') : 'Tout est vu d’ici', 2.6); j.gagne(12); this.S.montre = 7; if (d.butin) j.prog.butin(d.butin, h.pos, d.nom); }
-    else if (d.type === 'stele') { j.dit(d.texte, 6, ''); j.snd.anneau(1); j.gagne(10); j.monde.fleurit(d.x, d.z, 18, 2.5); }
+    j.prog.place = d.id; /* l’objet que ce lieu garde : objets.js, PLACE */ if (d.type === 'tour') { let n = 0; for (const l of this.S.L) if (l !== this && l.pos.distanceTo(this.pos) < (d.vue || 260)) { if (l.et < 1) n++; if (j.meneur) l.monte(1); } j.snd.source(); j.fx.onde(h.pos.x, h.pos.y, h.pos.z, 60, OR, 1.6); j.texte(n ? n + (n > 1 ? ' lieux aperçus' : ' lieu aperçu') : 'Tout est vu d’ici', 2.6); j.gagne(12); this.S.montre = 7; if (d.butin) j.prog.butin(d.butin, h.pos, d.nom); }
+    else if (d.type === 'stele') { if (d.texte) j.dit(d.texte, 6, ''); j.snd.anneau(1); j.gagne(10); j.monde.fleurit(d.x, d.z, 18, 2.5); }
     else if (d.type === 'trace') { j.gagne(8); }
     else if (d.type === 'raccourci') { j.snd.riviere(); j.secoue(.5); j.texte('Le raccourci s’ouvre', 2.6); j.gagne(14); j.monde.fleurit(d.x, d.z, 30, 2); if (d.texte) j.dit(d.texte, 6.5, ''); }
     else { j.snd.source(); j.vib(70, .8); j.fx.gerbe(p, [OR, 0xffffff, 0xff2f86, 0x19dcc9], 60, 13, { s: 1.4, h: 5 }); j.fx.onde(p.x, p.y - 1, p.z, 14, OR, .8); if (d.butin) j.prog.coffre(d.butin, p, d.type === 'coffre' ? 'Coffre' : d.nom || 'Coffre'); j.monde.fleurit(d.x, d.z, d.type === 'coffre' ? 22 : 42, 3); if (d.texte) j.dit(d.texte, 6.5, ''); if (d.apres) j.dit(d.apres, 4); if (pres) j.texte(d.type === 'gardien' ? 'Gardien vaincu' : d.type === 'autel' ? 'Les deux mains se rejoignent' : d.type === 'fresque' ? 'Tu sais où frapper' : 'Lieu rendu', 2.4); h.soigne(1); }
@@ -60,9 +64,13 @@ class Lieu {
     if (this.c) { const vue = dh < 95 && (d.type !== 'gardien' && d.type !== 'fresque'); if (vue && !this.cg) this.coffre(); if (this.cg) { this.cg.visible = vue && !j.adieu; const pret = et < 3 && !j.adieu && (this.net || !(d.garde || d.qui)) && d.type !== 'autel'; this.ouv = damp(this.ouv, et >= 3 ? 1 : 0, 6, dt); this.ch.rotation.x = -1.9 * this.ouv; this.cf.scale.setScalar(Math.max(.01, this.ouv)); this.cg.rotation.z = pret && Math.sin(this.t * 1.7) > .8 ? Math.sin(this.t * 40) * .03 : 0; if (pret && q.pos.distanceTo(this.c) < (d.type === 'coffre' ? 4.6 : 2.9)) this.monte(3); } }
     if (et >= 3) { if (this.roue) this.roue.rotation.z += dt * 1.6; return; }
     if (d.type === 'stele' && D < 4.6 && Math.abs(dy) < 5) this.monte(3);
-    if (d.type === 'fresque' && this.c.distanceTo(q.pos) < 7) this.monte(3);
+    if (d.type === 'fresque') this.regarde(dt, dh);
     if (d.type === 'tour' && D < 6.5 && dy > this.haut - 1 && dy < this.haut + 9) this.monte(3);
     if (d.type === 'autel') { const k = d.petit ? .7 : 1; for (let i = 0; i < 2; i++) { this.ici((i ? 5.5 : -5.5) * k, 0, 0, a); let on = false; for (const o of j.joueurs()) if (Math.hypot(o.pos.x - a.x, o.pos.z - a.z) < 2.4 && Math.abs(o.pos.y - d.y) < 3) on = true; if (on && this.pl[i] < .9) { j.snd.anneau(i * 3 + 2); j.fx.onde(a.x, d.y + .4, a.z, 5, i ? 0x19dcc9 : 0xff2f86, .6); } this.pl[i] = on ? 1 : Math.max(0, this.pl[i] - dt / 1.5); if (this.pl[i] > 0 && dh < 60 && (this.pt = (this.pt || 0) - dt) <= 0) { this.pt = .08; j.fx.gerbe(a.setY(d.y + .8), [i ? 0x19dcc9 : 0xff2f86], 2, 4 * this.pl[i], { g: -5 }); } } if (this.pl[0] > 0 && this.pl[1] > 0) this.monte(3); }
+  }
+  regarde(dt, dh) {
+    const j = this.j, h = j.h, C = j.cam; if (dh > 26 || j.cine || j.ecran || h.et === 'mort') { this.rg = 0; return; } const x = h.pos.x - this.pos.x, z = h.pos.z - this.pos.z; if (x * Math.sin(this.d.cap) + z * Math.cos(this.d.cap) < -3) { this.rg = 0; return; } /* derrière le mur, rien n'est peint */ this.ici(0, 4.5, -5, a); b.copy(a).applyMatrix4(C.matrixWorldInverse); const t = Math.tan(C.fov * Math.PI / 360), v = b.z < -3 && Math.abs(b.x) < -b.z * t * C.aspect * .7 && Math.abs(b.y) < -b.z * t * .85 && (h.surSol || h.vel.length() < 7) && Math.abs(h.pos.y - this.pos.y) < 12;
+    this.rg = v ? (this.rg || 0) + dt : Math.max(0, (this.rg || 0) - dt * .5); if (v && (this.rgT = (this.rgT || 0) - dt) <= 0) { this.rgT = .3; j.snd.anneau(1 + Math.floor(this.rg * 3)); a.x += Math.sin(this.t * 7) * 3; a.z += Math.cos(this.t * 5) * 3; j.fx.gerbe(a, [OR, 0xffffff], 4, 2.5, { l: .9 }); } if (this.rg > 1.5) this.monte(3);
   }
   rappel(dt, D, gr) {
     if (this.d.qui || this.S.sansRappel) return; const d = this.d, q = this.j.proche(this.pos), M = gr ? mesures(d) : null; if (D > d.r + 14) return;
@@ -78,16 +86,16 @@ class Lieu {
 
 export class Secrets {
   constructor(j) {
-    this.j = j; j.secrets = this; this.mat = matL(); this.gT = merge([{ g: petale(1, .3, .2, 6) }]); this.mT = new THREE.MeshBasicMaterial({ color: INCONNUE, side: THREE.DoubleSide }); this.L = LISTE.map(d => new Lieu(this, d)); this.par = Object.fromEntries(this.L.map(l => [l.id, l])); this.montre = 0; this.pin = null; const c0 = j.cibles; j.cibles = () => { const r = c0(); for (const l of this.L) if (l.cb && !l.cb.mort && l.pos.distanceToSquared(j.h.pos) < 4900) r.push(l.cb); return r; }; this.ecrans();
+    this.j = j; j.secrets = this; this.mat = matL(); this.gT = merge([{ g: petale(1, .3, .2, 6) }]); this.mT = new THREE.MeshBasicMaterial({ color: INCONNUE, side: THREE.DoubleSide }); this.L = LISTE.map(d => new Lieu(this, d)); this.par = Object.fromEntries(this.L.map(l => [l.id, l])); this.montre = 0; this.pin = null; const c0 = j.cibles; j.cibles = () => { const r = c0(); for (const l of this.L) if (l.cb && !l.cb.mort && l.pos.distanceToSquared(j.h.pos) < 4900) r.push(l.cb); return r; }; this.ecrans(); this.ec = new Ecrits(this); this.vi = new Vivants(this); this.ba = new Bassin(this);
   }
   evt(n, x) { if (n === 'valeur') { const m = /^(lm?)\.(.+)$/.exec(x.cle), l = m && this.par[m[2]]; if (!l) return; if (m[1] === 'lm') l.brise(x.vite); else l.recoit(x.v, x.vite); } if (n === 'renait') for (const l of this.L) if (l.f) { l.f.forEach(f => f.mort || f.fini()); l.f = null; } }
   maj(dt) {
-    const j = this.j; if (!this.pret && j.vu) { this.pret = 1; const C = COMPO[REG]; if (C) j.vu.CAMPS.forEach((k, i) => { if (C[i]) k.t = C[i]; if (this.L.some(l => l.d.garde && Math.hypot(l.pos.x - k.x, l.pos.z - k.z) < 42)) k.ok = true; }); } for (const l of this.L) l.maj(dt); this.montre = Math.max(0, this.montre - dt);
+    const j = this.j; if (!this.pret && j.vu) { this.pret = 1; const C = COMPO[REG]; if (C) j.vu.CAMPS.forEach((k, i) => { if (C[i]) k.t = C[i]; if (this.L.some(l => l.d.garde && Math.hypot(l.pos.x - k.x, l.pos.z - k.z) < 42)) k.ok = true; }); } for (const l of this.L) l.maj(dt); this.ec.maj(); tombe(dt); this.vi.maj(dt); this.ba.maj(dt); this.montre = Math.max(0, this.montre - dt);
     if (this.pin && Math.hypot(this.pin.x - j.h.pos.x, this.pin.z - j.h.pos.z) < 14) this.pin = null;
     if (this.lit === 'danseuse' && j.boss && !['erre', 'paix'].includes(j.boss.et) && (this.tl = (this.tl || 0) - dt) <= 0) { this.tl = 1.1; let m = null, d = 1e9; for (const s of j.boss.sceaux) if (s.actif && !s.mort) { const e = s.centre(a).distanceTo(j.h.pos); if (e < d) { d = e; m = s; } } if (m) { m.centre(a); j.fx.onde(a.x, a.y, a.z, 9, OR, .9); } }
   }
   but() { if (this.noir) { const l = this.par.a_coeur, A = this.j.art; if (A && A.route && l.pos.distanceTo(this.j.h.pos) > 70) { const q = A.route(l.pos); return { p: q.p, y: 4, t: 'Le Cœur noyé', d: q.d }; } return { p: l.pos, y: 9, t: 'Le Cœur noyé' }; } if (this.pin && this.j.art && this.j.art.route && this.pin.distanceTo(this.j.h.pos) > 70) { const q = this.j.art.route(this.pin); return { p: q.p, y: 4, t: this.pinT, d: q.d }; } return this.pin ? { p: this.pin, y: 5, t: this.pinT } : null; }
-  sauve(S) { S['lx' + REG] = Object.fromEntries(Object.entries(this.j.val).filter(([k]) => /^lm?\./.test(k))); }
+  sauve(S) { S['lx' + REG] = Object.fromEntries(Object.entries(this.j.val).filter(([k]) => /^l[mt]?\./.test(k))); }
   charge(S) { for (const [k, v] of Object.entries(S['lx' + REG] || {})) this.j.monte(k, v, true); }
   ecrans() {
     const st = document.createElement('style'); st.textContent = '#bou{position:absolute;left:50%;top:calc(12px + var(--sa-top));transform:translateX(-50%);width:250px;height:26px;opacity:.92}#carteM{align-items:center}#carteM .cz{display:flex;gap:18px;align-items:center;justify-content:center}#carteM canvas{width:min(calc(80*var(--lh)),340px);height:min(calc(80*var(--lh)),340px);border-radius:26px 26px 26px 6px;touch-action:manipulation;cursor:pointer}#carteM .cd{width:min(calc(34*var(--lw)),270px);text-align:left}#carteM h2{font-size:1.35rem;margin-bottom:6px}#carteM p{font-size:.95rem;min-height:4.2em}#carteM .rg{justify-content:flex-start;margin-top:10px}'; document.head.append(st);

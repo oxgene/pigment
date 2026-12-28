@@ -1,4 +1,4 @@
-import { REG } from './core.js?v=d8b60b34';
+import { REG } from './core.js?v=f2f5a963';
 const $ = i => document.getElementById(i), dit = () => $('tE')._t, plonge = () => $('tac').classList.contains('td'); // le mot écrit sur le bouton, à cet instant
 const TX = {
   or: [() => dit() === 'Parade' || dit() === 'Esquive' ? 'Or : <b>sans bouger</b>, Parade juste avant le coup' /* une seule phrase, que le pouce bouge ou non */ : 'Or, tu peux parer : <b>pose-toi</b> d’abord', () => 'Or, tu peux parer : <b>Maj</b>, sans bouger, juste avant le coup'],
@@ -11,7 +11,7 @@ export class Premiers {
   constructor(j) { this.j = j; this.l = { n: 0 }; this.act = null; this.t = 0; this.rp = 0; j.premiers = this; }
   sauve(S) { S.lec = this.l; }
   charge(S) { if (S.lec) this.l = { ...S.lec }; else if (S.lib && S.lib[1] || S.reg > 1) this.l = { or: 9, ro: 9, ha: 1, so: 1, pe: 1, n: 9 }; if (this.l.n === undefined && S.lec) this.l.n = 9; }
-  lecon(k) { if (REG !== 1) return null; const L = [['goutte', 'goutte'], ['belier'], ['ecorce'], ['guetteur']], n = (this.l.n || 0) + this.j.vu.CAMPS.filter(q => q !== k && q.l && q.lec !== undefined).length; if (n >= L.length) { delete k.lec; return null; } k.lec = n; return L[n]; }
+  lecon(k) { if (REG !== 1 || k.solo || k.x === 0 && k.z === 372) return null; /* les deux premiers rinceurs sont seuls */ const L = [['goutte', 'goutte'], ['belier'], ['ecorce'], ['guetteur']], n = (this.l.n || 0) + this.j.vu.CAMPS.filter(q => q !== k && q.l && q.lec !== undefined).length; if (n >= L.length) { delete k.lec; return null; } k.lec = n; return L[n]; }
   evt(n, x) { if (n === 'camp' && x && x.lec !== undefined) this.l.n = (this.l.n || 0) + 1; if (n === 'rate' && (this.l.or || 0) < 9) this.l.or = Math.min(this.l.or || 0, 2); /* une parade ratée rappelle la leçon au prochain coup doré */ if (n === 'pare') { this.l.or = 9; if (this.act === 'or') this.fin(); } }
   menace() { const j = this.j; let m = null, d = 11; for (const f of j.foes) if (!f.mort && f.et === 'arme' && f.dh < d && f.cib === j.h) { d = f.dh; m = f; } return m; }
   maj(dt) {

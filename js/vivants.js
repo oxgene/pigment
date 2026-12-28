@@ -1,0 +1,49 @@
+import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, dampA, damp, merge, petale, peint, seeded } from './core.js?v=f2f5a963';
+import { sol } from './world.js?v=f2f5a963';
+import { vif } from './hero.js?v=f2f5a963';
+import { preteur } from './vivants-corps.js?v=f2f5a963';
+import { souffle, souffles } from './haleine.js?v=f2f5a963';
+const a = V3(), b = V3(), TA = 1.24, T = { voit: 0, dit: .5, leve: 3.6, haut: 4.5, baisse: 6.6, pardon: 7.0, plie: 8.8, bas: 9.8, laisse: 10.3, droit: 11.4, verdit: 11.8, vert: 16.4, chez: 13.6, fin: 18 };
+function fumee(sc) {
+  const H = 330, g = new THREE.PlaneGeometry(1, H, 1, 40).translate(0, H / 2, 0), m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: GLSL + `varying vec2 v; varying float o; void main(){ float k=position.y/${H.toFixed(1)}; v=vec2(position.x*2.,k); vec3 c=(modelMatrix*vec4(0.,position.y,0.,1.)).xyz; vec2 d=normalize(c.xz-uCam.xz); float w=mix(2.2,30.,k*k); c.xz+=vec2(-d.y,d.x)*(position.x*w*2.+sin(k*9.-uT*.16)*13.*k*k+k*k*46.); o=k; gl_Position=projectionMatrix*viewMatrix*vec4(c,1.); }`,
+    fragmentShader: GLSL + 'varying vec2 v; varying float o; void main(){ float n=fb(vec2(v.x*1.3+sin(o*21.-uT*.5)*.5,o*15.-uT*.32)), a=smoothstep(1.,.1,abs(v.x)+(n-.5)*.9)*smoothstep(0.,.02,o)*smoothstep(1.,.35,o)*mix(.80,.42,o); if(a<.01) discard; gl_FragColor=vec4(mix(mix(vec3(.17,.14,.24),vec3(.34,.31,.46),clamp(o*1.6+(n-.5)*.7,0.,1.)),vec3(.05,.06,.14),uNuit*.7),a);\n#include <colorspace_fragment>\n}' }));
+  m.position.set(690, 2, -150); m.frustumCulled = false; m.renderOrder = 1; sc.add(m); return m;
+}
+let CR = null; function croix() {
+  if (CR) return CR; const k = document.createElement('canvas'); k.width = k.height = 256; const c = k.getContext('2d'), r = seeded(9); c.lineCap = 'round'; for (const [x0, y0, x1, y1] of [[44, 38, 214, 216], [208, 30, 40, 222]]) for (let i = 0; i < 190; i++) { const t = i / 190, w = 1 - .35 * t; c.fillStyle = `rgba(255,253,246,${.35 + r() * .6})`; for (let q = 0; q < 5; q++) { const x = lerp(x0, x1, t) + (r() - .5) * 26 * w + Math.sin(t * 4) * 5, y = lerp(y0, y1, t) + (r() - .5) * 26 * w; if (r() < .82) c.fillRect(x, y, 2 + r() * 5, 2 + r() * 5); } }
+  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return CR = { g: new THREE.PlaneGeometry(1.5, 1.7), m: new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 }) };
+}
+const pot = () => merge([{ g: new THREE.LatheGeometry([[.0, .0], [.085, .0], [.092, .02], [.118, .17], [.136, .172], [.140, .215], [.122, .218], [.112, .195], [.0, .190]].map(p => new THREE.Vector2(...p)), 18), cf: (c, x, y) => c.setHex(y > .168 && Math.hypot(x) > .0 ? 0xb8623c : 0xa85634).multiplyScalar(.82 + .18 * Math.sin(y * 60)) }, { g: new THREE.CircleGeometry(.114, 14).rotateX(-Math.PI / 2), m: M4(0, .196, 0), c: 0x2c1c18 }]);
+function plante() { const l = [], r = seeded(23); for (let i = 0; i < 11; i++) { const t = i * 2.4, h = .20 + r() * .20, inc = .30 + r() * .55; l.push({ g: petale(h, .026 + r() * .018, .55, 7), m: M4(Math.sin(t) * .02, .19, Math.cos(t) * .02, 0, t, 0).multiply(M4(0, 0, 0, inc)), c: 0xffffff }); } for (let i = 0; i < 3; i++) l.push({ g: petale(.36 + i * .05, .012, .12, 6), m: M4(0, .19, 0, .12, i * 2.1, .08), c: 0xffffff }); return merge(l); }
+
+export class Vivants {
+  constructor(S) { this.S = S; this.j = S.j; if (REG !== 1) return; this.l = S.par['caché2']; this.fu = fumee(this.j.scene); this.t = -1; this.hal = 1.4; this.rg = 0; }
+  bati() {
+    const j = this.j, l = this.l; this.mat = vif({}, { voir: 0 }); const H = this.H = preteur(this.mat); H.g.scale.setScalar(TA); this.p = V3(390, sol(390, -14), -14); this.y0 = this.yaw = 2.0; /* tourné vers la fumée, sur le bord, au-dessus de la cache : on voit sa silhouette de loin */  j.scene.add(H.g);
+    this.sac = new THREE.Mesh(merge([{ g: new THREE.BoxGeometry(.26, .20, .085), m: M4(.215, .86, -.03, 0, 1.45, 0), c: 0x5c3420 }, { g: new THREE.BoxGeometry(.27, .11, .095), m: M4(.222, .915, -.03, 0, 1.45, 0), c: 0x6e4128 }, { g: new THREE.BoxGeometry(.03, .05, .11), m: M4(.262, .865, -.03, 0, 1.45, 0), c: 0xd8a04a }, { g: new THREE.TorusGeometry(.40, .011, 5, 30, Math.PI * 1.06), m: M4(.02, 1.09, -.01, .10, .10, .62, .66, 1, .5), c: 0x3c2216 }]), this.mat); this.sac.position.y = -1.12; H.os.dos.add(this.sac);
+    const cr = new THREE.Mesh(new THREE.CylinderGeometry(.0085, .0105, .075, 7), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x55524c })); const q = H.os.avantD; cr.position.set(-.012, -.325, .115); cr.rotation.set(1.2, 0, .3); q.add(cr);
+    this.po = new THREE.Group(); this.po.add(new THREE.Mesh(pot(), this.mat)); this.mp = peint(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { fixe: 1, brut: 1, voir: 0 }); this.pl = new THREE.Mesh(plante(), this.mp); this.po.add(this.pl); this.po.traverse(m => m.castShadow = true); this.po.scale.setScalar(TA * 1.12); j.scene.add(this.po); const s = Math.sin(this.y0), c = Math.cos(this.y0); this.pp = V3(this.p.x + s * .66 + c * .26, 0, this.p.z + c * .66 - s * .26); this.pp.y = sol(this.pp.x, this.pp.z);
+    const B = this.bo = new THREE.Object3D(); B.position.copy(this.p); B.position.y += 1; j.scene.add(B); B.updateMatrixWorld(true); this.B = j.monde.boite(B, .4, 1.05, .4); this.vert(j.val['lt.preteur'] ? 1 : 0);
+  }
+  vert(k) { this.v = k; this.mp.color.setRGB(lerp(.36, .035, k), lerp(.35, .42, sst(0, .8, k)), lerp(.39, .10, k)); this.pl.scale.set(lerp(1.05, 1.12, k), lerp(.62, 1.12, k), lerp(1.05, 1.12, k)); }
+  marque() { const j = this.j; for (const f of j.foes) if (f.b && f.outil === f.b && !f.craie && !f.mort) { f.craie = 1; if ((this.nE = (this.nE || 0) + 1) % 3 === 0) continue; const C = croix(), m = new THREE.Mesh(C.g, C.m); m.position.set(0, .02, .56); m.rotation.z = (this.nE % 5) * .06 - .1; f.b.add(m); } }
+  maj(dt) {
+    if (REG !== 1) return; const j = this.j, h = j.h; souffles(dt); if ((this.tc = (this.tc || 0) - dt) <= 0) { this.tc = .4; this.marque(); }
+    const l = this.l, D = Math.hypot(h.pos.x - l.pos.x, h.pos.z - l.pos.z), fait = j.val['lt.preteur']; if (D < 170 && !this.H) this.bati(); if (!this.H) return; const la = this.la = D < 190 && !(this.parti || fait && this.t < 0); if (fait && this.t < 0) this.parti = 1; if (this.t >= T.fin && D > 90) this.parti = 1;
+    const nuit = j.nuit > .5; this.H.g.visible = la && !nuit; this.B.actif = la && !nuit && D < 60; this.po.visible = D < 190 && (fait || this.t >= T.bas || la && !nuit); if (D > 190) return; if (!la || nuit) { this.po.position.copy(this.pp); this.po.rotation.set(0, .6, 0); return; }
+    const p = this.p, dh = h.pos.distanceTo(p), calme = !j.cine && !j.ecran && h.et !== 'mort' && !j.foes.some(f => !f.mort && f.dh < 26); if (this.t < 0 && calme && dh < 15 && h.vel.length() < 15) { this.t = 0; } if (this.t >= 0 && this.t < T.fin + 60 && !j.cine) { if (!(this.t > T.dit && this.t < T.leve && dh > 9)) this.t += dt; /* il ne lève la craie que sur qui est venu près */ } const t = this.t;
+    if (t >= T.dit && !this.d1) { this.d1 = 1; j.dit('Vous dégagez bien la route.', 3.4, 'Le Prêteur'); } if (t >= T.pardon && !this.d2) { this.d2 = 1; j.dit('Pardon. L’habitude.', 3, 'Le Prêteur'); } if (t >= T.chez && !this.d3) { this.d3 = 1; j.dit('Chez nous, elles ne prennent plus.', 4, 'Le Prêteur'); }
+    if (t >= T.bas && !this.d4) { this.d4 = 1; j.monte('lt.preteur', 1); j.snd.pose(.4); if (j.vu) setTimeout(() => j.vu.sauve(), 80); } if (t >= T.verdit && !this.d5) { this.d5 = 1; j.monde.fleurit(this.pp.x, this.pp.z, 5.5, 2.2, false); j.snd.goutte(); }
+    if (t >= T.verdit && this.v < 1) this.vert(clamp((t - T.verdit) / (T.vert - T.verdit), 0, 1));
+    this.pose(dt, t, dh);
+  }
+  pose(dt, t, dh) {
+    const h = this.j.h, p = this.p, o = this.H.os, g = this.H.g, tt = this.j.tps, vers = Math.atan2(h.pos.x - p.x, h.pos.z - p.z), lui = t >= 0 && t < T.plie - .4 && dh < 30; let d = vers - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw = dampA(this.yaw, lui && Math.abs(d) > .5 ? vers : t >= T.plie - .4 || t < 0 ? this.y0 : this.yaw, 2.6, dt); this.rg = damp(this.rg, lui ? clamp(d, -.8, .8) : 0, 4, dt);
+    const lv = sst(T.leve, T.haut, t) * (1 - sst(T.baisse, T.baisse + .9, t)), pl = sst(T.plie, T.bas, t) * (1 - sst(T.laisse, T.droit, t)), re = sst(T.droit, T.droit + .8, t), r = Math.sin(tt * 1.5), tient = 1 - sst(T.bas, T.bas + .1, t);
+    g.position.copy(p); g.position.y -= .15 * pl * TA; g.rotation.y = this.yaw; o.bassin.rotation.x = .42 * pl; o.dos.rotation.set(.02 * r + 1.15 * pl + .10 * re, .06 * Math.sin(tt * .5) + this.rg * .25, .02 * Math.sin(tt * .7)); o.tete.rotation.set(-.30 * pl + .34 * re + .05 * Math.sin(tt * .9) + .10 * tient * (t < 0 ? 1 : 0), this.rg * .75, .05 * Math.sin(tt * .43));
+    o.brasD.rotation.set(-1.42 * lv - .30 * pl + .03 * r, -.12 * lv, .40 - .25 * lv); o.avantD.rotation.set(-.28 - .22 * lv + .10 * Math.sin(tt * 7) * lv * .3, 0, 0); o.brasG.rotation.set(lerp(-.32, -1.62, pl) * Math.max(tient, pl) + .03 * r, 0, -.42 + .22 * tient); o.avantG.rotation.set(-1.15 * tient * (1 - pl) - .15 * pl - .12, -.25 * tient * (1 - pl), 0);
+    for (const c of 'DG') { o['cuisse' + c].rotation.x = -.98 * pl; o['tibia' + c].rotation.x = .92 * pl; }
+    g.updateMatrixWorld(true); if (t < T.bas) { a.set(-.03, -.27, .17); o.avantG.localToWorld(a); a.y -= .10 * TA; const k = sst(T.bas - .35, T.bas, t); this.po.position.copy(a).lerp(this.pp, k); this.po.rotation.set(0, this.yaw * (1 - k) + .6 * k, 0); } else { this.po.position.copy(this.pp); this.po.rotation.set(0, .6, 0); }
+    if ((this.hal -= dt) <= 0) { this.hal = 2.9 + Math.sin(tt * 3) * .3; a.set(0, .10, .12); o.tete.localToWorld(a); b.set(Math.sin(this.yaw + this.rg), -.12, Math.cos(this.yaw + this.rg)); souffle(this.j, a, b, 1.15); }
+  }
+}

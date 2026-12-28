@@ -1,6 +1,6 @@
-import { V3, REG, CT, TAU } from './core.js?v=d8b60b34';
-import { sol } from './world.js?v=d8b60b34';
-import * as O from './objets.js?v=d8b60b34';
+import { V3, REG, CT, TAU } from './core.js?v=f2f5a963';
+import { sol } from './world.js?v=f2f5a963';
+import * as O from './objets.js?v=f2f5a963';
 const $ = i => document.getElementById(i), a = V3(), CREUX = 7, ROSE = 0xff2f86, VERT = 0x19dcc9;
 export class Secours {
   constructor(j) {
@@ -44,7 +44,7 @@ export class Secours {
   avis() {
     const j = this.j, S = j.survie, G = j.prog, h = j.h, D = this.av || (this.av = {}); if (j.cine || j.ecran || h.et === 'mort') return;
     if (!D.nuit && S && S.actif && S.baisse && S.t > 335 && S.t < 480) { D.nuit = 1; const col = S.abri(h.pos.x, h.pos.z); j.dit(col ? 'La terre en couleur te protège la nuit. Ici, rien ne te sentira.' : 'La terre en couleur te protège la nuit. La grise, non. Peins, ou rentre.', 5.5); j.fx.onde(h.pos.x, h.pos.y + .3, h.pos.z, 14, col ? VERT : 0xffffff, 1.2); if (j.bords) j.bords.pu = 1; }
-    if (!D.pig && G) { if (G.chutes || G.perte) D.pig = 1; else if (G.pigment >= 60 && !j.chaud) { D.pig = 1; j.dit('Ton pigment tombe avec toi. Si tu meurs, il reste sur place : dépense-le au refuge avant un danger.', 6); } }
+    if (!D.pig && G) { if (G.chutes || G.perte) D.pig = 1; else if (G.pigment >= 60 && !j.chaud) { D.pig = 1; j.dit('Ton pigment tombe avec toi. Si tu tombes, il reste sur place : dépense-le au refuge avant un danger.', 6); } }
   }
   lame(dt) {
     const j = this.j, h = j.h, G = j.prog, l = this.nl; if (!l || !G) return; if (G.equipe.lame !== (l.e ? l.id : l.av)) { this.nl = null; this.vuL = 1; return; } if (j.chaud || j.cine || j.ecran || j.adieu || h.et === 'mort') return;

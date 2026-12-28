@@ -1,4 +1,4 @@
-import { V3 } from './core.js?v=d8b60b34';
+import { V3, REG } from './core.js?v=f2f5a963';
 const VIDE = [];
 const DELAI = .5, RESTE = 1.7, a = V3(), b = V3(), ARME = new Set(['arme', 'riposte', 'ciel', 'lance', 'vise', 'bond', 'frappe', 'coupe', 'file', 'gifle', 'queue', 'pluie']), ANNONCE = new Set(['arme', 'riposte', 'ciel', 'lance', 'vise']);
 export class HorsChamp {
@@ -11,7 +11,7 @@ export class HorsChamp {
   reste(f) { const m = this.fiche(f), v = this.etat(f); if (!this.actif(f)) m.fl = 0; else if (v) m.fl = 1; return v || (m.fl ? 3 : 0); }
   tient(f) { return f && !f.mort && (this.j.tps - this.fiche(f).der < RESTE || this.actif(f)); }
   peut(f) {
-    const j = this.j; if (!f || !f.centre || f.mort || (f.cib || j.h) !== j.h || !f.D && !j.foes.includes(f)) return true; if (!this.etat(f)) return true;
+    const j = this.j; if (!f || !f.centre || f.mort || (f.cib || j.h) !== j.h || !f.D && !j.foes.includes(f)) return true; const cache = this.etat(f); /* à l'acte I, un coup qu'on ne voit pas tombe seul : personne n'arme pendant qu'un caché frappe, et un caché n'arme pas pendant qu'un autre frappe */ if (REG === 1) for (const o of j.foes) if (o !== f && !o.mort && (o.cib || j.h) === j.h && this.actif(o) && (cache || this.etat(o)) && o.pos.distanceTo(j.h.pos) < 30) return false; if (!cache) return true;
     if (this.s && this.s !== f && this.tient(this.s) && this.etat(this.s)) return false; const m = this.fiche(f); this.s = f; m.der = j.tps; return m.sg >= DELAI;
   }
   retient(f, dt) {
