@@ -1,7 +1,7 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, damp, merge, petale, seeded } from './core.js?v=f2f5a963';
-import { ART, LIEUX, sol } from './world.js?v=f2f5a963';
-import { matPouls } from './arteres-pouls.js?v=f2f5a963';
-import { mZ } from './gardiens.js?v=f2f5a963';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, damp, merge, petale, seeded } from './core.js?v=aecede5c';
+import { ART, LIEUX, sol } from './world.js?v=aecede5c';
+import { matPouls } from './arteres-pouls.js?v=aecede5c';
+import { mZ } from './gardiens.js?v=aecede5c';
 const NOIR = 0x0c0710, IV = 0xf1e3c6, RO = 0xf0305a, a = V3();
 const geo = (A, T, I) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); return g; };
 export class Bras {

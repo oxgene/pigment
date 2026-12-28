@@ -1,6 +1,6 @@
-import { THREE, REG, V3, clamp, merge, petale, M4, TAU } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import * as O from './objets.js?v=f2f5a963';
+import { THREE, REG, V3, clamp, merge, petale, M4, TAU } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import * as O from './objets.js?v=aecede5c';
 const a = V3(), b = V3(), ROUGE = 0xff1f4b;
 export class NouvelleNuit {
   constructor(j) {

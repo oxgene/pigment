@@ -1,4 +1,4 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=f2f5a963';
+import { THREE, U, V3, M4, TAU, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=aecede5c';
 
 const T = (n, u = .4, o = 1) => new THREE.Color().setRGB(n / 10, u, o, THREE.LinearSRGBColorSpace);
 export const PIERRE = T(1), POLI = T(1, .9), DEBOUT = T(2), COUCHE = T(3), FER = T(4), BRONZE = T(5), LAITON = T(5, .9), PLOMB = T(6), CORDE = T(7), TERRE = T(8), FEU = T(9), NUIT = T(4, 0, .15), DOR = T(5, .75);

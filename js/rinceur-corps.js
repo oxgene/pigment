@@ -1,8 +1,9 @@
-import { THREE, V3, M4, clamp, lerp, damp, sst, merge } from './core.js?v=f2f5a963';
-import { parGlaise, parAllege, joins, corps } from './glaise.js?v=f2f5a963';
-import { ouvrage, grain } from './atelier.js?v=f2f5a963';
-import { contour, vif } from './hero.js?v=f2f5a963';
-import { Pan, file, peau, sangle, miroir, couture, long, et, ou, plus } from './ouvriers.js?v=f2f5a963';
+import { THREE, V3, M4, clamp, lerp, damp, sst, merge } from './core.js?v=aecede5c';
+import { cede } from './couches.js?v=aecede5c';
+import { parGlaise, parAllege, joins, corps } from './glaise.js?v=aecede5c';
+import { ouvrage, grain } from './atelier.js?v=aecede5c';
+import { contour, vif } from './hero.js?v=aecede5c';
+import { Pan, file, peau, sangle, miroir, couture, long, et, ou, plus } from './ouvriers.js?v=aecede5c';
 const LIN = 0xc9c4d8, GRIS = 0x6672a8, DESSOUS = 0x383a6c, POU = 0xc42352, PEAU = 0xa8685e, OMBRE = 0x4a2c4c, TEINT = 0xc02c50, CHEM = 0x3a4684, TAB = 0x6e4030, PANT = 0x342e60, TERRE = 0x5e4048, SABOT = 0xb67c42;
 const J = { bassin: [0, .70, -.06], dos: [0, .86, -.04], cou: [0, 1.20, .12], tete: [0, 1.33, .22], eD: [-.235, 1.115, .05], eG: [.235, 1.115, .05], cD: [-.41, .885, .06], cG: [.41, .885, .06], mD: [-.50, .66, .21], mG: [.50, .66, .21], hD: [-.105, .68, -.05], hG: [.105, .68, -.05], gD: [-.20, .40, .12], gG: [.20, .40, .12], pD: [-.20, .09, -.04], pG: [.20, .09, -.04], linge: [0, 1.10, 0] };
 const OS = [['bassin', -1, 'bassin'], ['dos', 0, 'dos'], ['tete', 1, 'cou'], ['brasD', 1, 'eD'], ['avantD', 3, 'cD'], ['brasG', 1, 'eG'], ['avantG', 5, 'cG'], ['cuisseD', 0, 'hD'], ['tibiaD', 7, 'gD'], ['cuisseG', 0, 'hG'], ['tibiaG', 9, 'gG'], ['linge', 1, 'linge'], ['mainD', 4, 'mD'], ['mainG', 6, 'mG']].map(([n, p, k]) => [n, p, ...J[k]]);
@@ -124,7 +125,7 @@ const pb = V3(), pd = V3(), ph = V3(), t0 = V3(), u = V3(), v = V3(), w = V3(), 
 const pose0 = () => ({ y: .70, z: -.06, b: [0, 0, 0], d: [0, 0, 0], t: [0, 0, 0], l: [0, 0, 0], lz: 1, lx: 1, mD: V3(), mG: V3(), pD: V3(), pG: V3() });
 const mele = (o, a, b, k) => { for (const n of ['y', 'z', 'lz', 'lx']) o[n] = lerp(a[n], b[n], k); for (const n of ['b', 'd', 't', 'l']) for (let i = 0; i < 3; i++) o[n][i] = lerp(a[n][i], b[n][i], k); for (const n of ['mD', 'mG', 'pD', 'pG']) o[n].lerpVectors(a[n], b[n], k); return o; };
 const TENUES = [[-.01, 0, [0, .10, .07], [.05, 0, -.09], [0, 0, .08], null, [-.05, .10]], [.01, .03, [-.06, -.16, -.05], [-.20, .12, .04], [.02, .10, -.10], [-.27, .80, -.17], [.10, -.05]], [-.02, 0, [0, .14, .05], [.10, .16, .06], [.10, -.06, .16], [-.20, 1.30, .39], [.02, .06]], [-.09, -.05, [.16, -.10, 0], [.34, -.12, .05], [-.30, .10, -.06], [-.25, .49, .27], [.10, .02]], [-.01, 0, [0, .34, -.05], [.04, .26, .05], [0, .42, .06], [-.42, .62, .10], [-.12, .12]]]; let nT = 0;
-const COUCHE = [0, 1].map(m => { const p = pose0(); p.y = .80; p.z = 0; p.d[0] = -.44; p.t[0] = .30; p.t[1] = .16 * m; p.t[2] = .10 * m; p.l[0] = .30; p.lz = .42; p.lx = 1.05; for (const s of S2) { const c = s < 0 ? 'D' : 'G'; p['p' + c].set(s * (s < 0 ? .10 : .15), s < 0 ? .115 : .16, s < 0 ? .02 : .06); p['m' + c].copy(m ? s < 0 ? V3(-.02, .955, .265) : V3(.06, .875, .232) : V3(s * .38, .70, .07)); } return p; });
+const LIT = { nom: 'rinceur', jambe: .60, bras: .62, gros: .9, R: [.17, .10, .075], tissu: (x, y, z, o) => o === 11 ? .9 * sst(1.16, 1.02, y) : 0 };
 export class Corps {
   constructor(f) {
     const S = this.S = pret(), a = S.L[0], b = S.trait[0], mx = f.mat; f.mat = vif({}, { perce: 1, voir: .78, rim: '.13,.15,.28' }); f.mat.emissive = new THREE.Color(0); mx.dispose(); /* un liseré plus sobre que les autres : sur des étoffes sculptées, il délavait tout */ const c = corps(a, OS, f.mat, 0); this.f = f; this.os = c.os; this.g = c.g; this.m = c.m; this.m.castShadow = false; // l'ombre est portée par la peau simple de l'encre
@@ -152,5 +153,6 @@ export class Corps {
     if ((this.tk -= dt) < 0) { this.tk = 4 + Math.random() * 6; this.k = (this.k + 1 + (Math.random() * 3 | 0)) % 5; } this.w = damp(this.w, f.et === 'va' && f.pose !== false ? 1 : 0, f.et === 'va' ? 4.5 : 22, dt); const q = this.tn, E = TENUES[this.k], g = 1 - Math.exp(-3.5 * dt), W = this.w; q.y += (E[0] - q.y) * g; q.z += (E[1] - q.z) * g; for (let i = 0; i < 3; i++) { q.b[i] += (E[2][i] - q.b[i]) * g; q.d[i] += (E[3][i] - q.d[i]) * g; q.t[i] += (E[4][i] - q.t[i]) * g; p.b[i] += q.b[i] * W; p.d[i] += q.d[i] * W; p.t[i] += q.t[i] * W; } p.y += q.y * W; p.z += q.z * W; q.mD.lerp(E[5] ? t0.set(...E[5]) : t0.set(-.43, .66, .28), g); p.mD.lerp(q.mD, W); q.lx += (E[6][0] - q.lx) * g; q.lz += (E[6][1] - q.lz) * g; p.pD.z += q.lx * W; p.pG.z += q.lz * W;
     this.applique(p); const mg = this.os.mainG; if (prend) { tr.crossVectors(ax, av); mg.quaternion.setFromRotationMatrix(MB.makeBasis(tr, ax, av)).premultiply(qg.invert()); } else mg.quaternion.copy(ID); return [1 + (sx - 1) * .34, 1 + (sy - 1) * .34];
   }
-  gisant(k, m) { if (!this.q) { this.q = pose0(); this.r = pose0(); mele(this.q, this.p, this.p, 0); this.taille(0); this.m.geometry = this.S.couche; this.e.geometry = this.S.coucheT; if (this.f.cM) this.f.cM.removeFromParent(); } mele(this.r, COUCHE[0], COUCHE[1], m); const p = mele(this.x, this.q, this.r, sst(0, 1, k)); for (const c of ['mD', 'mG']) p[c].z += .16 * Math.sin(Math.PI * m); this.applique(p); this.os.mainG.quaternion.slerp(q1.setFromEuler(eu.set(-.2 * m, -.75 * m, 0)), clamp(k, 0, 1)); this.os.mainD.quaternion.setFromEuler(eu.set(-.2 * m, .75 * m, 0)); }
+  gisant(k, m) { const o = this.os.linge; if (!this.q) { this.q = [o.quaternion.clone(), o.scale.clone()]; this.UN = UN; this.rep0 = .70; this.taille(0); this.m.geometry = this.S.couche; this.e.geometry = this.S.coucheT; if (this.f.cM) this.f.cM.removeFromParent(); }
+    const q = sst(0, 1, k); o.quaternion.copy(this.q[0]).slerp(ID, q); o.scale.copy(this.q[1]).lerp(t0.set(1.12, 1, .80), q); cede(this, k, m, LIT); }
 }

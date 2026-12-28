@@ -1,9 +1,10 @@
-import { THREE, V3, clamp, lerp, damp, sst } from './core.js?v=f2f5a963';
-import { parGlaise, parAllege, joins } from './glaise.js?v=f2f5a963';
-import { ouvrage, grain } from './atelier.js?v=f2f5a963';
-import { contour } from './hero.js?v=f2f5a963';
-import { francs, ombrage } from './rinceur-corps.js?v=f2f5a963';
-import { C, S2, TAU, l3, pl, has, Pan, file, boite, visage, poing, PRISE, peau, sangle, eclats, membres, couture, long, ou, ouverte, miroir, Ouvrier } from './ouvriers.js?v=f2f5a963';
+import { THREE, V3, clamp, lerp, damp, sst } from './core.js?v=aecede5c';
+import { parGlaise, parAllege, joins } from './glaise.js?v=aecede5c';
+import { cede } from './couches.js?v=aecede5c';
+import { ouvrage, grain } from './atelier.js?v=aecede5c';
+import { contour } from './hero.js?v=aecede5c';
+import { francs, ombrage } from './rinceur-corps.js?v=aecede5c';
+import { C, S2, TAU, l3, pl, has, Pan, file, boite, visage, poing, PRISE, peau, sangle, eclats, membres, couture, long, ou, ouverte, miroir, Ouvrier } from './ouvriers.js?v=aecede5c';
 const CHEM = 0x8e6a3a, CHEM2 = 0xb8965a, CUIR = 0x4a2824, SANGLE = 0x6e3a26, PANT = 0x36443a, LIG = 0x15102a, PEAU = 0xb87a62, SAC = 0xc8ae80, CHIFFON = 0xb8a68c, TERRE = 0x5e4048, FER = 0x33304a, BOIS = 0x9a6a40, BOUCLE = 0xd8a040;
 const J = { bassin: [0, 1.14, 0], dos: [0, 1.36, 0], cou: [0, 2.06, .05], tete: [0, 2.27, .13], eD: [-.40, 1.95, 0], eG: [.40, 1.95, 0], cD: [-.54, 1.47, -.02], cG: [.54, 1.47, -.02], mD: [-.56, 1.00, .16], mG: [.56, 1.00, .16], hD: [-.16, 1.10, 0], hG: [.16, 1.10, 0], gD: [-.21, .60, .04], gG: [.21, .60, .04], pD: [-.23, .12, -.04], pG: [.23, .12, -.04] };
 const OS = [['bassin', -1, 'bassin'], ['dos', 0, 'dos'], ['tete', 1, 'cou'], ['brasD', 1, 'eD'], ['avantD', 3, 'cD'], ['brasG', 1, 'eG'], ['avantG', 5, 'cG'], ['cuisseD', 0, 'hD'], ['tibiaD', 7, 'gD'], ['cuisseG', 0, 'hG'], ['tibiaG', 9, 'gG'], ['mainD', 4, 'mD'], ['mainG', 6, 'mG']].map(([n, p, k]) => [n, p, ...J[k]]);
@@ -74,8 +75,9 @@ export function* faire() {
 const EMP = ouvrage('emporteur', 3, [import.meta.url, new URL('./ouvriers.js', import.meta.url).href, new URL('./rinceur-corps.js', import.meta.url).href], faire); export const pret = () => EMP.prends();
 const BS = new THREE.Sphere(V3(0, 1.3, 0), 2), BB = new THREE.Box3(V3(-.64, 0, -.38), V3(.64, 2.46, .34));
 const pb = V3(), pd = V3(), ph = V3(), qb = new THREE.Quaternion(), qd = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qg = new THREE.Quaternion(), ax = V3(), av = V3(), po = V3(), e = V3(), ID = new THREE.Quaternion(), eu = new THREE.Euler(), qV = new THREE.Quaternion();
+const LIT = { nom: 'emporteur', jambe: .98, bras: .92, gros: 1.35, R: [.21, .13, .10], tissu: () => 0 };
 export class Corps extends Ouvrier {
-  constructor(f) { super(f, f.c, pret(), OS, UN, BS, BB); const m = new THREE.Mesh(this.S.porte[0], f.mat), c = contour(this.S.porte[1], .03); m.castShadow = true; f.b.add(m, c); this.po = m; this.md = V3(); this.mg = V3(); this.H = this.F = this.O = 0; }
+  constructor(f) { super(f, f.c, pret(), OS, UN, BS, BB); this.rep0 = 1.14; const m = new THREE.Mesh(this.S.porte[0], f.mat), c = contour(this.S.porte[1], .03); m.castShadow = true; f.b.add(m, c); this.po = m; this.md = V3(); this.mg = V3(); this.H = this.F = this.O = 0; }
   taille(n) { super.taille(n); this.po.geometry = this.S.porte[n ? 1 : 0]; }
   pose() {
     const f = this.f, os = this.os, dt = this.temps(), T = f.t + this.ph, B = f.b, et = f.et; this.ecaille(os.dos);
@@ -89,7 +91,6 @@ export class Corps extends Ouvrier {
   jambe(s, but) { const c = s < 0 ? 'D' : 'G'; po.copy(this.os['cuisse' + c].position).applyQuaternion(qb).add(pb); e.set(s * .40, .1, 1); this.plie('c' + c, 't' + c, this.os['cuisse' + c], this.os['tibia' + c], po, qb, but, e, q2); }
   gisant(k, m) {
     const f = this.f, os = this.os; if (!this.mort) { this.mort = 1; this.taille(0); this.m.geometry = this.S.couche; this.e.geometry = this.S.coucheT; if (f.cM) f.cM.removeFromParent(); this.z = { p: os.bassin.position.clone(), q: ['bassin', 'dos', 'tete'].map(n => os[n].quaternion.clone()), D: this.md.clone(), G: this.mg.clone(), g: os.mainG.quaternion.clone(), d: os.mainD.quaternion.clone(), y: f.c.position.y, r: f.c.rotation.z }; }
-    const z = this.z, q = sst(0, 1, k); f.c.position.y = lerp(z.y, 0, q); f.c.rotation.z = lerp(z.r, 0, q); os.bassin.position.copy(z.p).lerp(e.set(.03, 1.14, 0), q); ['bassin', 'dos', 'tete'].forEach((n, i) => os[n].quaternion.copy(z.q[i]).slerp(i === 2 ? qV.setFromEuler(eu.set(.10, -.42 * m, .16 * m)) : i ? qV.setFromEuler(eu.set(0, 0, .07)) : ID, q)); qb.copy(os.bassin.quaternion); qd.copy(qb).multiply(os.dos.quaternion); pb.copy(os.bassin.position); pd.copy(os.dos.position).applyQuaternion(qb).add(pb);
-    for (const s of S2) { const c = s < 0 ? 'D' : 'G', M = s < 0 ? this.md : this.mg; M.copy(z[c]).lerp(e.set(s * .62, 1.02, .02), q).lerp(s < 0 ? e.set(-1.10, 1.36, -.04) : e.set(.93, 1.16, -.05), m * q); M.z += .10 * Math.sin(Math.PI * m); this.membre(c, s, qd, pd, M); } this.jambe(-1, ph.set(-.26, .12, .02)); this.jambe(1, ph.set(.33, .17, .06)); os.mainG.quaternion.copy(z.g).slerp(qV.setFromEuler(eu.set(0, .9 * m, 0)), q); os.mainD.quaternion.copy(z.d).slerp(qV.setFromEuler(eu.set(0, -.9 * m, 0)), q);
+    const z = this.z, q = sst(0, 1, k); f.c.position.y = lerp(z.y, 0, q); f.c.rotation.z = lerp(z.r, 0, q); f.sous = .10; cede(this, k, m, LIT);
   }
 }

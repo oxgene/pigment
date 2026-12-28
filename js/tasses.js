@@ -1,8 +1,8 @@
-import { THREE, REG, V3, M4, TAU, clamp, sst, merge } from './core.js?v=f2f5a963';
-import { sol, LIEUX } from './world.js?v=f2f5a963';
-import { LISTE } from './lieux.js?v=f2f5a963';
-import { vif } from './hero.js?v=f2f5a963';
-import { OS } from './volante-formes.js?v=f2f5a963';
+import { THREE, REG, V3, M4, TAU, clamp, sst, merge } from './core.js?v=aecede5c';
+import { sol, LIEUX } from './world.js?v=aecede5c';
+import { LISTE } from './lieux.js?v=aecede5c';
+import { vif } from './hero.js?v=aecede5c';
+import { OS } from './volante-formes.js?v=aecede5c';
 const mI = new THREE.Matrix4(), PIED = { stele: 2.3, tour: 5.2, raccourci: 3.4 }; // les tasses qu'on a posées devant ce qui se lit et ce qui s'ouvre
 const a = V3(), BLEU = 0x2f9dff, FORCE = .04, IDS = { heron: 'Le Héron', faucheur: 'Le Faucheur', neko: 'NEKO', vaast: 'L’Ermite' }, TITRE = { 'Le Héron de Paille': 'heron', 'Le Faucheur aux Masques': 'faucheur', 'NEKO, le Totem': 'neko' };
 let GEP = null; const geoPendue = () => GEP || (GEP = merge([{ g: new THREE.LatheGeometry([[.001, .02], [.17, .02], [.17, 0], [.2, 0], [.19, .05], [.30, .2], [.345, .42], [.325, .42], [.28, .2], [.001, .08]].map(p => new THREE.Vector2(...p)), 14), c: 0xfff4de }, { g: new THREE.TorusGeometry(.340, .028, 5, 16), m: M4(0, .41, 0, Math.PI / 2), c: 0xe3263f }, { g: new THREE.TorusGeometry(.12, .030, 5, 12), m: M4(.41, .25, 0, 0, 0, 0), c: 0xfff4de }, { g: new THREE.CylinderGeometry(.018, .018, .34, 4), m: M4(.68, .25, .03, 0, 0, Math.PI / 2 - .1), c: 0xffb52e }]));

@@ -1,7 +1,7 @@
-import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=f2f5a963';
+import { THREE, U, GLSL, REG, CT, PAL, TAU, V3, M4, SUN, clamp, lerp, sst, noise, seeded, peint } from './core.js?v=aecede5c';
 const ART2 = REG === 2, TE = CT ? CT.teinte : {};
 const TETE = `#include <packing>
-attribute vec4 aI; uniform float uR; uniform sampler2D uOmb; uniform mat4 uOmbM; varying vec3 vW, vC;
+attribute vec4 aI; uniform float uR; uniform sampler2D uOmb; uniform mat4 uOmbM; uniform vec4 uPou[6]; uniform float uPoN; varying vec3 vW, vC;
 float ombre(vec3 w){ vec4 q=uOmbM*vec4(w,1.); if(min(q.x,q.y)<.01||max(q.x,q.y)>.99||q.z>1.) return 1.; return step(q.z-.0014,unpackRGBAToDepth(texture2D(uOmb,q.xy))); }
 float eclot(float g,float r){ float x=smoothstep(.22,.86,g+(r-.5)*.3); return x*(1.+.62*sin(3.1416*x)); }
 vec2 vague(vec2 p){ vec2 o=vec2(0.); for(int i=0;i<3;i++){ vec2 d=p-uOnd[i].xy; float L=length(d), q=(L-uOnd[i].z)/2.8; o+=d/max(L,.1)*uOnd[i].w*exp(-q*q); } return o; }
@@ -11,7 +11,8 @@ const CORPS = `vec2 c=uCam.xz-vec2(viewMatrix[0][2],viewMatrix[2][2])*uR*.38; ve
  float s=smoothstep(uR*.5,uR*.37,D)*smoothstep(1.,3.,h)*smoothstep(.76,.86,n.y)${ART2 ? '*step(texture2D(uHgt,wuv(p)).g,.02)' : ''};${REG === 1 ? `
  /* au bord d'un à-pic, l'herbe reste au ras du sol : on voit où la terre finit */ float bd=h-min(min(hg(p+vec2(6.,0.)),hg(p-vec2(6.,0.))),min(hg(p+vec2(0.,6.)),hg(p-vec2(0.,6.)))); s*=1.-.86*smoothstep(4.6,6.6,bd);` : ''}
  float ra=rafale(p); vec2 ve=vec2(.8,.5)*(.10+.42*ra+.07*sin(uT*3.3+aI.z*5.+p.x*.4)); vec2 e=p-uHero.xz; float ed=length(e), pu=smoothstep(1.9,.2,ed)*smoothstep(2.6,.5,abs(uHero.y-h)); ve+=e/max(ed,.1)*pu*1.5+vague(p)*1.6;${REG === 1 ? ' /* autour de quelqu\'un qu\'on couche, elle se couche aussi (terre.js) */ if(uCou.w>.01){ vec2 eC=p-uCou.xy; float lC=length(eC), cC=uCou.w*(1.-smoothstep(uCou.z*.7,uCou.z,lC)); ve+=eC/max(lC,.1)*cC*1.2; pu=max(pu,cC); s*=1.-.62*cC; }' : ''} h+=soul(p);
- vec2 cA=uCam.xz-uHero.xz; float cL=max(length(cA),.1), cR=(1.-smoothstep(.8,2.2,length(e-cA/cL*clamp(dot(e,cA/cL),0.,min(cL,8.)))))*smoothstep(3.,1.,abs(uHero.y-h)); s*=1.-.66*cR; /* entre l'œil et l'héroïne, l'herbe reste au genou */`;
+ vec2 cA=uCam.xz-uHero.xz; float cL=max(length(cA),.1), cR=(1.-smoothstep(.8,2.2,length(e-cA/cL*clamp(dot(e,cA/cL),0.,min(cL,8.)))))*smoothstep(3.,1.,abs(uHero.y-h)); s*=1.-.66*cR; /* entre l'œil et l'héroïne, l'herbe reste au genou */
+ /* là où quelqu'un est couché, elle a poussé depuis la dernière fois (retour.js) */ float pousse=0.; if(uPoN>.5) for(int i=0;i<6;i++) pousse=max(pousse,uPou[i].z*smoothstep(3.6,1.8,distance(p,uPou[i].xy)));`;
 const LUM = `float om=ombre(w+vec3(0.,.12,0.))*(1.-.45*nuee(p)); float lit=om*clamp(dot(n,uSun)*1.7,0.,1.); vec3 li=mix(vec3(.40,.43,.60),vec3(1.06,1.,.94),lit)*mix(1.,.34,uNuit); vec3 vu=normalize(w-uCam); float cj=pow(max(dot(vu,uSun),0.),4.)*om*(1.-uNuit*.8);`;
 const FRAG = GLSL + 'varying vec3 vW, vC; void main(){ gl_FragColor=vec4(brume(vC,vW),1.);\n#include <colorspace_fragment>\n}';
 export function touffe(scene, geo, nb, R, seed, corps) {
@@ -30,13 +31,13 @@ const gCrosse = () => { const p = [], c = [], id = [], n = 15; for (let i = 0; i
 const HERBE = `float z=fb(p*.03); vec3 a=mix(vec3(.02,.10,.62),vec3(.01,.56,.58),smoothstep(.38,.62,z)); a=mix(a,vec3(.36,.52,1.),step(.94,aI.w)); ${ART2 ? 'a=mix(vec3(.42,.01,.03),vec3(.95,.10,.06),smoothstep(.35,.65,z)); a=mix(a,vec3(1.,.70,.40),step(.95,aI.w));' : TE.herbe || (REG === 5 ? 'a=mix(vec3(.80,.16,.03),vec3(1.,.62,.12),smoothstep(.35,.65,z)); a=mix(a,vec3(1.,.93,.66),step(.95,aI.w));' : '')}`;
 export function flore(M) {
   const S = M.scene, q = M.q, L = M.plantes = [];
-  const brins = (loin) => `float t=position.y, an=aI.z+position.z*2.4, e1=fract(an*3.7+aI.w*5.); ${HERBE} float pc=step(.87,fract(an*9.13+aI.w*3.1)); a=mix(a,petCol(.36+.63*fract(an*2.31)),pc*t);
-    float H=(${loin ? '.55+.75*aI.w*aI.w+.5*e1' : '.30+.62*aI.w*aI.w+.34*e1'})*mix(${loin ? '.0' : 'step(.45,aI.w)*.42'},1.,E)*(.75+.5*smoothstep(.35,.65,z)); ${loin ? 's*=smoothstep(12.,24.,dc);' : 's*=smoothstep(.5,2.2,distance(vec3(p.x,h,p.y),uCam));'}
+  const brins = (loin) => `float t=position.y, an=aI.z+position.z*2.4, e1=fract(an*3.7+aI.w*5.); ${HERBE} float pc=step(.87-.42*pousse,fract(an*9.13+aI.w*3.1)); a=mix(a,petCol(.36+.63*fract(an*2.31)),pc*t);
+    float H=(${loin ? '.55+.75*aI.w*aI.w+.5*e1' : '.30+.62*aI.w*aI.w+.34*e1'})*mix(${loin ? '.0' : 'step(.45,aI.w)*.42'},1.,E)*(.75+.5*smoothstep(.35,.65,z))*(1.+.75*pousse); ${loin ? 's*=smoothstep(12.,24.,dc);' : 's*=smoothstep(.5,2.2,distance(vec3(p.x,h,p.y),uCam));'}
     vec2 di=vec2(sin(an),cos(an)); float la=position.x*(.8+.5*aI.w)*(1.+dc*${loin ? '.012' : '.045'})*mix(.55,1.,M); vec3 v; v.xz=vec2(di.y,-di.x)*la+di*(${loin ? '.7' : '.05+.30'}*fract(an*5.1)+t*t*(.12+.40*e1)*H); v.y=t*H; vec2 b=ve*t*t*H; v.xz+=b; v.y-=dot(b,b)*.35/max(H,.1); v.y*=1.-.6*pu; vec3 w=vec3(p.x,h-.05,p.y)+v*min(s,1.);
     ${LUM} vec3 vif=a*(.30+1.05*t+.35*ra*t); vec3 mort=vec3(.74,.71,.72)*(.62+.45*t); vC=mix(mort,vif,M)*li+(a+.06)*M*t*(cj*1.5+uNuit*t*.62);`;
   L.push(M.pre = touffe(S, gTouffe(6), [3150, 7000, 12000][q], [40, 50, 66][q], 3, brins(false)));
   L.push(touffe(S, gLoin(4), [1750, 3800, 6400][q], [150, 180, 210][q], 5, brins(true)));
-  const fleur = (haute) => `vec3 a; float r=fract(aI.z*7.); s*=${haute ? 'smoothstep(.45,.54,fb(p*.040+11.)+aI.w*.05)*smoothstep(1.2,3.5,distance(vec3(p.x,h,p.y),uCam))' : 'step(.03,E)*step(.42,fb(p*.045+11.)+aI.w*.14)'}; float t=position.y, H=${haute ? '(1.0+1.3*aI.w*aI.w)*mix(.62,1.,E)' : '(.32+.42*aI.w)*E'}, pe=step(.5,fp.y), fe=step(3.5,fp.y);
+  const fleur = (haute) => `vec3 a; float r=fract(aI.z*7.); s*=${haute ? 'smoothstep(.45,.54,fb(p*.040+11.)+aI.w*.05+.12*pousse)*smoothstep(1.2,3.5,distance(vec3(p.x,h,p.y),uCam))' : 'step(.03,E)*step(.42,fb(p*.045+11.)+aI.w*.14+.32*pousse)'}; float t=position.y, H=${haute ? '(1.0+1.3*aI.w*aI.w)*mix(.62,1.,E)' : '(.32+.42*aI.w)*E'}, pe=step(.5,fp.y), fe=step(3.5,fp.y);
     a=petCol(r); vC=a; ${TE.fleurs || ''} a=mix(a,mix(vec3(1.,.72,.16),vec3(1.,.95,.8),step(.6,r)),step(1.5,fp.y)*step(fp.y,2.5)); a=mix(vec3(.03,.16,.30)${ART2 || REG >= 4 ? '*vec3(3.,.12,.3)' : ''},a,color.r);
     vec2 pen=vec2(sin(aI.z),cos(aI.z))*(.10+.18*aI.w)+ve*.55; vec3 top=vec3(pen.x*H,H,pen.y*H); float ts=t*(1.-pe); vec3 v=vec3(pen.x*ts*ts*H,ts*H,pen.y*ts*ts*H); vec3 cote=normalize(vec3(vu0.z,0.,-vu0.x)); v+=cote*position.x*(1.-pe)*${haute ? '1.7' : '1.'};
     float ou=fp.y>2.5?.62:fp.y>1.5?.25:1.18+.25*sin(uT*1.3+aI.z*9.)*.2, th=mix(.09,ou,E)*(.62+.55*t), T=(${haute ? '.34+.16*aI.w' : '.17+.13*aI.w'})*(fp.y>1.5&&fp.y<2.5?.34:1.)*mix(.55,1.,M); float ph=fp.x+aI.z; vec3 u=vec3(cos(ph),0.,sin(ph)), k=vec3(-u.z,0.,u.x);

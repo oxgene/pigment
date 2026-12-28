@@ -1,5 +1,5 @@
-import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, merge, seeded, peint } from './core.js?v=f2f5a963';
-import { TYPES } from './foes.js?v=f2f5a963';
+import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, merge, seeded, peint } from './core.js?v=aecede5c';
+import { TYPES } from './foes.js?v=aecede5c';
 const a = V3(), b = V3(), R = 3.7, H = .95, CX = 0, CZ = 4.2, PLEIN = .70, VIDE = .30, SEC = 95; // rayon, hauteur de la margelle, sa place dans le camp, niveaux, secondes pour se vider
 function cuve() {
   const l = [], r = seeded(17), n = 22; for (let i = 0; i < n; i++) { const t = (i + .5) / n * TAU, w = TAU / n * R * (.93 + r() * .05), g = new THREE.BoxGeometry(w, H * (.92 + r() * .14), .52, 2, 14, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const s = Math.sin(p.getX(k) * 7 + i * 3 + p.getY(k) * 5) * .018; p.setX(k, p.getX(k) + s); p.setZ(k, p.getZ(k) + s * 1.4); } g.computeVertexNormals(); l.push({ g, m: M4(Math.sin(t) * R, H * .46, Math.cos(t) * R, (r() - .5) * .05, t, (r() - .5) * .04), cf: (c, x, y, z) => { const d = Math.hypot(x, z) < R; c.setHex(i % 3 ? 0x8d8798 : 0x7b7488); if (d) { const e = [.70, .56, .43, .31].reduce((q, h) => Math.max(q, 1 - Math.abs(y - h) / .05), 0); c.multiplyScalar(lerp(.42, .85, sst(.1, .75, y))); if (e > 0) c.lerp(BL2, e * .85); } } }); }

@@ -1,6 +1,6 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, sst, petale, merge } from './core.js?v=f2f5a963';
-import { sol } from './world.js?v=f2f5a963';
-import * as O from './objets.js?v=f2f5a963';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, sst, petale, merge } from './core.js?v=aecede5c';
+import { sol } from './world.js?v=aecede5c';
+import * as O from './objets.js?v=aecede5c';
 const a = V3(), c = V3(), HO = (CT && CT.HOULE) || {}, H0 = 24, $ = i => document.getElementById(i), FY = 420;
 function carte(S, r, vie) { const d = new Uint8Array(65536); let n = 0; try { if (vie) { for (let i = 0; i < 65536; i++) if (vie[i] && (i & 255) < 203) { d[i] = 255; n++; } } else { const s = atob(S['tr' + r] || ''); if (s.length === 8192) for (let i = 0; i < 65536; i++) if (s.charCodeAt(i >> 3) >> (i & 7) & 1) { d[i] = 255; n++; } } } catch (e) {} if (n < 200) for (const f of (r === 1 ? S.fait : (S['a' + r] || {}).fait) || [[0, 20, 250], [-120, 150, 90]]) for (let k = 0; k < 256; k++) for (let i = 0; i < 256; i++) if (Math.hypot(i * 4 - 510 - f[0], k * 4 - 510 - f[1]) < f[2]) d[k * 256 + i] = 255; const t = new THREE.DataTexture(d, 256, 256, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
 const TEINTES = [[0x0a1c9c, 0x3f7bff, 0xff2f86], [0x6a0818, 0xf0263a, 0xffc27a], [0x064a4c, 0x19bfae, 0xffb52e], [0x2a0812, 0xb3122c, 0xffd9b0], [0x7a0a22, 0xff5a1c, 0xffd46a]];

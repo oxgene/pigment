@@ -1,4 +1,4 @@
-import { REG } from './core.js?v=f2f5a963';
+import { REG } from './core.js?v=aecede5c';
 const $ = i => document.getElementById(i), MIN = 4, tact = () => document.body.classList.contains('tact');
 const NOMS = new Set(['Lame', 'Aile', 'Grimper', 'Parade', 'Esquive', 'Piquer', 'Lâcher', 'Lâche', 'Tiens', 'Corolle', 'Viser']), nomme = html => { const m = /<b>([^<]+)<\/b>/.exec(html); return m && NOMS.has(m[1]) ? m[1] : ''; };
 const ecrit = p => { if (!p.mot || !p.bouton || !tact()) return true; if (p.bouton === 'tT' && !$('tac').classList.contains('td')) return false; if (p.bouton === 'tV' && ($('tac').classList.contains('td') || !$('tV').classList.contains('la'))) return false; const e = $(p.bouton); return !(p.bouton === 'tP' && e.style.display === 'none') && (e._t || e.textContent.trim()) === p.mot; };

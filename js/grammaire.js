@@ -1,4 +1,4 @@
-import { THREE, REG, V3, TAU, clamp, damp, merge, petale, M4 } from './core.js?v=f2f5a963';
+import { THREE, REG, V3, TAU, clamp, damp, merge, petale, M4 } from './core.js?v=aecede5c';
 const a = V3(), b = V3(), OR = 0xffb52e;
 export function impact(f) {
   if (f.mort || !f.teinte) return 9; if (f.imp !== undefined) return f.imp; const d = f.dh || 0, te = f.te, n = f.constructor.name, A = f.A && f.A[f.att];
