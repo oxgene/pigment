@@ -1,5 +1,5 @@
 // Combat automatique, 20 ticks par seconde, strictement déterministe. C est un objet JSON simple.
-import { CLASSES, MONSTRES, calcule, modsEquipe, sources } from './classes.js?v=0c238962';
+import { CLASSES, MONSTRES, calcule, modsEquipe, sources } from './classes.js?v=91644241';
 
 const COLS = 6, RANGS = 8, SEC = 20, H = 0.866;
 export const VISAGE = { cols: COLS, rangs: RANGS };
@@ -23,7 +23,7 @@ export function voisins(c, r) {
 }
 function disque(c, r, n) { const l = []; for (let y = 0; y < RANGS; y++) for (let x = 0; x < COLS; x++) if (dist({ c, r }, { c: x, r: y }) <= n) l.push({ c: x, r: y }); return l; }
 
-const vif = u => u.pv > 0 && u.etat !== 'mort';
+const vif = u => !!u && u.pv > 0 && u.etat !== 'mort';
 const a = (C, u, k) => (u.statuts[k] || 0) > C.t;
 const parId = (C, id) => C.unites.find(u => u.id === id);
 const ennemis = (C, u) => C.unites.filter(v => v.camp !== u.camp && vif(v));
@@ -36,7 +36,7 @@ const mini = (l, f) => { let m = null, b = 0; for (const u of l) { const v = f(u
 const ev = (C, k, de, vers, o) => { C.evts.push(Object.assign({ k, de: de ? de.id : null, vers: vers ? vers.id : null, c: vers ? vers.c : de ? de.c : 0, r: vers ? vers.r : de ? de.r : 0 }, o)); };
 const puissance = u => 100 * (1 + 0.09 * (u.niv - 1)) * (1 + u.f.mag / 100) * u.fd;
 
-function statut(C, de, u, nom, sec, val) {
+function statut(C, de, u, nom, sec, val) { if (!u) return 0;
   if (!vif(u)) return;
   if (u.camp === 1 && u.boss && (nom === 'etourdi' || nom === 'gel' || nom === 'racine')) sec *= 0.5;
   if ((nom === 'etourdi' || nom === 'racine') && a(C, u, 'inebranlable')) return;
@@ -45,7 +45,7 @@ function statut(C, de, u, nom, sec, val) {
   if (val) { const cumul = nom === 'poison' && !neuf; u.dot[nom] = cumul ? Math.min(u.dot[nom] + val, val * 6) : Math.max(neuf ? 0 : u.dot[nom] || 0, val); u.dotDe[nom] = de ? de.id : null; }
   if (neuf) ev(C, 'statut', de, u, { nom, val: sec, genre: nom === 'gel' ? 'glace' : nom === 'brulure' ? 'feu' : nom === 'poison' ? 'ombre' : 'acier' });
 }
-function bouclier(C, de, u, val, genre) {
+function bouclier(C, de, u, val, genre) { if (!u) return 0;
   val = Math.round(val); if (!vif(u) || val <= 0) return;
   u.bouclier = Math.min(u.pvMax, u.bouclier + val); ev(C, 'bouclier', de, u, { val, genre: genre || 'foi' });
 }
@@ -60,7 +60,11 @@ function soigne(C, de, u, val, genre) {
 function gagneMana(u, v) { if (u.manaMax) u.mana = Math.min(u.manaMax, u.mana + v); }
 
 // Dégâts. o : { genre, brut, crit (forcé), sort, k, nom, sec (sans effets secondaires) }
+// combien de héros ont reçu l'ordre d'abattre cet ennemi : à deux ou trois, il encaisse 15 % de plus
+export const vises = (C, u) => { let n = 0; for (const h of C.unites) if (h.camp === 0 && h.ordre === u.id && h.pv > 0) n++; return n; };
+export function ordonne(C, pid, id) { const u = C.unites.find(v => v.camp === 0 && v.pid === pid && !v.invoque), e = C.unites.find(v => v.id === id); if (!u || !e || e.camp !== 1 || !vif(u) || !vif(e)) return false; u.ordre = u.ordre === id ? null : id; return true; }
 function blesse(C, src, u, val, o) {
+  if (u.camp === 1 && src && src.camp === 0 && vises(C, u) >= 2) val *= 1.15;
   o = o || {}; if (!vif(u)) return 0;
   const genre = o.genre || 'acier', phys = genre === 'acier'; let crit = false;
   if (src && !o.sec && !o.sort && u.f.esquive && !a(C, u, 'etourdi') && alea(C) * 100 < u.f.esquive) {
@@ -211,11 +215,11 @@ function lance(C, u, k, echo) {
       soigne(C, u, u, tot * 0.36); break; }
     case 'mage': {
       const w = centre(C, u, 1) || v, o = { nom: u.sortNom, genre: 'feu', c: w.c, r: w.r, rayon: 1, gel: sp(u, 'ma_givre') ? 2.5 : 0, braise: sp(u, 'ma_braise') ? P * 0.22 : 0 };
-      dit(w, 1); marque(C, u, disque(w.c, w.r, 1), 0.7, P * 2.15 * (ennemis(C, u).some(q => q !== w && dist(q, w) <= 1) ? 1 : 1.6), o);
+      dit(w, 1); marque(C, u, disque(w.c, w.r, 1), 0.7, P * 2.45 * (ennemis(C, u).some(q => q !== w && dist(q, w) <= 1) ? 1 : 1.6), o);
       if (sp(u, 'ma_double')) { const z = mini(visibles(C, u).filter(q => q !== w), q => dist(w, q)) || w; marque(C, u, disque(z.c, z.r, 1), 1.3, P * 1.08, Object.assign({}, o, { c: z.c, r: z.r })); } break; }
     case 'voleur': {
-      const w = mini(visibles(C, u), q => q.pv + (q.boss ? 0 : 1)) || v; dit(w); saute(C, u, w, u.sortNom);
-      blesse(C, u, w, A * 1.75 + P * 0.3, { genre: 'acier', sort: true, crit: true, nom: u.sortNom });
+      const od = u.ordre && parId(C, u.ordre), w = od && vif(od) && !a(C, od, 'invisible') ? od : mini(visibles(C, u), q => q.pv + (q.boss ? 0 : 1)) || v; dit(w); saute(C, u, w, u.sortNom);
+      blesse(C, u, w, A * 1.95 + P * 0.35, { genre: 'acier', sort: true, crit: true, nom: u.sortNom });
       if (sp(u, 'vo_lames')) for (const q of autour(u, 1)) if (q !== w) blesse(C, u, q, A * 1.1, { genre: 'acier', sort: true, nom: 'Éventail' });
       statut(C, u, u, 'invisible', sp(u, 'vo_fumee') ? 3 : 1); if (sp(u, 'vo_fumee')) soigne(C, u, u, u.pvMax * 0.12, 'ombre');
       if (!vif(w) && sp(u, 'vo_enchaine')) u.rejoue = 1; break; }
@@ -225,11 +229,11 @@ function lance(C, u, k, echo) {
     case 'acrobate': {
       const n = sp(u, 'ac_elan') ? 6 : 4; dit(v); let p = v; const vus = {};
       if (sp(u, 'ac_filin')) { const w = mini(visibles(C, u).filter(q => !q.boss), q => -dist(u, q)); if (w && dist(u, w) > 2) tireVers(C, mini(allies(C, u).filter(q => q !== u), q => q.f.portee) || u, w); }
-      for (let i = 0; i < n && p; i++) { vus[p.id] = (vus[p.id] || 0) + 1; blesse(C, u, p, (A * 1.1 + P * 0.18) * (vus[p.id] > 1 ? 0.6 : 1), { genre: 'acier', sort: true, nom: u.sortNom }); if (sp(u, 'ac_chute')) statut(C, u, p, 'etourdi', 0.7);
+      for (let i = 0; i < n && p; i++) { vus[p.id] = (vus[p.id] || 0) + 1; blesse(C, u, p, (A * 1.18 + P * 0.2) * (vus[p.id] > 1 ? 0.6 : 1), { genre: 'acier', sort: true, nom: u.sortNom }); if (sp(u, 'ac_chute')) statut(C, u, p, 'etourdi', 0.7);
         const q = p; p = mini(visibles(C, u), w => (vus[w.id] || 0) * 20 + dist(q, w)); if (!vif(q) && !p) break; v = q; }
       saute(C, u, v, u.sortNom); if (sp(u, 'ac_danse')) u.bonusVit += 12; break; }
     case 'soigneur': {
-      const l = blesses().filter(w => !w.invoque || ratio(w) < 0.5); const w = l[0] || u; dit(w); const val = P * 1.15; soigne(C, u, w, val); statut(C, u, w, 'regen', 4, P * 0.2);
+      const l = blesses().filter(w => !w.invoque || ratio(w) < 0.5); const w = l[0] || u; dit(w); const val = P * 0.95; soigne(C, u, w, val); statut(C, u, w, 'regen', 4, P * 0.2);
       if (sp(u, 'so_chaine') && l[1]) { ev(C, 'sort', u, l[1], { nom: 'Ramure', genre: 'vie' }); soigne(C, u, l[1], val * 0.6); }
       if (sp(u, 'so_vigueur')) statut(C, u, w, 'hate', 4);
       if (sp(u, 'so_ronce')) { const e = mini(visibles(C, u), q => dist(w, q)); if (e) { statut(C, u, e, 'racine', 2.5); blesse(C, u, e, P * 0.8, { genre: 'vie', sort: true, nom: 'Ronces' }); } } break; }
@@ -363,6 +367,7 @@ function agit(C, u) {
   }
   // cible : provocateur, sinon cible gardée si à portée, sinon la plus proche atteignable
   const port = u.f.portee; let v = a(C, u, 'provoque') ? parId(C, u.provoquePar) : null; if (v && (!vif(v) || a(C, v, 'invisible'))) v = null;
+  if (!v && u.ordre) { v = parId(C, u.ordre); if (!v || !vif(v)) { u.ordre = null; v = null; } else if (a(C, v, 'invisible')) v = null; }
   const force = !!v; if (!v) { v = parId(C, u.cible); if (v && (!vif(v) || a(C, v, 'invisible') || v.camp === u.camp || dist(u, v) > port)) v = null; }
   if (!v || dist(u, v) > port) {
     const l = visibles(C, u); let ch = force ? chemin(C, u, q => dist(q, v) <= port ? v : null) : null;

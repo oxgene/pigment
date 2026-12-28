@@ -1,5 +1,5 @@
 // Classes, voies, monstres et calcul des caractéristiques.
-import { OBJETS } from './donjon.js?v=0c238962';
+import { OBJETS } from './donjon.js?v=91644241';
 
 const T = (id, nom, desc, o) => Object.assign({ id, nom, desc }, o);
 const S = (FOR, DEX, CON, INT, SAG, CHA) => ({ FOR, DEX, CON, INT, SAG, CHA });
@@ -42,7 +42,7 @@ export const CLASSES = {
       T('ba_soif', 'Soif', '+10 % vol de vie.', { mods: { vol: 10 } }),
       T('ba_brute', 'Brute', '+22 % attaque, −8 armure.', { mods: { atkPct: 22, arm: -8 } })] },
   mage: { id: 'mage', nom: 'Mage', role: 'Dégâts de zone', desc: 'Écrase les groupes de loin ; meurt vite si on l’atteint.',
-    stats: S(7, 12, 11, 17, 12, 10), base: { pv: 570, atk: 48, arm: 14, res: 18, vit: 0.7, portee: 4, manaMax: 70, mana: 20 }, voies: ['Arcane', 'Ombre'],
+    stats: S(7, 12, 11, 17, 12, 10), base: { pv: 620, atk: 50, arm: 14, res: 18, vit: 0.7, portee: 4, manaMax: 65, mana: 30 }, voies: ['Arcane', 'Ombre'],
     sort: { nom: 'Chute d’étoile', desc: 'Après un court délai, écrase le groupe le plus serré (rayon 1) ; +60 % sur une cible isolée.' },
     talents: [
       T('ma_givre', 'Étoile froide', 'Chute d’étoile gèle les survivants 2,5 s.', { special: 'ma_givre' }),
@@ -54,7 +54,7 @@ export const CLASSES = {
       T('ma_flux', 'Flux', '+2,5 mana par seconde.', { mods: { regenMana: 2.5 } }),
       T('ma_robe', 'Robe tissée', 'Commence avec un bouclier de 25 % des PV.', { mods: { bouclier: 25 } })] },
   voleur: { id: 'voleur', nom: 'Voleur', role: 'Assassin', desc: 'Saute derrière les lignes et tue les fragiles.',
-    stats: S(12, 17, 11, 11, 9, 11), base: { pv: 550, atk: 58, arm: 16, res: 14, vit: 1.0, portee: 1, manaMax: 60, mana: 20 }, voies: ['Ombre', 'Sauvage'],
+    stats: S(12, 17, 11, 11, 9, 11), base: { pv: 640, atk: 65, arm: 16, res: 14, vit: 1.0, portee: 1, manaMax: 60, mana: 20 }, voies: ['Ombre', 'Sauvage'],
     sort: { nom: 'Frappe d’ombre', desc: 'Disparaît, réapparaît derrière l’ennemi le plus faible : critique assuré.' },
     talents: [
       T('vo_poison', 'Lame noircie', 'Chaque attaque empoisonne ; le poison se cumule.', { special: 'vo_poison' }),
@@ -78,7 +78,7 @@ export const CLASSES = {
       T('ne_froid', 'Souffle du caveau', 'Ses attaques ralentissent.', { effet: 'gel' }),
       T('ne_pacte', 'Pacte', '+20 % puissance des sorts, +1 mana par seconde.', { mods: { mag: 20, regenMana: 1 } })] },
   acrobate: { id: 'acrobate', nom: 'Acrobate', role: 'Harceleur', desc: 'Rebondit d’un ennemi à l’autre, presque impossible à toucher.',
-    stats: S(12, 17, 12, 9, 11, 12), base: { pv: 550, atk: 50, arm: 16, res: 16, vit: 1.05, portee: 1, manaMax: 55, mana: 25 }, voies: ['Sauvage', 'Acier'],
+    stats: S(12, 17, 12, 9, 11, 12), base: { pv: 580, atk: 50, arm: 16, res: 16, vit: 1.05, portee: 1, manaMax: 55, mana: 25 }, voies: ['Sauvage', 'Acier'],
     sort: { nom: 'Voltige', desc: 'Bondit sur quatre ennemis de suite et se pose derrière le dernier.' },
     talents: [
       T('ac_chute', 'Talon', 'Chaque bond de Voltige étourdit 0,7 s.', { special: 'ac_chute' }),
@@ -90,7 +90,7 @@ export const CLASSES = {
       T('ac_rythme', 'Rythme', '+18 % vitesse d’attaque.', { mods: { vit: 18 } }),
       T('ac_fil', 'Lames jumelles', '+8 % vol de vie, +8 % de critique.', { mods: { vol: 8, crit: 8 } })] },
   soigneur: { id: 'soigneur', nom: 'Soigneur', role: 'Soins', desc: 'Garde les autres en vie par la sève et les racines.',
-    stats: S(8, 11, 13, 11, 17, 12), base: { pv: 480, atk: 42, arm: 12, res: 22, vit: 0.75, portee: 3, manaMax: 50, mana: 20 }, voies: ['Vie', 'Sauvage'],
+    stats: S(8, 11, 13, 11, 17, 12), base: { pv: 480, atk: 42, arm: 12, res: 22, vit: 0.75, portee: 3, manaMax: 60, mana: 20 }, voies: ['Vie', 'Sauvage'],
     sort: { nom: 'Sève', desc: 'Soigne fort l’allié le plus blessé, puis un peu chaque seconde pendant 4 s.' },
     talents: [
       T('so_ronce', 'Ronces', 'Sève enracine et blesse l’ennemi le plus proche de l’allié soigné.', { special: 'so_ronce' }),
@@ -163,9 +163,38 @@ export const MONSTRES = {};
 ].forEach(m => { MONSTRES[m.id] = m; });
 
 const NUM = ['pv', 'pvPct', 'atk', 'atkPct', 'mag', 'arm', 'res', 'vit', 'crit', 'critDeg', 'vol', 'mana', 'regenMana', 'soin', 'portee', 'esquive', 'epines', 'invoc', 'bouclier', 'executer', 'degBoss'];
+// Au niveau 5, chaque héros choisit ce qu'il devient : une spécialité, qui lui ouvre aussi une troisième voie.
+const Ar = (id, nom, voie, desc, mods, effet) => ({ id, nom, voie, desc, mods, effet });
+export const ARCHETYPES = {
+  chevalier: [Ar('bastion', 'Bastion', 'Vie', '+20 % PV, l’équipe gagne +10 armure.', { pvPct: 20, equipe: { arm: 10 } }), Ar('capitaine', 'Capitaine', 'Sauvage', '+25 % attaque, l’équipe gagne +10 % vitesse d’attaque.', { atkPct: 25, equipe: { vit: 10 } })],
+  paladin: [Ar('vengeur', 'Vengeur', 'Acier', '+30 % attaque, +8 % vol de vie.', { atkPct: 30, vol: 8 }), Ar('gardien', 'Gardien du seuil', 'Arcane', '+25 % soins, bouclier quand il passe à mi-vie.', { soin: 25, pvPct: 8 }, 'egide')],
+  barbare: [Ar('ecorche', 'Écorché', 'Ombre', 'Revient une fois à la vie, +15 % attaque.', { atkPct: 15 }, 'second_souffle'), Ar('fleau', 'Fléau', 'Arcane', 'Ses coups font saigner, +15 % vitesse d’attaque.', { vit: 15 }, 'saignement')],
+  mage: [Ar('incendiaire', 'Incendiaire', 'Sauvage', '+45 % puissance des sorts, ses attaques brûlent.', { mag: 45 }, 'brulure'), Ar('glacier', 'Glacier', 'Vie', '+18 % puissance des sorts, +15 % PV, ses attaques gèlent.', { mag: 18, pvPct: 15 }, 'gel')],
+  voleur: [Ar('assassin', 'Assassin', 'Acier', '+20 % critique, +60 % dégâts critiques, +8 % PV.', { crit: 20, critDeg: 60, pvPct: 8 }), Ar('ombre_v', 'Passe-muraille', 'Arcane', '+15 % esquive, +15 % PV, +6 % vol de vie.', { esquive: 15, pvPct: 15, vol: 6 })],
+  necromancien: [Ar('fossoyeur', 'Fossoyeur', 'Vie', 'Invocations 45 % plus fortes, +8 % PV.', { invoc: 45, pvPct: 8 }), Ar('pestifere', 'Pestiféré', 'Sauvage', '+25 % puissance des sorts, ses victimes explosent.', { mag: 25 }, 'explosion_mort')],
+  acrobate: [Ar('funambule', 'Funambule', 'Ombre', '+15 % critique, +14 % esquive, +12 % vitesse d’attaque.', { crit: 15, esquive: 14, vit: 12 }), Ar('lame_dansee', 'Lame dansée', 'Foi', '+20 % attaque, ses attaques rebondissent.', { atkPct: 20 }, 'ricochet')],
+  soigneur: [Ar('chirurgien', 'Chirurgien', 'Acier', '+20 % soins, l’équipe gagne +6 % PV.', { soin: 20, equipe: { pvPct: 6 } }), Ar('herboriste', 'Herboriste noir', 'Ombre', '+45 % attaque, ses attaques brûlent, −10 % soins.', { atkPct: 45, soin: -10 }, 'brulure')],
+  pretre: [Ar('exorciste', 'Exorciste', 'Ombre', '+40 % puissance des sorts, +25 % dégâts contre les gardiens.', { mag: 40, degBoss: 25 }), Ar('choriste', 'Choriste', 'Vie', 'Une fois sur quatre, sa Litanie se répète. +1 mana par seconde.', { regenMana: 1 }, 'double_sort')]
+};
+export const archeDe = h => h.arche && (ARCHETYPES[h.classe] || []).find(x => x.id === h.arche) || null;
+export const voiesDe = h => { const a = archeDe(h); return a ? [...CLASSES[h.classe].voies, a.voie] : CLASSES[h.classe].voies; };
+// Serments : l'équipe en vote un à l'entrée de chaque strate. Toujours un gain et un prix, pour les trois héros.
+const Pa = (id, nom, texte, gain, prix, mods, tout) => ({ id, nom, texte, gain, prix, mods, tout });
+export const PACTES = Object.fromEntries([
+  Pa('sang', 'Serment du sang', 'On jure en se coupant la main, pas trop profond.', '+18 % attaque, +5 % vol de vie', '−12 % PV', { atkPct: 18, vol: 5, pvPct: -12 }),
+  Pa('pierre', 'Serment de la pierre', 'On jure debout, sans bouger, jusqu’à ne plus sentir ses pieds.', '+18 % PV, +8 armure', '−12 % vitesse d’attaque', { pvPct: 18, arm: 8, vit: -12 }),
+  Pa('silence', 'Serment du silence', 'On ne dira plus un mot avant la prochaine porte.', '+25 % puissance des sorts, +15 mana de départ', '−12 % attaque', { mag: 25, mana: 15, atkPct: -12 }),
+  Pa('hate', 'Serment de la hâte', 'On monte en courant. Ce qui tombe reste où il tombe.', '+20 % vitesse d’attaque, +6 % esquive', '−10 armure et résistance', { vit: 20, esquive: 6, arm: -10, res: -10 }),
+  Pa('huile', 'Serment de l’huile', 'On vend un manteau pour remplir la lampe.', '+1 torche tout de suite', '−8 % PV', { pvPct: -8 }, { torche: 1 }),
+  Pa('dette', 'Serment de la dette', 'Morne avance l’argent. Il n’écrit rien, il se souvient.', '+90 or tout de suite', '−8 % attaque et −10 % puissance des sorts', { atkPct: -8, mag: -10 }, { or: 90 }),
+  Pa('oeil', 'Serment de l’œil', 'On jure de regarder ce qu’on tue.', '+14 % critique, +25 % dégâts critiques', '−20 % soins donnés', { crit: 14, critDeg: 25, soin: -20 }),
+  Pa('seuil', 'Serment du seuil', 'On ne passera qu’ensemble, ou pas.', 'Bouclier de 18 % des PV au début des combats', '−8 % vitesse d’attaque', { bouclier: 18, vit: -8 }),
+  Pa('maitre', 'Serment du chef-d’œuvre', 'Un maçon ne compte que la dernière pierre.', '+22 % dégâts contre les gardiens', '−6 % attaque', { degBoss: 22, atkPct: -6 }),
+  Pa('curee', 'Serment de la curée', 'On ne laisse personne agoniser. C’est presque de la bonté.', 'Achève les ennemis sous 9 % de leurs PV', '−8 résistance', { executer: 9, res: -8 })
+].map(p => [p.id, p]));
 export const talentDe = (classe, id) => CLASSES[classe].talents.find(t => t.id === id) || TALENTS_COMMUNS.find(t => t.id === id) || null;
 export function sources(hero) {
-  return (hero.talents || []).map(id => talentDe(hero.classe, id)).concat((hero.objets || []).map(id => OBJETS[id])).filter(Boolean);
+  return (hero.talents || []).map(id => talentDe(hero.classe, id)).concat((hero.objets || []).map(id => OBJETS[id]), (hero.pactes || []).map(id => PACTES[id]), archeDe(hero)).filter(Boolean);
 }
 export function ajoute(a, m) { if (m) for (const k of NUM) if (m[k]) a[k] = (a[k] || 0) + m[k]; return a; }
 export const mod = v => Math.floor((v - 10) / 2);
@@ -173,7 +202,7 @@ export const mod = v => Math.floor((v - 10) / 2);
 // Voies actives d'une équipe : { nom: vrai } si deux classes différentes la partagent.
 export function voiesActives(heros) {
   const vus = {}, n = {};
-  for (const h of heros) { if (vus[h.classe]) continue; vus[h.classe] = 1; for (const v of CLASSES[h.classe].voies) n[v] = (n[v] || 0) + 1; }
+  for (const h of heros) { if (vus[h.classe]) continue; vus[h.classe] = 1; for (const v of voiesDe(h)) n[v] = (n[v] || 0) + 1; }
   return Object.keys(VOIES).filter(v => n[v] >= 2);
 }
 // Bonus venus de l'équipe entière (voies + mods.equipe de chacun).
