@@ -1,11 +1,11 @@
 // Écrans, connexion et rejeu du combat. L'état S vient de l'hôte ; chaque téléphone recalcule lui-même le combat à partir de la même graine.
-import { Partie, neuf, carte, evenement, meilleur, remplace, REPOS, STATS, NIV_MAX, TPS } from './partie.js?v=80d80712';
-import { CLASSES, MONSTRES, VOIES, calcule, mod, talentDe, voiesActives } from './classes.js?v=80d80712';
-import { creeCombat, avance, destin } from './combat.js?v=80d80712';
-import { OBJETS, CONSEILS } from './donjon.js?v=80d80712';
-import { Scene, portrait, vignette } from './scene.js?v=80d80712';
-import { son } from './son.js?v=80d80712';
-import { Liaison, nouveauCode, propre } from './liaison.js?v=80d80712';
+import { Partie, neuf, carte, evenement, meilleur, remplace, REPOS, STATS, NIV_MAX, TPS } from './partie.js?v=0c238962';
+import { CLASSES, MONSTRES, VOIES, calcule, mod, talentDe, voiesActives } from './classes.js?v=0c238962';
+import { creeCombat, avance, destin } from './combat.js?v=0c238962';
+import { OBJETS, CONSEILS } from './donjon.js?v=0c238962';
+import { Scene, portrait, vignette } from './scene.js?v=0c238962';
+import { son } from './son.js?v=0c238962';
+import { Liaison, nouveauCode, propre } from './liaison.js?v=0c238962';
 const $ = id => document.getElementById(id), haut = $('haut'), bas = $('bas'), fiche = $('fiche'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lis = k => { try { return JSON.parse(localStorage.getItem('tour.' + k)); } catch (e) { return null; } }, ecris = (k, v) => { try { localStorage.setItem('tour.' + k, JSON.stringify(v)); } catch (e) {} };
 // ?banc : essais sur un seul appareil, plusieurs onglets, sans réseau

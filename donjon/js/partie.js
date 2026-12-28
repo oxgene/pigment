@@ -1,7 +1,7 @@
 // La partie : un seul téléphone (l'hôte) fait autorité. S est un état JSON complet, envoyé aux autres ; les autres n'envoient que des actions.
-import { CLASSES, TALENTS_COMMUNS, mod } from './classes.js?v=80d80712';
-import { creeCombat, avance, destin } from './combat.js?v=80d80712';
-import { OBJETS, EVENEMENTS, genereCarte, composeCombat, butin, FINS } from './donjon.js?v=80d80712';
+import { CLASSES, TALENTS_COMMUNS, mod } from './classes.js?v=0c238962';
+import { creeCombat, avance, destin } from './combat.js?v=0c238962';
+import { OBJETS, EVENEMENTS, genereCarte, composeCombat, butin, FINS } from './donjon.js?v=0c238962';
 export const TPS = 20, NIV_MAX = 10, STATS = ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA'];
 const de = n => 1 + Math.floor(Math.random() * n), pige = l => l[Math.floor(Math.random() * l.length)], melange = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 const NOMS = ['Orsane', 'Tibalt', 'Mével', 'Ysoline', 'Garance', 'Roch', 'Aubin', 'Sybil'], graine = () => Math.floor(Math.random() * 2147483647);

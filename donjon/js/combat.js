@@ -1,5 +1,5 @@
 // Combat automatique, 20 ticks par seconde, strictement déterministe. C est un objet JSON simple.
-import { CLASSES, MONSTRES, calcule, modsEquipe, sources } from './classes.js?v=80d80712';
+import { CLASSES, MONSTRES, calcule, modsEquipe, sources } from './classes.js?v=0c238962';
 
 const COLS = 6, RANGS = 8, SEC = 20, H = 0.866;
 export const VISAGE = { cols: COLS, rangs: RANGS };
