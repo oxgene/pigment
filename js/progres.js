@@ -1,10 +1,10 @@
-import { THREE, U, GLSL, V3, M4, TAU, REG, CT, CONTREES, clamp, lerp, damp, rnd, merge, petale } from './core.js?v=e5fe7ca5';
-import { sol, LIEUX } from './world.js?v=e5fe7ca5';
-import { vif, contour } from './hero.js?v=e5fe7ca5';
-import { TYPES } from './foes.js?v=e5fe7ca5';
-import * as O from './objets.js?v=e5fe7ca5';
-import { emb, trait } from './emblemes.js?v=e5fe7ca5';
-import { Voyage } from './voyage.js?v=e5fe7ca5';
+import { THREE, U, GLSL, V3, M4, TAU, REG, CT, CONTREES, clamp, lerp, damp, rnd, merge, petale } from './core.js?v=dace168b';
+import { sol, LIEUX } from './world.js?v=dace168b';
+import { vif, contour } from './hero.js?v=dace168b';
+import { TYPES } from './foes.js?v=dace168b';
+import * as O from './objets.js?v=dace168b';
+import { emb, trait } from './emblemes.js?v=dace168b';
+import { Voyage } from './voyage.js?v=dace168b';
 const $ = i => document.getElementById(i), a = V3(), b = V3(), a0 = V3(), num = n => Math.round(n).toLocaleString('fr-FR').replace(/ |,/g, ' ');
 const NOMR = { 1: 'La Houle', 2: 'Les Artères' }, GEN = ['lame', 'masque', 'ailes'], SLOT = { lame: 'Lame', masque: 'Masque', ailes: 'Ailes' };
 

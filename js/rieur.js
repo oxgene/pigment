@@ -1,10 +1,10 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale, seeded } from './core.js?v=e5fe7ca5';
-import { sol, ART } from './world.js?v=e5fe7ca5';
-import { planche } from './foes.js?v=e5fe7ca5';
-import { vif } from './hero.js?v=e5fe7ca5';
-import { Sceau } from './colosse.js?v=e5fe7ca5';
-import { mZ } from './gardiens.js?v=e5fe7ca5';
-import { matPouls } from './arteres-pouls.js?v=e5fe7ca5';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale, seeded } from './core.js?v=dace168b';
+import { sol, ART } from './world.js?v=dace168b';
+import { planche } from './foes.js?v=dace168b';
+import { vif } from './hero.js?v=dace168b';
+import { Sceau } from './colosse.js?v=dace168b';
+import { mZ } from './gardiens.js?v=dace168b';
+import { matPouls } from './arteres-pouls.js?v=dace168b';
 const a = V3(), b = V3(), c = V3(), NOIR = 0x0f0912, BOIS = 0x241722, IV = 0xf4ead6, ROUGE = 0xc4122e, VIF = 0xff1f4b, OR = 0xffb52e, R_ = { rouge: true }, O_ = { parable: true };
 const ATT = { rire: { P: .9, D: 2.7 }, dents: { P: .95, D: 2.1 }, langue: { P: 1.15, D: 2.5 }, gencives: { P: .9, D: 3 }, crachat: { P: 1.05, D: 2.6 }, aspire: { P: .7, D: 3.3 }, pluie: { P: 1, D: 2 }, glotte: { P: .95, D: 1.9 }, molaires: { P: .9, D: 1.7 } };
 const ANNONCE = { rire: 'Saute les anneaux', dents: 'Pare, et renvoie-lui ses dents', langue: 'Sa langue !', gencives: 'Ne reste pas là', crachat: 'Pare la vague d’or', aspire: 'Il aspire. Recule !', pluie: 'Ça goutte', glotte: 'Pare !', molaires: 'Elles sortent du sol' };

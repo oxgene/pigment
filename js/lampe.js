@@ -1,4 +1,4 @@
-import { THREE, U, GLSL } from './core.js?v=e5fe7ca5';
+import { THREE, U, GLSL } from './core.js?v=dace168b';
 export const LAMPE = `
         float s=acos(clamp(dot(v,uSun),-1.,1.)); vec3 a=normalize(cross(uSun,vec3(0,1,0))), b=cross(uSun,a); float an=atan(dot(v,b),dot(v,a));
         float ray=fb(vec2(an*2.2+3.,uT*.05))*.6+fb(vec2(an*5.1,uT*.07+9.))*.4, vac=.93+.07*sin(uT*1.9)*sin(uT*.73+1.); c+=vec3(1.,.60,.50)*(exp(-s*5.)*.46*vac+exp(-s*2.6)*smoothstep(.46,.66,ray)*.28)*jo+vec3(.55,.20,.07)*exp(-s*13.)*.22*uNuit*vac;

@@ -1,12 +1,12 @@
-import { THREE, CT, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=e5fe7ca5';
-import { sol, LIEUX } from './world.js?v=e5fe7ca5';
-import { TYPES } from './foes.js?v=e5fe7ca5';
-import { vif, contour } from './hero.js?v=e5fe7ca5';
-import { Ville } from './ville-monde.js?v=e5fe7ca5';
-import { VLIEUX } from './ville-lieux.js?v=e5fe7ca5';
-import { pose, memoire } from './ville-ombres.js?v=e5fe7ca5';
-import { Double } from './ville-double.js?v=e5fe7ca5';
-import { Signes } from './signes.js?v=e5fe7ca5';
+import { THREE, CT, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=dace168b';
+import { sol, LIEUX } from './world.js?v=dace168b';
+import { TYPES } from './foes.js?v=dace168b';
+import { vif, contour } from './hero.js?v=dace168b';
+import { Ville } from './ville-monde.js?v=dace168b';
+import { VLIEUX } from './ville-lieux.js?v=dace168b';
+import { pose, memoire } from './ville-ombres.js?v=dace168b';
+import { Double } from './ville-double.js?v=dace168b';
+import { Signes } from './signes.js?v=dace168b';
 const a = V3(), JOUR = 330, NUIT = 115, PRIX = [['relique', 6000, 'Relique'], ['masque', 9000, 'Masque'], ['ailes', 9000, 'Ailes'], ['lame', 14000, 'Lame']];
 export class Contree {
   constructor(j) {

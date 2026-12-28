@@ -1,10 +1,10 @@
-import { THREE, REG, U, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale, motif } from './core.js?v=e5fe7ca5';
-import { sol, pente } from './world.js?v=e5fe7ca5';
-import { DANGER } from './objets.js?v=e5fe7ca5';
-import { contour, vif } from './hero.js?v=e5fe7ca5';
-import { Corps } from './rinceur-corps.js?v=e5fe7ca5';
-import { Corps as Lancier } from './lancier-corps.js?v=e5fe7ca5';
-import { Corps as CorpsN } from './neko-corps.js?v=e5fe7ca5';
+import { THREE, REG, U, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale, motif } from './core.js?v=dace168b';
+import { sol, pente } from './world.js?v=dace168b';
+import { DANGER } from './objets.js?v=dace168b';
+import { contour, vif } from './hero.js?v=dace168b';
+import { Corps } from './rinceur-corps.js?v=dace168b';
+import { Corps as Lancier } from './lancier-corps.js?v=dace168b';
+import { Corps as CorpsN } from './neko-corps.js?v=dace168b';
 const a = V3(), b = V3(), n = V3();
 export function planche(pts, ep, s = 1, ox = 0, oy = 0) { const sh = new THREE.Shape(pts.map(p => new THREE.Vector2((p[0] - ox) * s, (oy - p[1]) * s))); const g = new THREE.ExtrudeGeometry(sh, { depth: ep, bevelEnabled: true, bevelSize: ep * .12, bevelThickness: ep * .12, bevelSegments: 1, curveSegments: 6 }); g.translate(0, 0, -ep / 2); return g; }
 const bx = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c });

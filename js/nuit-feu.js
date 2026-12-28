@@ -1,7 +1,7 @@
-import { THREE, REG, CT, U, V3, TAU, clamp, lerp, damp, rnd, sst, merge, petale, M4 } from './core.js?v=e5fe7ca5';
-import { sol, ART } from './world.js?v=e5fe7ca5';
-import { TYPES } from './foes.js?v=e5fe7ca5';
-import { R } from './refuge.js?v=e5fe7ca5';
+import { THREE, REG, CT, U, V3, TAU, clamp, lerp, damp, rnd, sst, merge, petale, M4 } from './core.js?v=dace168b';
+import { sol, ART } from './world.js?v=dace168b';
+import { TYPES } from './foes.js?v=dace168b';
+import { R } from './refuge.js?v=dace168b';
 export const LUNE = 0xc79bff; const TQ = 0x19dcc9, a = V3(), b = V3(), m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), sc = V3(), VS = 'varying vec2 v; varying vec3 w; void main(){ v=uv; vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }';
 const colonne = (frag, r0, r1, H) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, H, 14, 1, true).translate(0, H / 2, 0), new THREE.ShaderMaterial({ uniforms: { uT: U.uT, uCam: U.uCam, uA: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: VS, fragmentShader: 'varying vec2 v; varying vec3 w; uniform vec3 uCam; uniform float uT,uA; void main(){ float d=distance(w.xz,uCam.xz); ' + frag + ' if(gl_FragColor.a<.01) discard;\n#include <colorspace_fragment>\n}' })); m.renderOrder = 6; m.frustumCulled = false; m.visible = false; return m; };
 

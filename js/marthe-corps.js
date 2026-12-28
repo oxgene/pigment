@@ -1,6 +1,6 @@
-import { THREE, M4, merge, TAU } from './core.js?v=e5fe7ca5';
-import { glaise, joins, corps, parGlaise, parAllege } from './glaise.js?v=e5fe7ca5';
-import { ouvrage } from './atelier.js?v=e5fe7ca5';
+import { THREE, M4, merge, TAU } from './core.js?v=dace168b';
+import { glaise, joins, corps, parGlaise, parAllege } from './glaise.js?v=dace168b';
+import { ouvrage } from './atelier.js?v=dace168b';
 const PEAU = 0xd9a183, PEAU2 = 0xc98568, LEVRE = 0xb0594e, CIL = 0x3a2020, FOUL = 0x2450c8, FOUL2 = 0x3a6af0, CHEV = 0x5a4a48, CHEV2 = 0x8d827e, ROBE = 0x6e2f3e, ROBE2 = 0x8e4450, TABL = 0xe4d8c2, CORDE = 0xb59a6a, PLOMB = 0x7b8194;
 export const OS = [['bassin', -1, 0, .98, 0], ['dos', 0, 0, 1.12, -.01], ['tete', 1, 0, 1.49, -.005], ['brasG', 1, .185, 1.40, -.01], ['avantG', 3, .285, 1.13, .0], ['mainG', 4, .350, .88, .03], ['brasD', 1, -.185, 1.40, -.01], ['avantD', 6, -.285, 1.13, .0], ['mainD', 7, -.350, .88, .03]];
 const S = [-1, 1];

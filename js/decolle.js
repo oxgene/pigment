@@ -1,4 +1,4 @@
-import { clamp, lerp } from './core.js?v=e5fe7ca5';
+import { clamp, lerp } from './core.js?v=dace168b';
 export function decolle(r, IX, PO) {
   const BR = new Set(['bras', 'avant', 'main'].flatMap(n => [IX[n + 'G'], IX[n + 'D']])), bas = i => r.p[i * 3 + 1] < 1.15, cote = new Int8Array(r.nv);
   for (let i = 0; i < r.nv; i++) { let b = 0, t = 0; for (let k = 0; k < 4; k++) BR.has(r.si[i * 4 + k]) ? b += r.sw[i * 4 + k] : t += r.sw[i * 4 + k]; cote[i] = b > t ? 1 : 0; if (bas(i) && b && t) { let m = 0, s = 0; for (let k = 0; k < 4; k++) { const e = i * 4 + k; r.sw[e] = BR.has(r.si[e]) === b > t ? Math.round(r.sw[e] * 255 / Math.max(b, t)) : 0; s += r.sw[e]; if (r.sw[e] > r.sw[i * 4 + m]) m = k; } r.sw[i * 4 + m] += 255 - s; } }
