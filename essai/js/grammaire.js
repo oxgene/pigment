@@ -1,4 +1,4 @@
-import { THREE, REG, V3, TAU, clamp, damp, merge, petale, M4 } from './core.js?v=aecede5c';
+import { THREE, REG, V3, TAU, clamp, damp, merge, petale, M4 } from './core.js?v=abee2305';
 const a = V3(), b = V3(), OR = 0xffb52e;
 export function impact(f) {
   if (f.mort || !f.teinte) return 9; if (f.imp !== undefined) return f.imp; const d = f.dh || 0, te = f.te, n = f.constructor.name, A = f.A && f.A[f.att];
@@ -33,7 +33,7 @@ export class Grammaire {
     const n = f.constructor.name; if (!CR[n]) return; if (!f.cM) { /* chez l’ami, cN peut arriver par le réseau avant la croûte */ f.cN = NP; f.cV = f.hp; f.cP = f.nCo || 0; f.cM = f.m(croute(n, NP), f.g, 0); f.cM.castShadow = false; return; }
     const q = f.cV - f.hp, p = (f.nCo || 0) - f.cP; f.cV = f.hp; f.cP = f.nCo || 0; if (q < 1.5 && !p || f.mort) return; const j = this.j, ou = f.nu > 0 || f.tre > 0; let k = f.cN;
     if (q >= 1.5) k = ou ? 0 : Math.max(0, Math.min(k - 1, Math.ceil(NP * f.hp / f.max))); else k = Math.min(k, Math.max(1, k - 1));
-    f.centre(a); if (ou && q >= 1.5) { j.fx.gerbe(a, f.cN ? [...TC[n], SO, 0xffffff] : [0xffffff, OR], f.cN ? 20 : 8, 12, { s: 1.7, h: 5, l: .8 }); j.fx.impact(a, OR, 1.7); j.fx.onde(f.pos.x, f.pos.y + .3, f.pos.z, 6, OR, .4); if (f.cN) { j.snd.brise(); j.gel(.07); j.kick(-4); } }
+    f.centre(a); if (f.mati) { if (k < f.cN) f.mati.m.eclats(a, b.set(0, .2, 0), 2 * (f.cN - k), 1.1); } else if (ou && q >= 1.5) { j.fx.gerbe(a, f.cN ? [...TC[n], SO, 0xffffff] : [0xffffff, OR], f.cN ? 20 : 8, 12, { s: 1.7, h: 5, l: .8 }); j.fx.impact(a, OR, 1.7); j.fx.onde(f.pos.x, f.pos.y + .3, f.pos.z, 6, OR, .4); if (f.cN) { j.snd.brise(); j.gel(.07); j.kick(-4); } }
     else { j.fx.gerbe(a, [...TC[n], SO], 6, 6, { s: 1.5, h: 4, l: .75 }); if (f.cN) j.snd.craque(.7); }
     if (k !== f.cN) { f.cN = k; f.cM.visible = k > 0; if (k) f.cM.geometry = croute(n, k); }
   }

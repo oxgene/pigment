@@ -1,8 +1,8 @@
-import { THREE, TAU, clamp, lerp, sst, seeded } from './core.js?v=aecede5c';
-import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=aecede5c';
-import { MASQUES as YEUX } from './objets.js?v=aecede5c';
-import { decolle } from './decolle.js?v=aecede5c';
-import { AILES, osAiles, ailes } from './plumes.js?v=aecede5c';
+import { THREE, TAU, clamp, lerp, sst } from './core.js?v=abee2305';
+import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=abee2305';
+import { MASQUES as YEUX } from './objets.js?v=abee2305';
+import { decolle } from './decolle.js?v=abee2305';
+import { AILES, osAiles, ailes } from './plumes.js?v=abee2305';
 export { AILES };
 export const OS = [...osAiles(OS0), ['fiole', OS0.findIndex(o => o[0] === 'mainG'), .235, .83, .03]], IX = Object.fromEntries(OS.map((o, i) => [o[0], i])), PO = Object.fromEntries(OS.map(o => [o[0], o.slice(2)]));
 const C = h => new THREE.Color(h);
@@ -58,24 +58,6 @@ function habits(t) {
   const NA = [PO.natte0, PO.natte1, PO.natte2]; t.tube((v, q) => q.set(0, lerp(1.8, 1.02, v), -.11 - .15 * Math.sin(Math.min(1, v * 1.4) * 1.5) + .02 * v), v => (.05 - .012 * v) * (1 + .2 * Math.abs(Math.sin(v * 19))) * (v > .97 ? .3 : 1), { c: [p.natte, p.natte2], os: 'natte0', nu: 6, nv: 12, gv: 6, ap: 1.2, poids: v => { if (v < .12) { S.a = IX.tete; S.b = IX.natte0; S.w = v / .12; } else if (v < .5) { S.a = IX.natte0; S.b = IX.natte1; S.w = sst(.2, .42, v); } else { S.a = IX.natte1; S.b = IX.natte2; S.w = sst(.45, .72, v); } } });
   t.petale([0, 1.05, -.24], [0, -1, -.06], [1, 0, 0], .2, .05, { c: [p.natte2, p.bord], os: 'natte2', nv: 4 });
   t.tube((v, q) => q.set(.235, .77 + .15 * v, .035), v => v < .62 ? .035 * Math.sin(.5 + v * 3.2) : .014, { c: [p.seve, p.bord], os: 'fiole', nu: 6, nv: 6, k: 2 });
-}
-const TRAITS = [ // [ligne, gauche, haut, largeur, hauteur, traits] ; dans chaque trait, x et y de 0 à 1
-  [0, -.16, .74, .20, .14, [[0, .9, .55, .75, 1.0, .05]]],
-  [0, .118, .15, .125, .70, [[.98, .16, .70, .02, .30, .06, .06, .34, .05, .68, .30, .96, .72, .99, 1.02, .82]]],
-  [0, .335, .10, .135, .78, [[.06, .02, .02, .50, .10, 1], [.92, -.04, .98, .48, .90, .97], [.04, .56, .96, .45]]],
-  [0, .545, .17, .115, .68, [[.10, .0, .04, .5, .12, 1], [.06, .03, 1.0, -.04], [.08, .50, .82, .47], [.10, .98, 1.08, .92]]],
-  [0, .735, .13, .14, .70, [[.0, .08, .98, .02, .52, .50, .02, .98, 1.04, .90]]],
-  [0, .922, .47, .07, .1, [[0, .5, 1, .3]]],
-  [1, .20, .12, .22, .74, [[.12, .0, .06, .5, .10, .97, 1.0, .90]]],
-  [1, .50, .16, .23, .70, [[.08, .02, .12, .5, .04, 1], [.06, .04, 1.0, .0], [.10, .52, .80, .46], [.05, .98, 1.04, 1.0]]],
-];
-let SUIE = null;
-export function suie() {
-  if (SUIE) return SUIE; const k = document.createElement('canvas'), W = 512, H = 256, r = seeded(17); k.width = W; k.height = H * 2; const c = k.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, W, H * 2); c.lineCap = c.lineJoin = 'round';
-  for (const [l, x, y, w, h, T] of TRAITS) for (const p of T) { const q = []; for (let i = 0; i < p.length; i += 2) q.push([(x + p[i] * w) * W, (l + y + p[i + 1] * h) * H]);
-    c.save(); c.beginPath(); c.rect(0, l * H, W, H); c.clip(); for (const [e, a, d] of [[58, .10, 5], [40, .88, 0], [32, .6, 3]]) { c.lineWidth = (l ? 1 : .78) * e * (.92 + r() * .16); c.strokeStyle = `rgba(255,255,255,${a})`; c.beginPath(); q.forEach(([u, v], i) => { u += (r() - .5) * d * 2; v += (r() - .5) * d * 2; if (!i) c.moveTo(u, v); else if (i < q.length - 1 && q.length > 4) { const n = q[i + 1]; c.quadraticCurveTo(u, v, (u + n[0]) / 2, (v + n[1]) / 2); } else c.lineTo(u, v); }); c.stroke(); } c.restore(); }
-  c.globalCompositeOperation = 'multiply'; for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(0,0,0,${.1 + r() * .25})`; c.fillRect(r() * W, r() * H * 2, 2 + r() * 14, 1 + r() * 3); }
-  SUIE = new THREE.CanvasTexture(k); SUIE.anisotropy = 8; return SUIE;
 }
 function masque(t, f) {
   const [c0, c1] = t.pal.masque || f.c, p = t.pal, lu = t.pal.masque ? p.lueur : f.lu || p.lueur, os = 'tete', po = C(c0), n = f.n, me = n === 'moqueur' || n === 'affame' ? .62 : n === 'fievreux' ? 1.1 : .8;

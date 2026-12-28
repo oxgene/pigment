@@ -1,4 +1,4 @@
-import { THREE, U, GLSL } from './core.js?v=aecede5c';
+import { THREE, U, GLSL } from './core.js?v=abee2305';
 const N = 14; let H = null;
 class Haleine {
   constructor(sc) {

@@ -1,4 +1,4 @@
-import { THREE, REG, V3, clamp, damp, merge } from './core.js?v=aecede5c';
+import { THREE, REG, V3, clamp, damp, merge } from './core.js?v=abee2305';
 const a = V3(), b = V3(), OR = 0xffc861;
 export function tire(f, x, v, k = {}) { const F = f.j.fx, n = F.proj.length; F.tir(x, v, { c: OR, q: f.cib, l: 5, ...k }); const p = F.proj[n]; if (p) { p.src = f; p.n = k.n || 0; p.d0 = k.d0 || 16; } return p; }
 export class Renvoi {

@@ -1,4 +1,4 @@
-import { THREE, TAU, clamp, lerp, sst, seeded } from './core.js?v=aecede5c';
+import { THREE, TAU, clamp, lerp, sst, seeded } from './core.js?v=abee2305';
 const D2R = Math.PI / 180;
 const S0 = [.05, 1.385, -.115], CO = [.30, 1.475, -.135], PG = [1.0, 1.70, -.135], BA = [.045, 1.24, -.115];
 const OSA = { aile0: ['torse', ...S0], aile1: ['aile0', ...CO], bout0: ['aile1', ...PG], bout1: ['bout0', 1.20, 1.735, -.135], bout2: ['bout0', 1.02, 1.69, -.135], aile2: ['aile1', .65, 1.60, -.135], aile3: ['torse', ...BA], bout3: ['aile3', .42, 1.10, -.125] };

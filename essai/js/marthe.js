@@ -1,10 +1,10 @@
-import { THREE, REG, U, V3, M4, TAU, clamp, lerp, sst, damp, rnd, merge, seeded } from './core.js?v=aecede5c';
-import { sol } from './world.js?v=aecede5c';
-import { vif } from './hero.js?v=aecede5c';
-import { MU } from './musique.js?v=aecede5c';
-import { rangs } from './rangs.js?v=aecede5c';
-import { geoTasse } from './tasses.js?v=aecede5c';
-import { marthe, prete, menton, foulard, PEINT } from './marthe-corps.js?v=aecede5c';
+import { THREE, REG, U, V3, M4, TAU, clamp, lerp, sst, damp, rnd, merge, seeded } from './core.js?v=abee2305';
+import { sol } from './world.js?v=abee2305';
+import { vif } from './hero.js?v=abee2305';
+import { MU } from './musique.js?v=abee2305';
+import { rangs } from './rangs.js?v=abee2305';
+import { geoTasse } from './tasses.js?v=abee2305';
+import { marthe, prete, menton, foulard, PEINT } from './marthe-corps.js?v=abee2305';
 const a = V3(), b = V3(), c = V3(), E = 15, BLEU = 0x2f9dff, VINGT = [0xff2f86, 0xff5fa4, 0xc01434, 0xffa416, 0xffb52e, 0xffd27a, 0xff6a2b, 0x19dcc9, 0x2ee0cf, 0x0f8f86, 0x3f63ff, 0x2450c8, 0x6a8cff, 0x7a3df0, 0xb07aff, 0x4fbf4a, 0xa6e05a, 0x8a3a1c, 0xffffff, 0x9fc0ff], CORDE = 0xb59a6a, PLOMB = 0xa9b2c8, PL2 = 0xdde4f4, BOIS = 0x8a5a34, FER = 0x3a3d4a;
 const T = { al: [2.2, 5.6], vis: 6.2, fo: 9.6, bl: 13, ta: 16.6, ep: 20.4, fin: 26.6 }, ATTENTE = 13;
 const u = (d, f, t) => clamp((t - d) / (f - d), 0, 1);
@@ -63,7 +63,7 @@ export class Marthe {
     const o = this.sc; if (!o) return false; const t = o.t, g = o.g ? t - o.g : 0; cin.d = o.g ? o.g + T.fin - (o.t0r || 0) : 1e9; const P = (x, y, z, X, Y, Z, f, ph = 0) => { this.point(x, z, a); a.y = Math.max(sol(a.x, a.z) + 1.2, o.y + y); this.point(X, Z, b); b.y = o.y + Y; const co = o.pas !== ph; o.pas = ph; if (co) { cam.position.copy(a); l.copy(b); } else { cam.position.lerp(a, 1 - Math.exp(-3 * dt)); o.l ? l.copy(o.l).lerp(b, 1 - Math.exp(-3 * dt)) : l.copy(b); } (o.l = o.l || V3()).copy(l); fov(f, dt); };
     if (!o.g) { if (t < 5.6) P(-20 + t * 1.6, 5, 62 - t * 2, 0, 20 - t * 1.6, 0, 56, 1); // le temple se fend, au ras de l'herbe
       else if (t < 8.8) { const k = u(5.6, 8.8, t); P(-7 + 2.5 * k, 11.6 + .6 * k, 21 - 2 * k, .2, 13.9, 3.4, 34, 2); } // son visage
-      else { const k = sst(8.8, 20, t); P(-15 - 2 * k, 2.6, 24 + 3 * k, -3.4, 5.6, 5, 50, 3); } } // sa main, Maud debout devant
+      else { const k = sst(8.8, 20, t); P(-15 - 2 * k, 2.6, 24 + 3 * k, -3.4, 5.6, 5, 50, 3); } } // sa main, l’héroïne debout devant
     else if (g < T.vis) P(-24 + g * 1.2, 9 + g * 3.2, 38 - g * .5, 0, 3, -2 + g, 54, 4); // la terre s'ouvre, elle s'allonge
     else if (g < T.fo) { const k = u(T.vis, T.fo, g); P(-7.5 - 1.5 * k, 11.5 - k, 19, -11.4, 2.6 + o.yT - o.y, 12, 36, 5); }
     else if (g < T.bl) { const p = this.paume(c); this.sc.pm = p; const q = this.loc(p); P(q.x + 2.4, p.y - o.y + 3.0, q.z + 8.6, q.x - .5, p.y - o.y + .5, q.z + .6, 42, 6); }

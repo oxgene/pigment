@@ -1,7 +1,7 @@
-import { THREE, V3, TAU, clamp, lerp, sst, damp } from './core.js?v=aecede5c';
-import { vif } from './hero.js?v=aecede5c';
-import { corps } from './glaise.js?v=aecede5c';
-import { ouvrage, grain } from './atelier.js?v=aecede5c';
+import { THREE, V3, TAU, clamp, lerp, sst, damp } from './core.js?v=abee2305';
+import { vif } from './hero.js?v=abee2305';
+import { corps } from './glaise.js?v=abee2305';
+import { ouvrage, grain } from './atelier.js?v=abee2305';
 const CHENE = 0xa87c50, CHENE2 = 0x855f43, BRULE = 0x503d3a, GRIS = 0xb8a48e, NEUF = 0xf0c27a, FONTE = 0x3d4557, FONTE2 = 0x66718c, CORDE = 0xdcc08c, LAITON = 0xb98a3c, MASQ = 0x33283f, S = [-1, 1];
 const FIL = 0, BOUT = 1, FER = 2, BRIN = 3, PEAU = 4, PLANCHE = 5, OR = 6, PLOMB = 7;
 const EP = [1.0, 2.95, .20], CO = [1.17, 1.66, .30], PO = [.60, .5, 1.02], HA = [.78, 1.45, -.55];
