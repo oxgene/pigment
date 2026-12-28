@@ -1,6 +1,6 @@
-import { THREE, U, GLSL, V3, TAU, clamp, lerp, damp, wrap, sst, peint } from './core.js?v=840d2432';
-import { sol, pente } from './world.js?v=840d2432';
-import { OS, IX, PALETTES, AILES, MASQUES, LAMES, TAILLE, forme, habille, deshabille } from './volante-formes.js?v=840d2432';
+import { THREE, U, GLSL, V3, TAU, clamp, lerp, damp, wrap, sst, peint } from './core.js?v=d8b60b34';
+import { sol, pente } from './world.js?v=d8b60b34';
+import { OS, IX, PALETTES, AILES, MASQUES, LAMES, TAILLE, forme, habille, deshabille } from './volante-formes.js?v=d8b60b34';
 export { PALETTES };
 const E_ = 1.17, UP = V3(0, 1, 0), C2 = ['G', 'D'], NB = Object.fromEntries(['avant', 'bras', 'cuisse', 'lame', 'main', 'pied', 'tibia'].map(n => [n, [n + 'G', n + 'D']])), CORPS = OS.map(o => o[0]).filter(n => !/^(jupe|pan|aile|bout|natte|fiole)/.test(n));
 const p1 = V3(), p2 = V3(), p3 = V3(), p4 = V3(), nn = V3(), ax = V3(), vl = V3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), eu = new THREE.Euler();

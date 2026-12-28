@@ -1,6 +1,6 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, sst, damp, dampA, wrap, merge, peint, seeded } from './core.js?v=840d2432';
-import { sol } from './world.js?v=840d2432';
-import { LISTE } from './lieux.js?v=840d2432';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, sst, damp, dampA, wrap, merge, peint, seeded } from './core.js?v=d8b60b34';
+import { sol } from './world.js?v=d8b60b34';
+import { LISTE } from './lieux.js?v=d8b60b34';
 const PAS = 12, RX = 11, RY = 8, BORD = 1.95, a = V3(), b = V3(), m4 = new THREE.Matrix4(), HAUT = V3(0, 1, 0);
 const LIGNE = [[326, 88], [250, 150], [120, 215], [10, 235], [-14, 237]], NB = [6, 5, 4, 4], TROU = [.6, 1.04, 1.36], ECART = [[0, 0, 0], [6, -2, .05], [-7, -9, -.2], [4, -13, .08]]; // de travers, plus bas, penché ; la première rupture est courte, la dernière la plus grande
 const ty = n => new THREE.Color().setRGB(n / 10, 0, 0, THREE.LinearSRGBColorSpace), CU = ty(1), DE = ty(2), BR = ty(3), OS = ty(4), PI = ty(5), BO = ty(6);

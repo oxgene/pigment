@@ -1,7 +1,7 @@
-import { CT, THREE, U, GLSL, V3, M4, TAU, clamp, lerp, sst, seeded, merge, petale, peint, rnd } from './core.js?v=840d2432';
-import { sol, LIEUX } from './world.js?v=840d2432';
-import { Macon, P, matVille, N, N2, BOIS, R, R2, IV, OR, FEU, PAP, BL, TUI } from './ville-macon.js?v=840d2432';
-import { VLIEUX, PORTES } from './ville-lieux.js?v=840d2432';
+import { CT, THREE, U, GLSL, V3, M4, TAU, clamp, lerp, sst, seeded, merge, petale, peint, rnd } from './core.js?v=d8b60b34';
+import { sol, LIEUX } from './world.js?v=d8b60b34';
+import { Macon, P, matVille, N, N2, BOIS, R, R2, IV, OR, FEU, PAP, BL, TUI } from './ville-macon.js?v=d8b60b34';
+import { VLIEUX, PORTES } from './ville-lieux.js?v=d8b60b34';
 const GR = 0x3a3238, GR2 = 0x2a242b;
 export class Ville {
   constructor(j) {

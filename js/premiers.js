@@ -1,4 +1,4 @@
-import { REG } from './core.js?v=840d2432';
+import { REG } from './core.js?v=d8b60b34';
 const $ = i => document.getElementById(i), dit = () => $('tE')._t, plonge = () => $('tac').classList.contains('td'); // le mot écrit sur le bouton, à cet instant
 const TX = {
   or: [() => dit() === 'Parade' || dit() === 'Esquive' ? 'Or : <b>sans bouger</b>, Parade juste avant le coup' /* une seule phrase, que le pouce bouge ou non */ : 'Or, tu peux parer : <b>pose-toi</b> d’abord', () => 'Or, tu peux parer : <b>Maj</b>, sans bouger, juste avant le coup'],

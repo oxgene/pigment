@@ -1,11 +1,11 @@
-import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=840d2432';
-import { vif } from './hero.js?v=840d2432';
-import { sol, LIEUX } from './world.js?v=840d2432';
-import { Nuee } from './essaim-nuee.js?v=840d2432';
-import { Noyau, Souvenir, houle } from './noyau-monde.js?v=840d2432';
-import './noyau-echos.js?v=840d2432';
-import { Blanc, Oriane } from './noyau-blanc.js?v=840d2432';
-import { Fin } from './noyau-fin.js?v=840d2432'; import { Lieux5 } from './noyau-lieux.js?v=840d2432';
+import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=d8b60b34';
+import { vif } from './hero.js?v=d8b60b34';
+import { sol, LIEUX } from './world.js?v=d8b60b34';
+import { Nuee } from './essaim-nuee.js?v=d8b60b34';
+import { Noyau, Souvenir, houle } from './noyau-monde.js?v=d8b60b34';
+import './noyau-echos.js?v=d8b60b34';
+import { Blanc, Oriane } from './noyau-blanc.js?v=d8b60b34';
+import { Fin } from './noyau-fin.js?v=d8b60b34'; import { Lieux5 } from './noyau-lieux.js?v=d8b60b34';
 const ECHOS = { echoD: 'L’Écho de la Danseuse', echoR: 'L’Écho du Rieur', echoT: 'L’Écho de la Traîne' };
 const a = V3(), c = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], NIDS = [[-86, 176, 7, 0], [96, 40, 7, 1], [-138, -48, 7, 2], [-36, -158, 8, 0], [36, -158, 8, 1]];
 const DER = [6, -106]; // le dernier repos, au bord de l'arène : on y revient après chaque chute, et le Blanc attend qu'on descende
@@ -46,13 +46,13 @@ export class Contree {
     if (N.veut === 1 && !this.fini && B.et === 'absente' && Math.hypot(h.pos.x - CX, h.pos.z - CZ) < 120) { this.une('coeur', 'Elle est dessous. Son fils mort, elle a demandé à l’oublier. J’ai signé.', 5); this.une('coeur2', 'Moi, j’étais le renard d’Émile. Toi, la moitié rouge de son cerf-volant.', 5); }
     j.boss.regard = undefined; const m = B.regard(); if (m) { this.rg = this.rg || V3(); this.rg.set(m.pos.x, m.pos.y + 2.5, m.pos.z); j.boss.regard = this.rg; } else if (this.si && this.si.t > 0) { this.rg = this.rg || V3(); this.rg.copy(this.si.p); this.rg.y += 4; j.boss.regard = this.rg; } this.dernier(dt);
     if (B.et === 'choix' && j.meneur && !j.foes.some(f => f.gene) && !this.fini) { const p = B.lieu || B.pos, f = new Oriane(j, p.x, p.z, B.camp); f.et = 'genou'; f.gene = true; f.te = 99; f.hp = 1; f.yaw = 0; j.foes.push(f); } if (B.et === 'choix') for (const f of j.foes) if (f instanceof Oriane) { f.gene = true; f.hp = Math.max(1, f.hp); }
-    if (this.fini && this.fin.k === 2 || this.fini && j.S.fin === 2) { }
+    if (this.fini && this.reste5 && !j.ecran && !j.cine && h.et !== 'mort') { this.reste5 = 0; this.fin.prepare(); this.fin.apres(); }
   }
   evt(n, x) {
     const j = this.j, B = this.boss, N = this.N; if (n === 'tue' && x && x.legs) { const [g, id] = x.legs; if (!j.prog.inv[g][id] && !j.prog.sols.some(o => o.id === id)) j.prog.donne(g, id, x.pos, 2); return; } if (n !== 'valeur') return; const { cle, v, vite } = x;
     if (cle === 'n.echo') { if (!vite) this.signal(v); } else if (cle === 'n.vague') N.annonce(vite); else if (cle === 'n.arene') { if (!vite) N.arene(); } else if (cle === 'n.houle') { this.sou.g.visible = false; if (this.sou.et !== 'la') this.sou.et = 'fini'; this.tO = 0; }
     else if (cle === 'n.blanc') { if (this.fini) return; B.et = 'combat'; B.st = Math.min(3, v); B.F = []; B.te = vite ? 1 : .2; j.repos = this.seuil(); N.sang(); if (!vite) { if (B.st > 1) { j.prog.butin(2, j.h.pos, 'Le Blanc'); j.prog.fio = Math.min(j.prog.stats.fio, j.prog.fio + 1); } B.scene(B.st); if (j.vu) j.vu.sauve(); } }
-    else if (cle === 'n.choix') B.choix(vite); else if (cle === 'n.tache') B.couche(v, vite); else if (cle === 'n.joint') { if (!vite) { B.mu = 0; j.snd.brise(); j.texte('Ensemble', 1.4); j.fx.onde(j.h.pos.x, j.h.pos.y + .4, j.h.pos.z, 16, 0xffb52e, .8); j.h.soigne(2); } } else if (cle === 'n.fin') { if (vite) { this.fini = true; this.fin.k = v; } else this.fin.joue(v); }
+    else if (cle === 'n.choix' || cle === 'n.tache') { if (this.fini) return; /* la fin est jouée : recharger ne ramène pas devant Oriane */ if (cle === 'n.choix') B.choix(vite); else B.couche(v, vite); } else if (cle === 'n.joint') { if (!vite) { B.mu = 0; j.snd.brise(); j.texte('Ensemble', 1.4); j.fx.onde(j.h.pos.x, j.h.pos.y + .4, j.h.pos.z, 16, 0xffb52e, .8); j.h.soigne(2); } } else if (cle === 'n.fin') { if (vite) { if (this.fini) return; this.fini = true; this.fin.k = v; this.fin.pose(v); if (!j.S.fini5) { j.S.fin = v; this.reste5 = 1; } } else this.fin.joue(v); }
   }
   voile(dt) {
     const j = this.j, V = j.h.vis, f = this.duel && !j.cine && j.foes.find(q => q instanceof Oriane && !q.mort); if (!V || !V.voile) return; if (!f) { if (this.vo) { this.vo = 0; V.voile(0); } return; }

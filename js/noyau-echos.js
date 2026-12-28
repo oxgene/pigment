@@ -1,10 +1,10 @@
-import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, rnd, sst, merge, petale } from './core.js?v=840d2432';
-import { sol } from './world.js?v=840d2432';
-import { TYPES } from './foes.js?v=840d2432';
-import { Plaine } from './gardiens.js?v=840d2432';
-import { bx, pt, visage } from './lieux.js?v=840d2432';
-import { tire } from './ville-parade.js?v=840d2432';
-import { phase, IV, NO, OR, RO, ROUGE } from './noyau-monde.js?v=840d2432';
+import { THREE, V3, M4, TAU, clamp, lerp, damp, dampA, rnd, sst, merge, petale } from './core.js?v=d8b60b34';
+import { sol } from './world.js?v=d8b60b34';
+import { TYPES } from './foes.js?v=d8b60b34';
+import { Plaine } from './gardiens.js?v=d8b60b34';
+import { bx, pt, visage } from './lieux.js?v=d8b60b34';
+import { tire } from './ville-parade.js?v=d8b60b34';
+import { phase, IV, NO, OR, RO, ROUGE } from './noyau-monde.js?v=d8b60b34';
 const a = V3(), b = V3(), G = {}; export const une = (k, f) => G[k] || (G[k] = f());
 const PA = 0xe9dde0, GR = 0xb9aab4, BL = 0xfffaf2;
 export const lathe = (P, n, c, m) => ({ g: new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), n), c, m });

@@ -1,6 +1,6 @@
-import { sol } from './world.js?v=840d2432';
-import { THREE, U, V3, M4, TAU, clamp, damp, petale, GLSL, COUL } from './essaim-outils.js?v=840d2432';
-import { wrap, rnd } from './core.js?v=840d2432';
+import { sol } from './world.js?v=d8b60b34';
+import { THREE, U, V3, M4, TAU, clamp, damp, petale, GLSL, COUL } from './essaim-outils.js?v=d8b60b34';
+import { wrap, rnd } from './core.js?v=d8b60b34';
 const N = 12, K = 6, TOUR = TAU * .8, MAXI = 3, a = V3(), b = V3(), c0 = V3();
 class Boucle {
   constructor(h) { this.h = h; this.p = h.pos.clone(); this.v = V3(); this.acc = 0; this.pts = []; this.c = V3(); this.r = 0; this.t = 0; this.fin = 9; }

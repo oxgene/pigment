@@ -1,10 +1,10 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=840d2432';
-import { sol, LIEUX, ART } from './world.js?v=840d2432';
-import { TYPES } from './foes.js?v=840d2432';
-import { Heros } from './hero.js?v=840d2432';
-import { LAMES } from './objets.js?v=840d2432';
-import { geoLame } from './progres.js?v=840d2432';
-import { Salle } from './salle.js?v=840d2432';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=d8b60b34';
+import { sol, LIEUX, ART } from './world.js?v=d8b60b34';
+import { TYPES } from './foes.js?v=d8b60b34';
+import { Heros } from './hero.js?v=d8b60b34';
+import { LAMES } from './objets.js?v=d8b60b34';
+import { geoLame } from './progres.js?v=d8b60b34';
+import { Salle } from './salle.js?v=d8b60b34';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
 const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos)$/;

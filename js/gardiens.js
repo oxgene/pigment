@@ -1,8 +1,8 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=840d2432';
-import { sol, ART } from './world.js?v=840d2432';
-import { Etre, TYPES } from './foes.js?v=840d2432';
-import { bx, pt, visage, planche } from './lieux.js?v=840d2432';
-import { SIGNE } from './signe-sol.js?v=840d2432';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, merge, petale } from './core.js?v=d8b60b34';
+import { sol, ART } from './world.js?v=d8b60b34';
+import { Etre, TYPES } from './foes.js?v=d8b60b34';
+import { bx, pt, visage, planche } from './lieux.js?v=d8b60b34';
+import { SIGNE } from './signe-sol.js?v=d8b60b34';
 const a = V3(), b = V3(), NO = 0x120f1c, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, ROUGE = 0xff1f4b;
 const G = {}, une = (k, f) => G[k] || (G[k] = f());
 

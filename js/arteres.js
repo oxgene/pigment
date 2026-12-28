@@ -1,10 +1,10 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=840d2432';
-import { sol, ART, LIEUX } from './world.js?v=840d2432';
-import { vif } from './hero.js?v=840d2432';
-import { Rieur } from './rieur.js?v=840d2432';
-import { Bras } from './arteres-lieux.js?v=840d2432';
-import { Pouls } from './arteres-pouls.js?v=840d2432';
-import { Trouvailles } from './arteres-trouvailles.js?v=840d2432';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, wrap, rnd, sst, peint, merge, petale } from './core.js?v=d8b60b34';
+import { sol, ART, LIEUX } from './world.js?v=d8b60b34';
+import { vif } from './hero.js?v=d8b60b34';
+import { Rieur } from './rieur.js?v=d8b60b34';
+import { Bras } from './arteres-lieux.js?v=d8b60b34';
+import { Pouls } from './arteres-pouls.js?v=d8b60b34';
+import { Trouvailles } from './arteres-trouvailles.js?v=d8b60b34';
 const a = V3(), b = V3(), c = V3(), d1 = V3(), m4 = new THREE.Matrix4(), NOIR = 0x0c0710, ROUGE = 0xff2a44;
 const cal0 = (j, p, r = 30) => j.foes.some(f => !f.mort && f.pos.distanceTo(p) < r);
 const PAL = [['pigment pur', 40, 'Le pigment pur'], ['or', 45, 'L’or'], ['argent', 54, 'L’argent']];
