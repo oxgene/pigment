@@ -1,11 +1,11 @@
-import { THREE, REG, V3 } from './core.js?v=aecede5c';
+import { THREE, REG, V3 } from './core.js?v=abee2305';
 const PART = .4, RET = .3, NF = 48, CR = 0xff2a3f, a = V3(), b = V3(), d0 = V3();
 const vS = 'uniform vec3 uD;\n#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 vN; varying vec3 vP; void main(){\n#include <skinbase_vertex>\n#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\ntransformed+=uD; vN=objectNormal; vP=transformed; gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.); }';
 const fS = 'uniform float uA; varying vec3 vN; varying vec3 vP; void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vP))); gl_FragColor=vec4(mix(vec3(.012,.004,.012),vec3(1.,.16,.20),smoothstep(.55,.95,f)),uA*.92);\n#include <colorspace_fragment>\n}';
 export class GesteDouble {
   constructor(j) {
     this.j = j; j.gesteD = this; this.a = 0; this.pret = 0; this.t = -1; this.tD = 0; this.n = 0; this.par = new Set(); this.x = V3(); const h = j.h, me = this, f0 = h.frappe, s0 = h.assene, p0 = j.prog.parfaite;
-    h.frappe = function () { const n = this.att, f = this.fau; f0.call(this); if (me.pret > 0 && (this.att > n || this.fau > f)) me.part(); };
+    h.frappe = function (...k) { const n = this.att, f = this.fau; f0.apply(this, k); if (me.pret > 0 && (this.att > n || this.fau > f)) me.part(); };
     h.assene = function (f, ...k) { const r = s0.call(this, f, ...k); if (me.t >= 0 && !me.echo && r === 'pare') me.par.add(f); return r; };
     j.prog.parfaite = function () { p0.call(this); me.arme(); };
   }

@@ -1,10 +1,10 @@
-import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, merge, seeded, damp, dampA } from './core.js?v=aecede5c';
-import { sol, LIEUX } from './world.js?v=aecede5c';
-import { LISTE, mesures } from './lieux.js?v=aecede5c';
-import { matL } from './secrets.js?v=aecede5c';
-import { vif } from './hero.js?v=aecede5c';
-import { MU } from './musique.js?v=aecede5c';
-import { homme, bat, tambour, tabouret, caisse } from './vaast-corps.js?v=aecede5c';
+import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, merge, seeded, damp, dampA } from './core.js?v=abee2305';
+import { sol, LIEUX } from './world.js?v=abee2305';
+import { LISTE, mesures } from './lieux.js?v=abee2305';
+import { matL } from './secrets.js?v=abee2305';
+import { vif } from './hero.js?v=abee2305';
+import { MU } from './musique.js?v=abee2305';
+import { homme, bat, tambour, tabouret, caisse } from './vaast-corps.js?v=abee2305';
 const V4 = () => new THREE.Vector4(), a = V3(), b = V3(), E = 1.45, PAS = 1.12; // sa taille, et son pas : le même que celui de Marthe
 const PAPIER = ['« Une seule fête, puis la Foulque rentre chez elle. »', '« D’ici là, son frère se tait. »'];
 export class Vaast {

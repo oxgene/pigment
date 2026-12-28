@@ -1,14 +1,14 @@
-import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=aecede5c';
-import { sol, LIEUX, ART } from './world.js?v=aecede5c';
-import { TYPES } from './foes.js?v=aecede5c';
-import { Heros } from './hero.js?v=aecede5c';
-import { LAMES } from './objets.js?v=aecede5c';
-import { geoLame } from './progres.js?v=aecede5c';
-import { Salle } from './salle.js?v=aecede5c';
+import { THREE, U, REG, CT, V3, TAU, clamp, lerp, damp, dampA, wrap, rnd, petale } from './core.js?v=abee2305';
+import { sol, LIEUX, ART } from './world.js?v=abee2305';
+import { TYPES } from './foes.js?v=abee2305';
+import { Heros } from './hero.js?v=abee2305';
+import { LAMES } from './objets.js?v=abee2305';
+import { geoLame } from './progres.js?v=abee2305';
+import { Salle } from './salle.js?v=abee2305';
 const a = V3(), b = V3(), c = V3(), r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10, non = () => {}, fini = v => typeof v === 'number' && isFinite(v);
 const CAD = 1 / 13, RETARD = .13, SILENCE = 2.5, PRES = 60, ETATS = ['sol', 'air', 'plane', 'pique', 'grimpe', 'mur', 'mort'], SET = ['blanc', 'combat', 'pret', 'libre'];
 export const MONDE = /^(lib|fait|fl|camps|vic|vic2|riv|rep|reg|a[2-5]|ess|essT|mar|col|nuee|jeu|nu\d|v\d|tr\d|lx\d|pb\d|ng|ngd|serm|souv|fin|fini5|pos|vag\d|mur|marthe|tas|vaast|vaastM|rin|couche|pou)$/;
-export const JOUEUR = /^(opt|prog|lvl|xp|tal|due|talP|dueP|rend|tps|morts|fins|renv|gesD|gra|grg|gri|plg|plP|plE|lec|rec|rol|rev|pei|souf|lameVue|avis|redi|cadeau5|vuP3)$/;
+export const JOUEUR = /^(opt|prog|lvl|xp|tal|due|talP|dueP|rend|tps|morts|fins|renv|gesD|gra|grg|gri|plg|plP|plE|lec|rec|rol|lou|rev|pei|souf|lameVue|avis|redi|cadeau5|vuP3)$/;
 const lis = (s, k) => { try { return JSON.parse(s.getItem(k)) || null; } catch (e) { return null; } }, ecris = (s, k, v) => { try { v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const BASE = new Set('pos vel yaw et te hp max eq nu tre blanc t dh av dy dd k kr ko fin mort r hy xp alt lourd nom leger teinte portee ty lache o camp type_'.split(' ')), simple = v => typeof v === 'number' ? isFinite(v) : typeof v === 'boolean' || typeof v === 'string' && v.length < 24;
 const autos = f => { const o = {}; for (const k in f) { if (BASE.has(k) || k.startsWith('cp') || k === 'cid') continue; const v = f[k]; if (simple(v)) o[k] = typeof v === 'number' ? r2(v) : v; else if (v && v.isVector3) o[k] = [r2(v.x), r2(v.y), r2(v.z)]; } return o; };
@@ -20,7 +20,7 @@ class Fantome {
   arme(id, r, p = 0) { const h = this.h, k = id + r + p; /* p : l'arme est renforcée (la demie de s[20]) */ if (this.ar === k || !LAMES[id]) return; this.ar = k; h.rangA = Math.min(3, r + p); h.arme = LAMES[id]; h.coup = h.arme.coups[0]; const g = geoLame(id, r); if (h.vis && h.vis.arme) h.vis.arme(id, g); if (h.lame && h.mat) { h.lame.clear(); h.lame.add(new THREE.Mesh(g, h.mat)); } }
 }
 
-const GES = ['lame', 'fauche', 'pique', 'corolle'];
+const GES = ['lame', 'fauche', 'pique', 'corolle', 'prise', 'grace'];
 export class Coop {
   constructor(j) {
     this.j = j; j.coop = this; this.T = 0; this.der = 0; this.tE = 0; this.tV = 0; this.L = null; this.qui = 0; this.commun = 0; this.recu = 0; this.file = []; this.n = Date.now() % 1e10 * 100; this.ack = 0; this.dec = null; this.ech = []; this.f = null; this.dist = 1e9; this.vu = -99; this.lie = false; this.veille = false; this.ami = null; this.idM = new Map(); this.morts = []; this.nid = 1; this.mes = {}; this.va = {}; this.cT = -9; this.cA = -9; this.gT = -9; this.dg = 1; this.appels = []; this.ens = { t: 0, p: 0 }; this.stat = { coups: 0, recus: 0, octets: 0, paquets: 0 };
@@ -102,7 +102,7 @@ export class Coop {
   }
   etatM() {
     const j = this.j, V = j.vu, w = { f: [], x: [], s: j.sources.map(s => [SET.indexOf(s.et), s.n, r2(s.jg || 0)]) }, T = this.T;
-    for (const f of j.foes) { if (f.mort || f.local) continue; this.donne(f); if (!f.cpK) continue; if (f.et !== f.cpF || f.te > f.cpG + .12) { f.cpY = (f.cpY || 0) + 1; f.cpF = f.et; f.cpH = T; } f.cpG = f.te; const C = f.constructor.champs, i = j.sources.indexOf(f.camp), k = i >= 0 ? i : V.CAMPS.indexOf(f.camp), l = [f.cid, f.cpK, i >= 0 ? i : k >= 0 ? 100 + k : -1, r2(f.pos.x), r2(f.pos.y), r2(f.pos.z), r1(f.vel.x), r1(f.vel.y), r1(f.vel.z), r2(wrap(f.yaw)), f.et, r2(f.te), f.cpY, r1(f.hp), r1(f.max), r2(f.eq || 0), r2(f.nu || 0), f.teinte ? 1 : 0, (f.cib && f.cib.de || f.cib) === this.h ? 0 : 1, r2(f.tre || 0)]; if (C) l.push(C.map(q => { const v = f[q]; return typeof v === 'number' ? r2(v) : v === undefined ? null : typeof v === 'boolean' || typeof v === 'string' ? v : v && v.isVector3 ? [r2(v.x), r2(v.y), r2(v.z)] : null; })); else if (T - f.cpH < .6 || (f.cpI = (f.cpI || 0) + 1) % 12 === 0) l.push(autos(f)); w.f.push(l); }
+    for (const f of j.foes) { if (f.mort || f.local) continue; this.donne(f); if (!f.cpK) continue; if (f.et !== f.cpF || f.te > f.cpG + .12) { f.cpY = (f.cpY || 0) + 1; f.cpF = f.et; f.cpH = T; } f.cpG = f.te; const C = f.constructor.champs, i = j.sources.indexOf(f.camp), k = i >= 0 ? i : V.CAMPS.indexOf(f.camp), l = [f.cid, f.cpK, i >= 0 ? i : k >= 0 ? 100 + k : -1, r2(f.pos.x), r2(f.pos.y), r2(f.pos.z), r1(f.vel.x), r1(f.vel.y), r1(f.vel.z), r2(wrap(f.yaw)), f.et, r2(f.te), f.cpY, r1(f.hp), r1(f.max), r2(f.eq || 0), r2(f.nu || 0), f.teinte ? 1 : 0, (f.cib && f.cib.de || f.cib) === this.h ? 0 : 1, r2(f.tre || 0)]; if (C) l.push(C.map(q => { const v = f[q]; return typeof v === 'number' ? r2(v) : v === undefined ? null : typeof v === 'boolean' || typeof v === 'string' ? v : v && v.isVector3 ? [r2(v.x), r2(v.y), r2(v.z)] : null; })); if (f.dit) l.push(f.dit()); if (C) ; else if (T - f.cpH < .6 || (f.cpI = (f.cpI || 0) + 1) % 12 === 0) l.push(autos(f)); w.f.push(l); }
     this.morts = this.morts.filter(m => T - m[1] < 2.5); w.x = this.morts.map(m => m[0]);
     w.b = this.boss().map(B => { const o = [B.et, r2(B.te || 0)]; o.push((B.sceaux || []).map(s => [s.max ? r1(s.hp) : s.actif ? 1 : 0, r2(s.ouv || 0), s.actif ? 1 : 0, r2(s.ouvT || 0)].concat(s.prend ? [r2(s.pris)] : []))); o.push((B.partage || []).map(k => this.lisV(B[k]))); return o; });
     const S = {}; for (const k in j.suivis) { const v = j.suivis[k][0](); S[k] = typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; } w.v = S; if (j.repos) w.r = j.repos.map(r1); return w;
@@ -176,7 +176,7 @@ export class Coop {
   }
   laisseF(f, s, age, k) {
     const C = f.constructor.champs, m = Math.min(age, .25); f.cib = s[18] ? this.h : this.f.h; c.set(s[3] + s[6] * m, s[4] + (f.pose === false ? 0 : 0), s[5] + s[8] * m); f.cpE = f.cpE || V3(); f.cpE.subVectors(c, f.pos); if (f.cpE.lengthSq() > 36) { f.pos.copy(c); f.cpE.set(0, 0, 0); } if (Math.abs(wrap(s[9] - f.yaw)) > .5) f.yaw += wrap(s[9] - f.yaw) * .4;
-    if (f.cpN && k < f.cpN && this.T - f.cpT < 1.2) return; f.cpN = 0; f.max = s[14]; f.hp = Math.max(.01, s[13]); f.eq = s[15]; f.nu = Math.max(0, s[16] - age); f.tre = Math.max(f.tre > 0 && s[19] <= 0 ? 0 : f.tre || 0, s[19] - age); const e = String(s[10]), te = s[11] - age;
+    if (f.cpN && k < f.cpN && this.T - f.cpT < 1.2) return; f.cpN = 0; if (f.recoit) f.recoit(s[21]); f.max = s[14]; f.hp = Math.max(.01, s[13]); f.eq = s[15]; f.nu = Math.max(0, s[16] - age); f.tre = Math.max(f.tre > 0 && s[19] <= 0 ? 0 : f.tre || 0, s[19] - age); const e = String(s[10]), te = s[11] - age;
     if (s[12] !== f.cpX) { const der = f.cpX; f.cpX = s[12]; if (f.et !== e && der !== -1 && f.et !== 'va' && f.te < .35 && f.te > -.2) { f.te = 0; f.maj(.001); } if (C && Array.isArray(s[20])) C.forEach((q, i) => pose1(f, q, s[20][i])); else if (!C && s[20] && typeof s[20] === 'object') for (const q of Object.keys(s[20])) pose1(f, q, s[20][q]); f.teinte = s[17]; if (f.et !== e) { f.et = e; f.te = te; f.vel.set(s[6], s[7], s[8]); } else if (Math.abs(f.te - te) > .1) f.te = te; f.cpL = 0; }
     else if (f.et !== e) { if (!f.cpL) f.cpL = this.T; else if (this.T - f.cpL > .7) { f.et = e; f.te = Math.max(te, .05); f.cpL = 0; } } else { f.cpL = 0; if (e !== 'va' && Math.abs(f.te - te) > .15) f.te = te; }
     if (e === 'va' && f.et === 'va') { f.vel.x = s[6]; f.vel.z = s[8]; if (s[7] > 3) f.vel.y = s[7]; }

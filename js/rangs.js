@@ -1,7 +1,7 @@
-import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=aecede5c';
-import { sol } from './world.js?v=aecede5c';
-import { CORPS } from './terre.js?v=aecede5c';
-import { vif } from './hero.js?v=aecede5c';
+import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=abee2305';
+import { sol } from './world.js?v=abee2305';
+import { CORPS } from './terre.js?v=abee2305';
+import { vif } from './hero.js?v=abee2305';
 const a = V3(), PL = 0x6c7284, PL2 = 0x9298aa, PL3 = 0x474c5c;
 export function rangs(nr = 44, na = 120) {
   const P = [], I = []; for (let k = 0; k <= nr; k++) for (let i = 0; i <= na; i++) { P.push(i / na, k / nr, 0); if (i < na && k < nr) { const o = k * (na + 1) + i; I.push(o, o + 1, o + na + 2, o, o + na + 2, o + na + 1); } }

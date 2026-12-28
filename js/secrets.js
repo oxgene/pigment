@@ -1,12 +1,12 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=aecede5c';
-import { Ecrits } from './ecrits.js?v=aecede5c';
-import { tombe } from './drap.js?v=aecede5c';
-import { Vivants } from './vivants.js?v=aecede5c';
-import { Bassin } from './bassin.js?v=aecede5c';
-import { sol, ART, LIEUX } from './world.js?v=aecede5c';
-import { TYPES } from './foes.js?v=aecede5c';
-import { loin } from './ruines1.js?v=aecede5c'; import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=aecede5c';
-import './gardiens.js?v=aecede5c';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, peint, merge, petale } from './core.js?v=abee2305';
+import { Ecrits } from './ecrits.js?v=abee2305';
+import { tombe } from './drap.js?v=abee2305';
+import { Vivants } from './vivants.js?v=abee2305';
+import { Bassin } from './bassin.js?v=abee2305';
+import { sol, ART, LIEUX } from './world.js?v=abee2305';
+import { TYPES } from './foes.js?v=abee2305';
+import { loin } from './ruines1.js?v=abee2305'; import { LISTE, GENRES, INCONNUE, decor, mesures, geoCoffre, geoMur, geoRoue, geoPiques } from './lieux.js?v=abee2305';
+import './gardiens.js?v=abee2305';
 const a = V3(), b = V3(), OR = 0xffb52e, ROUGE = 0xff1f4b;
 const mP = new THREE.Matrix4(), qP = new THREE.Quaternion(), eP = new THREE.Euler(), vP = V3(), sP = V3(), mP4 = (x, y, z, rx, ry, rz, s) => mP.compose(vP.set(x, y, z), qP.setFromEuler(eP.set(rx, ry, rz)), sP.set(s, s, s)); // la même matrice resservie : setMatrixAt en fait une copie
 export const matL = () => peint(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { brut: 1, voir: .85, rim: '.10,.12,.22', frag: 'float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)), sa=(mx-mn)/max(mx,.02)*smoothstep(.10,.35,mx); vec3 pa=mix(vec3(.20,.19,.25),vec3(.90,.87,.81),smoothstep(.03,.4,mx)); diffuseColor.rgb=mix(pa,diffuseColor.rgb,max(M,smoothstep(.45,.7,sa))); diffuseColor.rgb*=.86+.28*fb(vWp.xz*.6+vWp.y*.9);' });
