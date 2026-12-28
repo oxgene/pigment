@@ -1,5 +1,5 @@
-import { REG, U, clamp, damp } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
+import { REG, U, clamp, damp } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
 const MAX = 20, PRES = 4, VU = [45, 70];
 const N3 = ['Aucune source ne coule ici.', 'Une source coule.', 'Deux sources coulent.', 'Trois sources coulent.'], RG = ['La première est', 'La deuxième est', 'La troisième est'];
 const P3 = ['Aucun pistil n’est ouvert.', 'Un pistil est ouvert.', 'Deux pistils sont ouverts.', 'Trois pistils sont ouverts.'], RP = ['Le premier est', 'Le deuxième est', 'Le troisième est'];

@@ -1,8 +1,8 @@
-import { THREE, REG, V3, M4, TAU, clamp, sst, merge } from './core.js?v=abee2305';
-import { sol, LIEUX } from './world.js?v=abee2305';
-import { LISTE } from './lieux.js?v=abee2305';
-import { vif } from './hero.js?v=abee2305';
-import { OS } from './volante-formes.js?v=abee2305';
+import { THREE, REG, V3, M4, TAU, clamp, sst, merge } from './core.js?v=d24e7203';
+import { sol, LIEUX } from './world.js?v=d24e7203';
+import { LISTE } from './lieux.js?v=d24e7203';
+import { vif } from './hero.js?v=d24e7203';
+import { OS } from './volante-formes.js?v=d24e7203';
 const mI = new THREE.Matrix4(), PIED = { stele: 2.3, tour: 5.2, raccourci: 3.4 }; // les tasses qu'on a posées devant ce qui se lit et ce qui s'ouvre
 const a = V3(), BLEU = 0x2f9dff, FORCE = .04, IDS = { heron: 'Le Héron', faucheur: 'Le Faucheur', neko: 'NEKO', vaast: 'L’Ermite' }, TITRE = { 'Le Héron de Paille': 'heron', 'Le Faucheur aux Masques': 'faucheur', 'NEKO, le Totem': 'neko' };
 let GEP = null; const geoPendue = () => GEP || (GEP = merge([{ g: new THREE.LatheGeometry([[.001, .02], [.17, .02], [.17, 0], [.2, 0], [.19, .05], [.30, .2], [.345, .42], [.325, .42], [.28, .2], [.001, .08]].map(p => new THREE.Vector2(...p)), 14), c: 0xfff4de }, { g: new THREE.TorusGeometry(.340, .028, 5, 16), m: M4(0, .41, 0, Math.PI / 2), c: 0xe3263f }, { g: new THREE.TorusGeometry(.12, .030, 5, 12), m: M4(.41, .25, 0, 0, 0, 0), c: 0xfff4de }, { g: new THREE.CylinderGeometry(.018, .018, .34, 4), m: M4(.68, .25, .03, 0, 0, Math.PI / 2 - .1), c: 0xffb52e }]));
@@ -15,7 +15,7 @@ export class Tasses {
   pose(id, x, z) { if (!this.P[id]) this.P[id] = [x, z]; }
   lieu(id) { if (this.P[id]) return this.P[id]; if (id === 'neko') return this.P.neko = [LIEUX.s3[0] + 9, LIEUX.s3[1] + 7]; if (id === 'vaast') return null; const d = LISTE.find(q => q.id === id); return d && (this.P[id] = [d.x + Math.sin(d.cap) * 5, d.z + Math.cos(d.cap) * 5]); }
   la(id) { const j = this.j, v = j.val; if (v['tas.' + id]) return false; if (id === 'neko') return j.sources[2].et === 'libre'; if (id === 'vaast') return v.vaast >= 2 && !!this.P.vaast; return v['l.' + id] >= 3; }
-  ceinture() { const o = OS.find(q => q[0] === 'bassin'); for (const q of this.j.joueurs()) { const V = q.vis; if (!V || !V.b || !V.b.bassin || V.tas) continue; const m = V.tas = new THREE.Mesh(geoPendue(), this.mP || (this.mP = vif({ emissive: 0x6b6150 }, {}))); m.scale.setScalar(.32); m.position.set(-.10, .82 - o[3], -.32 - o[4]); m.rotation.set(0, 0, 1.75); V.b.bassin.add(m); } }
+  ceinture() { const o = OS.find(q => q[0] === 'bassin'); for (const q of this.j.joueurs()) { const V = q.vis; if (!V || !V.b || !V.b.bassin || V.tas) continue; const m = V.tas = new THREE.Mesh(geoPendue(), this.mP || (this.mP = vif({ emissive: 0x6b6150 }, {}))); m.scale.setScalar(.19); m.position.set(.226, .885 - o[3], -.055 - o[4]); m.rotation.set(0, 0, 2.12); /* sur la hanche gauche, au bout de la cordelette : jamais devant la cape */ V.b.bassin.add(m); } }
   seme() { const L = this.S = LISTE.filter(d => PIED[d.type]).map(d => { const r = PIED[d.type], x = d.x + Math.sin(d.cap || 0) * r + Math.cos(d.cap || 0) * .9, z = d.z + Math.cos(d.cap || 0) * r - Math.sin(d.cap || 0) * .9; return { id: d.id, x, z }; }); if (!L.length) return; const m = this.mS = new THREE.InstancedMesh(geoTasse(), this.mC || (this.mC = vif({}, {})), L.length); m.frustumCulled = false; this.j.scene.add(m); this.range(); }
   range() { const m = this.mS, h = this.j.h.pos; if (!m) return; let n = 0; for (const o of this.S) { if ((this.j.val['l.' + o.id] || 0) >= 3 || Math.hypot(o.x - h.x, o.z - h.z) > 120) continue; m.setMatrixAt(n++, mI.makeScale(.8, .8, .8).setPosition(o.x, sol(o.x, o.z), o.z)); } m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
   evt(n, x) {

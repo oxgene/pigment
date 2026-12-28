@@ -1,6 +1,6 @@
-import { THREE, V3, M4, TAU, lerp, merge } from './core.js?v=abee2305';
-import { parGlaise, parAllege, joins, corps } from './glaise.js?v=abee2305';
-import { ouvrage, grain } from './atelier.js?v=abee2305';
+import { THREE, V3, M4, TAU, lerp, merge } from './core.js?v=d24e7203';
+import { parGlaise, parAllege, joins, corps } from './glaise.js?v=d24e7203';
+import { ouvrage, grain } from './atelier.js?v=d24e7203';
 const S = [-1, 1], v = p => V3(...p), l3 = (p, q, k) => p.map((x, i) => lerp(x, q[i], k)), pl = (p, x, y, z) => [p[0] + x, p[1] + y, p[2] + z];
 const NOMS = [['bassin', -1], ['dos', 0], ['tete', 1], ['brasD', 1], ['avantD', 3], ['brasG', 1], ['avantG', 5], ['cuisseD', 0], ['tibiaD', 7], ['cuisseG', 0], ['tibiaG', 9]];
 function* peau(J, V, h = .0235, n = 9000) {

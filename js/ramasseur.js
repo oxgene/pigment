@@ -1,14 +1,11 @@
-import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, sst, merge, seeded } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { Volante } from './volante.js?v=abee2305';
-import { IX, PO } from './volante-formes.js?v=abee2305';
-import { FIN, GROS } from './heroine-corps.js?v=abee2305';
-import { assis, debouts } from './vivants-corps.js?v=abee2305';
-import { gaine } from './ecrits.js?v=abee2305';
-import { souffle } from './haleine.js?v=abee2305';
-import { allege } from './glaise.js?v=abee2305';
+import { THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, sst, merge, seeded } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { Volante } from './volante.js?v=d24e7203';
+import { assis, debouts } from './vivants-corps.js?v=d24e7203';
+import { gaine } from './ecrits.js?v=d24e7203';
+import { souffle } from './haleine.js?v=d24e7203';
 const a = V3(), b = V3(), c = V3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), UP = V3(0, 1, 0), EC = 1.42, EV = 1.0, BOIS = 0x5a3a26, BOIS2 = 0x7a5236, FER = 0x23202c;
-const CENDRE = { nuit: 0x4a4856, tunique: 0x6e6c80, robe: 0x5c5a70, robe2: 0xa3a1b4, bord: 0xcfc9c4, ivoire: 0xd8d2ca, or: 0x8a7a58, natte: 0x3a3844, natte2: 0x77848c, lueur: 0x55586a, seve: 0x55606a, ailes: [[0x7a4a5e, 0xb5a4ae], [0x4a7270, 0x9fb2b2], [0x4a5684, 0x9aa3c0], [0x9c9cac, 0xdad8de]], masque: [0xd8d2ca, 0x8a8694] };
+const CENDRE = { nuit: 0x4a4856, tunique: 0x6e6c80, robe: 0x5c5a70, robe2: 0xa3a1b4, bord: 0xcfc9c4, ivoire: 0xd8d2ca, or: 0x8a7a58, natte: 0x3a3844, natte2: 0x77848c, lueur: 0x55586a, habit: { robe: 0x5c5a70, capeline: 0xa3a1b4, noir: 0x24232c, revers: 0x34333f, cape: 0x7c7a8c, lanieres: 0x3a3a52, plomb: 0x8d95a0, visiere: 0x737a86, or: 0x8a7a58, bronze: 0x6e6048, peau: 0xb8aeb0, tache: 0x4a5684, botte: 0x2c2a34, jambe: 0x34323e }, seve: 0x55606a, ailes: [[0x7a4a5e, 0xb5a4ae], [0x4a7270, 0x9fb2b2], [0x4a5684, 0x9aa3c0], [0x9c9cac, 0xdad8de]], masque: [0xd8d2ca, 0x8a8694] };
 let CH = null, BR = null, GA = null;
 const bx = (x, y, z, w, h, d, k, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c: k }), tr = (p, r, k, nu = 6, nv = 8) => ({ g: gaine(p.map(q => V3(...q)), typeof r === 'function' ? r : () => r, nu, nv), c: k });
 function chaise() {
@@ -27,19 +24,9 @@ function braises() { if (BR) return BR; const l = [], r = seeded(5); for (let i 
 function gaffe() { return GA || (GA = merge([tr([[0, -.62, 0], [.006, .3, .004], [-.004, 1.2, 0], [0, 1.92, 0]], (v, u) => .021 - .004 * v + .0015 * Math.sin(v * 60), 0x8a6238, 7, 16), tr([[0, 1.88, 0], [0, 2.02, 0], [0, 2.22, .01]], (v, u) => .030 * (1 - v * .85), 0x9aa0b4, 7, 6), tr([[0, 1.94, 0], [.0, 2.02, .10], [.0, 1.95, .21], [.0, 1.80, .235], [.0, 1.71, .17]], (v, u) => .024 * (1 - v * .8), 0x9aa0b4, 7, 12), { g: new THREE.TorusGeometry(.027, .008, 6, 14), m: M4(0, 1.86, 0, Math.PI / 2), c: 0xd8a04a }])); }
 const chaleur = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.25, .24, 2.5, 18, 8, true).translate(0, 1.05, 0), new THREE.ShaderMaterial({ uniforms: { ...U, uA: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v; varying vec3 n, e; void main(){ v=uv; n=normalize(normalMatrix*normal); vec4 q=modelViewMatrix*vec4(position,1.); e=normalize(-q.xyz); gl_Position=projectionMatrix*q; }', fragmentShader: GLSL + 'varying vec2 v; varying vec3 n, e; uniform float uA; void main(){ float k=fb(vec2(v.x*7.,v.y*2.6-uT*1.5)), a=smoothstep(.42,.75,k)*pow(abs(dot(n,e)),1.5)*pow(1.-v.y,1.6)*smoothstep(0.,.06,v.y)*.55*uA; gl_FragColor=vec4(mix(vec3(1.,.30,.05),vec3(1.,.72,.30),k)*a,a);\n#include <colorspace_fragment>\n}' })); m.renderOrder = 6; return m; };
 
-const CHAIR = {}; for (const c of ['G', 'D']) for (const [n, p, q, k, m] of [['bras', 'bras', 'avant', .44, .34], ['avant', 'avant', 'main', .36, .26], ['cuisse', 'cuisse', 'tibia', .28, .32], ['tibia', 'tibia', 'pied', .38, .30]]) CHAIR[IX[n + c]] = [PO[p + c], PO[q + c], k, m];
-function muscle(g) {
-  const P = g.attributes.position, S = g.attributes.skinIndex, W = g.attributes.skinWeight; for (let i = 0; i < P.count; i++) { let b = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, b)) b = k; const c = CHAIR[S.getComponent(i, b)]; if (!c) continue; const [A, B, k, m] = c, dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], x = P.getX(i) - A[0], y = P.getY(i) - A[1], z = P.getZ(i) - A[2], t = (x * dx + y * dy + z * dz) / (dx * dx + dy * dy + dz * dz); if (t <= 0 || t >= 1) continue; const f = 1 + k * Math.sin(Math.PI * Math.pow(t, Math.log(.5) / Math.log(m))) ** 1.4; P.setXYZ(i, A[0] + dx * t + (x - dx * t) * f, A[1] + dy * t + (y - dy * t) * f, A[2] + dz * t + (z - dz * t) * f); }
-  return g;
-}
-const LEG = new Map(), leger = v => [v.m, v.k].forEach(o => {
-  if (!o.geometry.index) return; const g = o.geometry; if (g.index.count < 7500) return;
-  if (!LEG.has(g)) { const fin = !!g.attributes.color, nb = (fin ? FIN : GROS)[1], I = Array.from(g.index.array), s = g.clone(), D = 'position,normal,color,aT,skinIndex,skinWeight'.split(',').filter(n => g.attributes[n]); s.setIndex(I.slice(0, nb)); const p = allege(s, fin ? 1550 : 650), r = new THREE.BufferGeometry(), J = [], X = {}; for (const n of D) X[n] = []; for (const [q, L] of [[p, p.index.array], [g, I.slice(nb)]]) { const M = new Map(); for (const i of L) { let k = M.get(i); if (k === undefined) { M.set(i, k = X.position.length / 3); for (const n of D) { const a = q.attributes[n]; for (let e = 0; e < a.itemSize; e++) X[n].push(a.array[i * a.itemSize + e]); } } J.push(k); } } for (const n of D) { const a = g.attributes[n]; r.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(X[n]), a.itemSize, a.normalized)); } r.setIndex(J); LEG.set(g, muscle(r)); }
-  o.geometry = LEG.get(g);
-});
 class Morte {
   constructor(j, sc, s) {
-    this.s = s; this.e = { pos: V3(), vel: V3(), yaw: 0, et: 'air', hp: 1, max: 1, ailes: 'duvet', masque: 'nue', arme: 'petale', rangA: 0 }; const v = this.v = new Volante(j, this.e, { palette: CENDRE, scene: sc, leger: true }); leger(v); v.si.m.visible = false; v.b.lameD.scale.setScalar(.001); v.b.fiole.scale.setScalar(.001); v.co.position.y = 1; v.co.scale.setScalar(1); v.g.scale.setScalar(EC * EV);
+    this.s = s; this.e = { pos: V3(), vel: V3(), yaw: 0, et: 'air', hp: 1, max: 1, ailes: 'duvet', masque: 'nue', arme: 'petale', rangA: 0 }; const v = this.v = new Volante(j, this.e, { palette: CENDRE, scene: sc, leger: true }); v.si.m.visible = false; v.b.lameD.scale.setScalar(.001); v.b.fiole.scale.setScalar(.001); v.co.position.y = 1; v.co.scale.setScalar(1); v.g.scale.setScalar(EC * EV);
     this.ph = s > 0 ? 0 : 1.9; this.k = 0; this.og = {};
   }
   r(n, x = 0, y = 0, z = 0) { this.v.b[n].rotation.set(x, y, z); }
@@ -56,13 +43,13 @@ class Morte {
       this.r('brasG', lerp(.30, 1.05, av) + .20 * rel, 0, .34 + .12 * mou); this.r('avantG', -.34 - .20 * rel); this.r('mainG', .55, 0, 0); this.r('brasD', lerp(-.10, 1.20, av) - .05 * rel, 0, lerp(-.80, -.14, av) + .03 * mou); this.r('avantD', -.06 + .04 * rel); this.r('mainD', .10, 0, 0);
       this.r('cuisseG', lerp(.34, .30, av) + .14 * rel, 0, .06); this.r('tibiaG', .82 + .16 * rel); this.r('cuisseD', lerp(-.12, .22, av) - .10 * rel, 0, .04); this.r('tibiaD', .60 - .14 * rel); this.r('piedG', .95); this.r('piedD', .70);
     }
-    for (let i = 0; i < 8; i++) { this.jupe(i, .10 + .09 * S(f * .5 + i) + .06 * av); this.r('pan' + i, .12 * S(f * .5 + i - .8), 0, 0); } this.r('natte0', .35 + .5 * av); this.r('natte1', .15 * rel); this.r('natte2', .2 * rel);
+    for (let i = 0; i < 8; i++) { this.jupe(i, .10 + .09 * S(f * .5 + i) + .06 * av); this.r('pan' + i, .12 * S(f * .5 + i - .8), 0, 0); } this.r('cape0', .12 + .3 * av); this.r('cape1', .1 + .15 * rel + .2 * av); this.r('cape2', .2 * rel);
     const g = this.v.g; g.rotation.set(lerp(this.s < 0 ? .74 : -.02, 1.12, av) + .05 * rel, this.s < 0 ? .12 * (1 - av) : 0, lerp(this.s < 0 ? .10 : -.30, -this.s * .06, av)); this.pas = bat;
   }
   gisante(m, k = 1) {
     const L = (x, y) => lerp(x, y, m); for (const [c, s] of [['G', 1], ['D', -1]]) { for (let i = 0; i < 4; i++) { this.r('aile' + c + i, .0, -s * L(.17, .10) * k, s * L([.62, .16, -.40, -.88][i], [-.42, -.72, -1.02, -1.24][i] * (s === this.s ? 1 : this.s < 0 ? .35 : .62)) * k); this.r('bout' + c + i, 0, 0, s * L(-.10 + .06 * i, -.14)); } this.r('bras' + c, L(s > 0 ? -.12 : .06, .04), 0, s * L(s > 0 ? 1.05 : .55, s === this.s ? .20 : .34) * k); this.r('avant' + c, L(s > 0 ? -.55 : -.25, s === this.s ? -.10 : -.28), 0, 0); this.r('main' + c, 0, L(0, s * -1.2), 0); this.r('cuisse' + c, L(s > 0 ? -.22 : -.02, 0), 0, s * L(.10, .01)); this.r('tibia' + c, L(s > 0 ? .50 : .10, 0)); this.r('pied' + c, .8); }
     const g = L(1, .68) * k, J = this.s < 0 ? { G: [.72, 1.3, 1.4], D: [-.10, -.2, .12] } : { G: [-.34, -1.15, 1.2], D: [-.66, -1.25, 1.0] }; for (const c of ['G', 'D']) { const [ab, ex, ge] = J[c]; this.v.b['cuisse' + c].quaternion.setFromAxisAngle(a.set(0, 0, 1), ab * g).multiply(q1.setFromAxisAngle(b.set(0, 1, 0), ex * g)); this.r('tibia' + c, ge * g); }
-    this.r('bassin', 0, L(.12, 0)); { const y = (this.s < 0 ? .34 : -.52) * g, z = (this.s < 0 ? .12 : -.10) * g; this.r('bassin', 0, y, z); this.r('dos', 0, -y * .5, -z * 1.3); this.r('torse', L(-.06, 0), -y * .5, -z * .6); } this.r('cou', L(-.06, .06)); this.r('tete', L(-.05, .06), L(.75, .5) * this.s, 0); for (let i = 0; i < 8; i++) { this.jupe(i, .04 + .42 * Math.abs(Math.sin((i + .5) / 8 * TAU))); this.r('pan' + i); } this.r('natte0', -.2, 0, .5 * this.s * (1 - m)); this.r('natte1', 0, 0, .3 * this.s); this.r('natte2', 0, 0, .3 * this.s);
+    this.r('bassin', 0, L(.12, 0)); { const y = (this.s < 0 ? .34 : -.52) * g, z = (this.s < 0 ? .12 : -.10) * g; this.r('bassin', 0, y, z); this.r('dos', 0, -y * .5, -z * 1.3); this.r('torse', L(-.06, 0), -y * .5, -z * .6); } this.r('cou', L(-.06, .06)); this.r('tete', L(-.05, .06), L(.75, .5) * this.s, 0); for (let i = 0; i < 8; i++) { this.jupe(i, .04 + .42 * Math.abs(Math.sin((i + .5) / 8 * TAU))); this.r('pan' + i); } this.r('cape0'); this.r('cape1', 0, 0, .08 * this.s); this.r('cape2', 0, 0, .1 * this.s);
   }
   ote() { this.v.ote(); }
 }

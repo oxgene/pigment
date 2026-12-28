@@ -1,6 +1,6 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { DANGER } from './objets.js?v=abee2305';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { DANGER } from './objets.js?v=d24e7203';
 const a = V3(), BLANCS = [0xffffff, 0xdfe6ff], VIFS = [0xff2f86, 0x19dcc9, 0xffa416];
 export const REGLE = { souffle: .7, /* l'esquive et l'élan reviennent d'autant plus vite */ arme: 1.13, /* seul : il ne se cumule pas avec le suivant */ faible: 1.08, /* l'ennemi est sur ta couleur, pas toi */ get abri() { return DANGER.abri[REG]; }, coups: 8, soin: .5 };
 const PORTE = REG === 3 ? 15 : 4.5, POSE = REG === 3 ? 15 : 7;
@@ -14,7 +14,7 @@ export class Peinture {
   fort() { return this.sur && this.tC > 0; }
   trait(h, r, a0, a1, t, d) { this.iT = ((this.iT || 0) + 1) % 3; this.j.fx.arc(h.g, r * 1.28, a0, a1, t + .06, VIFS[this.iT], 1.05, d * 1.25); }
   eclat(f) { const j = this.j; if (!f.centre) return; f.centre(a); j.fx.gerbe(a, VIFS, 20, 14, { s: 2.4, l: .6 }); j.fx.onde(a.x, a.y - .4, a.z, 3.6 + (f.r || 1), VIFS[this.iT || 0], .3); if (!(j.tps < this.tE0)) { this.tE0 = j.tps + .06; j.snd.teinte && j.snd.teinte(j.serie ? j.serie() : 0); } }
-  retenu() { const h = this.j.h; this.j.fx.gerbe(a.copy(h.pos).setY(h.pos.y + 1), VIFS, 20, 9, { s: 1.6 }); this.j.fx.onde(h.pos.x, h.pos.y + .4, h.pos.z, 4, VIFS[1], .4); }
+  retenu() { const h = this.j.h; if (REG === 1) return this.j.fx.gerbe(a.copy(h.pos).setY(h.pos.y + .7), [VIFS[1]], 7, 5, { s: .8, l: .5 }); /* acte I : la peinture retient le coup d'une seule couleur, sans anneau */ this.j.fx.gerbe(a.copy(h.pos).setY(h.pos.y + 1), VIFS, 20, 9, { s: 1.6 }); this.j.fx.onde(h.pos.x, h.pos.y + .4, h.pos.z, 4, VIFS[1], .4); }
   pieds(dt, on) {
     const j = this.j, p = j.h.pos; if (!this.co) { if (!on && !this.combat()) return; const l = []; for (let i = 0; i < 9; i++) { const an = i / 9 * TAU, x = Math.sin(an), z = Math.cos(an); l.push({ g: petale(.95, .30, 0, 6).rotateX(Math.PI / 2), m: M4(x * 1.02, 0, z * 1.02, 0, an, 0), c: 0x160a1c }, { g: petale(.74, .19, 0, 6).rotateX(Math.PI / 2), m: M4(x * 1.12, .012, z * 1.12, 0, an, 0), c: [0xff5fa4, 0x4ff0de, 0xffc860][i % 3] }); } this.co = new THREE.Mesh(merge(l), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); this.co.renderOrder = 6; this.co.frustumCulled = false; j.scene.add(this.co); this.kO = 0; this.bC = 0; }
     /* indemne, elle se fond dans l'herbe ; touchée ou presque à terre, elle ressort, avec autant de pétales qu'il lui reste de vie */ { const h = j.h, vi = clamp(h.hp / (h.max || 1), 0, 1); if (h.hp < (this.pv0 ?? h.hp) - .01) this.tV = 3.5; this.pv0 = h.hp; this.tV = Math.max(0, (this.tV || 0) - dt); const v = this.tV > 0 || vi <= .35 ? 1 : 0; this.kV = damp(this.kV || 0, v, v ? 12 : 1.6, dt); if (v && !on && h.surSol && h.et !== 'mort' && this.combat()) on = true; const g = this.co.geometry, nn = g.index ? g.index.count : g.attributes.position.count; g.setDrawRange(0, nn / 9 * Math.max(1, Math.ceil(vi * 9 - .01))); this.co.material.color.setRGB(lerp(.30, 1, this.kV), lerp(.48, 1, this.kV), 1); }

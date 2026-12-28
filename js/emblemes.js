@@ -1,4 +1,4 @@
-import { RC, RELIQUES } from './objets.js?v=abee2305';
+import { RC, RELIQUES } from './objets.js?v=d24e7203';
 const E = '#14111c', B = '#fffaf0', hx = r => ['#12c4b4', '#ff2f86', '#ffa416'][r] || '#12c4b4';
 const p = (x, y, a, L, W, c, o = '') => `<path d="M0 0C-.62-.3-.62-.82 0-1C.62-.82.62-.3 0 0Z" transform="translate(${x} ${y})rotate(${a})scale(${W} ${L})" fill="${c}"${o}/>`;
 const li = (d, w = 3, c = E) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;

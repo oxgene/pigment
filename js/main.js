@@ -1,20 +1,21 @@
-import { geoPetale, matPetale } from './fleur.js?v=abee2305';
-import { CT, CONTREES, THREE, U, CLE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, SUN, merge, petale, seeded } from './core.js?v=abee2305';
-import { Monde, sol, LIEUX, pente } from './world.js?v=abee2305';
-import { Effets } from './fx.js?v=abee2305'; import { Rendu } from './rendu.js?v=abee2305';
-import { Heros, vif, contour } from './hero.js?v=abee2305';
-import { TYPES, Dogu } from './foes.js?v=abee2305';
-import { Danseuse } from './colosse.js?v=abee2305';
-import { Traine } from './traine.js?v=abee2305'; import { portail } from './porte.js?v=abee2305';
-import { Arteres } from './arteres.js?v=abee2305';
-import { SND } from './audio.js?v=abee2305';
-import { Maree } from './maree.js?v=abee2305';
-import { Essaim } from './essaim.js?v=abee2305';
-import { Contree as C3 } from './cont3.js?v=abee2305';
-import { Contree as C4 } from './cont4.js?v=abee2305';
-import { Contree as C5 } from './cont5.js?v=abee2305';
-import { MODS } from './mods.js?v=abee2305';
-import { TALENTS, DANGER } from './objets.js?v=abee2305'; import { HorsChamp } from './horschamp.js?v=abee2305';
+import { geoPetale, matPetale } from './fleur.js?v=d24e7203';
+import { CT, CONTREES, THREE, U, CLE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, SUN, merge, petale, seeded } from './core.js?v=d24e7203';
+import { Monde, sol, LIEUX, pente } from './world.js?v=d24e7203';
+import { Effets } from './fx.js?v=d24e7203'; import { Rendu } from './rendu.js?v=d24e7203';
+import { Heros, vif, contour } from './hero.js?v=d24e7203';
+import { TYPES, Dogu } from './foes.js?v=d24e7203';
+import { occupe } from './posture.js?v=d24e7203';
+import { Danseuse } from './colosse.js?v=d24e7203';
+import { Traine } from './traine.js?v=d24e7203'; import { portail } from './porte.js?v=d24e7203';
+import { Arteres } from './arteres.js?v=d24e7203';
+import { SND } from './audio.js?v=d24e7203';
+import { Maree } from './maree.js?v=d24e7203';
+import { Essaim } from './essaim.js?v=d24e7203';
+import { Contree as C3 } from './cont3.js?v=d24e7203';
+import { Contree as C4 } from './cont4.js?v=d24e7203';
+import { Contree as C5 } from './cont5.js?v=d24e7203';
+import { MODS } from './mods.js?v=d24e7203';
+import { TALENTS, DANGER } from './objets.js?v=d24e7203'; import { HorsChamp } from './horschamp.js?v=d24e7203';
 const $ = i => document.getElementById(i); let S, brut = null; try { S = JSON.parse(brut = localStorage.getItem(CLE)) || {}; if (typeof S !== 'object' || Array.isArray(S)) throw 0; } catch (e) { S = {}; try { if (brut) localStorage.setItem(CLE + '.illisible', brut); } catch (_) {} } S.opt = S.opt || {}; // une sauvegarde abîmée est mise de côté, jamais écrasée
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} };
 let tact = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && /Android|iPhone|iPad|Mobi/.test(navigator.userAgent); document.body.classList.toggle('tact', tact); const Q = S.opt.q !== undefined ? S.opt.q : tact ? 0 : 2;
@@ -49,7 +50,7 @@ const pres = () => ['combat', 'genou'].includes(j.boss.et) || j.boss2.et === 'co
 let cT = -1; const carte = (t, s, d = 5) => { if (ti > 0) { if (ti > .5 && tL >= 1.8 && suiteT.length < 3) suiteT.unshift([$('info').textContent, tL]); ti = 0; $('info').style.opacity = 0; $('carte').style.transitionDelay = '.25s'; } else $('carte').style.transitionDelay = '0s'; $('carte').children[0].textContent = t; $('carte').children[1].textContent = s; $('carte').style.opacity = 1; cT = Math.min(d, j.chaud ? 2.2 : 4); ti = Math.min(ti, .01); /* un seul grand titre à la fois */ };
 const unTexte = () => { const T = [$('info'), $('aide'), $('plt'), $('mot')], c = j.cons && j.cons.c; if (c && (c.rang > 2 || c.t > 0 && c.t < 4)) /* une consigne commencée se lit jusqu'au bout */ T.unshift(T.splice(1, 1)[0]); let pris = false; for (const e of T) if (e) { const v = pris ? 'hidden' : ''; if (e._sv !== v) e.style.visibility = e._sv = v; if (!pris && +e.style.opacity > .05 && e.textContent) pris = true; } };
 let cbN = 0, cbT = 0; j.combo = muet => { cbN++; j.frp = true; j.doux = false; cbT = 2.4; if (cbN > 2 && !muet) { $('com').textContent = cbN + ' touches'; $('com').style.opacity = 1; } };
-j.jeton = f => { const q = f && f.cib || h; if (!j.meneur || q.leurre || j.horsChamp && !j.horsChamp.peut(f) || q.tJ > 0) return false; q.tJ = sources[0].et === 'libre' ? Math.max(DANGER.delai[REG], REG === 1 ? .8 : 0) : REG === 3 ? 1 : .75; return true; };
+j.jeton = f => { const q = f && f.cib || h; if (!j.meneur || q.leurre || j.horsChamp && !j.horsChamp.peut(f) || q.tJ > 0 || REG === 1 && !f.boss && occupe(j, f, q)) return false; q.tJ = sources[0].et === 'libre' ? Math.max(DANGER.delai[REG], REG === 1 ? .8 : 0) : REG === 3 ? 1 : .75; return true; };
 j.gagne = n => { SND.goutte(); if (n > 0) { j.evt('gagne', n); j.prog.gagne(n); } }; // le pigment se dépense aux sources : voir progres.js
 const lC = Array.from({ length: 24 }, () => []); let iC = 0; j.cibles = () => { const l = lC[iC = (iC + 1) % 24]; l.length = 0; for (const f of j.foes) if (!f.mort) l.push(f); if (j.boss) for (const s of j.boss.sceaux) if (s.actif && !s.mort) l.push(s); if (j.boss2) for (const s of j.boss2.sceaux) if (s.actif && !s.mort) l.push(s); for (const s of sources) if (s.et === 'pret') l.push(s.cible); if (j.mar && j.mar.et === 'cours') l.push(j.mar.cible); return l; };
 const TAL = TALENTS;

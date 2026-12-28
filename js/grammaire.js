@@ -1,4 +1,4 @@
-import { THREE, REG, V3, TAU, clamp, damp, merge, petale, M4 } from './core.js?v=abee2305';
+import { THREE, REG, V3, TAU, clamp, damp, merge, petale, M4 } from './core.js?v=d24e7203';
 const a = V3(), b = V3(), OR = 0xffb52e;
 export function impact(f) {
   if (f.mort || !f.teinte) return 9; if (f.imp !== undefined) return f.imp; const d = f.dh || 0, te = f.te, n = f.constructor.name, A = f.A && f.A[f.att];
@@ -25,8 +25,8 @@ export class Grammaire {
   haut(f) { return f.tre > 0 || f.enHaut && f.et !== 'sonne' && f.et !== 'repos' && f.et !== 'nait'; }
   evt(n, f) {
     if (n === 'pare') { this.appris++; if (f && f.qui && f.qui.boss) this.gar = true; return; } if (n !== 'tue' || f !== this.chef) return; this.chef = null; const j = this.j; let k = 0;
-    for (const q of j.foes) if (!q.mort && q !== f && !q.boss && q.camp === f.camp && RANG[f.constructor.name] && q.pos.distanceTo(f.pos) < 40) { k++; if (j.meneur) { q.et = 'sonne'; q.te = Math.max(q.te || 0, 1.2); q.nu = Math.max(q.nu || 0, 1.2); } q.centre(a); j.fx.gerbe(a, [0xffffff, 0xff2f86], 6, 5, { l: .5 }); }
-    if (k) { j.fx.onde(f.pos.x, f.pos.y + .4, f.pos.z, 18, 0xff2f86, .7); j.snd.tari(); }
+    for (const q of j.foes) if (!q.mort && q !== f && !q.boss && q.camp === f.camp && RANG[f.constructor.name] && q.pos.distanceTo(f.pos) < 40) { k++; if (j.meneur) { q.et = 'sonne'; q.te = Math.max(q.te || 0, 1.2); q.nu = Math.max(q.nu || 0, 1.2); } if (q.mati) { if (q.pli) q.plie(b.subVectors(q.pos, f.pos).setY(0).normalize(), .6, 1); q.mati.m.poussiere(q.pos.x, q.pos.z, 3, .8); } else { q.centre(a); j.fx.gerbe(a, [0xffffff, 0xff2f86], 6, 5, { l: .5 }); } }
+    if (k) { if (!f.mati) j.fx.onde(f.pos.x, f.pos.y + .4, f.pos.z, 18, 0xff2f86, .7); j.snd.tari(); }
   }
   choisit() { const j = this.j; let m = null, s = 0; const camp = new Map(); for (const f of j.foes) if (!f.mort && !f.boss && !f.leger) camp.set(f.camp, (camp.get(f.camp) || new Set()).add(f.constructor.name)); for (const f of j.foes) { if (f.mort || f.boss || f.et === 'nait' || f.pos.distanceTo(j.h.pos) > 48) continue; const K = camp.get(f.camp), r = RANG[f.constructor.name]; if (!r || !K || K.size < 2) continue; const q = r * 10 - f.pos.distanceTo(j.h.pos) * .1 + (f === this.chef ? 6 : 0); if (q > s) { s = q; m = f; } } this.chef = m; }
   mue(f) {
@@ -35,7 +35,7 @@ export class Grammaire {
     if (q >= 1.5) k = ou ? 0 : Math.max(0, Math.min(k - 1, Math.ceil(NP * f.hp / f.max))); else k = Math.min(k, Math.max(1, k - 1));
     f.centre(a); if (f.mati) { if (k < f.cN) f.mati.m.eclats(a, b.set(0, .2, 0), 2 * (f.cN - k), 1.1); } else if (ou && q >= 1.5) { j.fx.gerbe(a, f.cN ? [...TC[n], SO, 0xffffff] : [0xffffff, OR], f.cN ? 20 : 8, 12, { s: 1.7, h: 5, l: .8 }); j.fx.impact(a, OR, 1.7); j.fx.onde(f.pos.x, f.pos.y + .3, f.pos.z, 6, OR, .4); if (f.cN) { j.snd.brise(); j.gel(.07); j.kick(-4); } }
     else { j.fx.gerbe(a, [...TC[n], SO], 6, 6, { s: 1.5, h: 4, l: .75 }); if (f.cN) j.snd.craque(.7); }
-    if (k !== f.cN) { f.cN = k; f.cM.visible = k > 0; if (k) f.cM.geometry = croute(n, k); }
+    if (k !== f.cN) { f.cN = k; f.cM.visible = k > 0; if (k && f.cM.parent === f.g) f.cM.geometry = croute(n, k); /* un corps articulé pose lui-même sa croûte, à sa taille */ }
   }
   hud(dt) {
     if (REG === 1) for (const f of this.j.foes) if (f.gra && !f.mort) this.mue(f);

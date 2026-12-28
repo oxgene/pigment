@@ -1,10 +1,10 @@
-import { THREE, REG, U, V3, M4, TAU, clamp, lerp, sst, damp, rnd, merge, seeded } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { vif } from './hero.js?v=abee2305';
-import { MU } from './musique.js?v=abee2305';
-import { rangs } from './rangs.js?v=abee2305';
-import { geoTasse } from './tasses.js?v=abee2305';
-import { marthe, prete, menton, foulard, PEINT } from './marthe-corps.js?v=abee2305';
+import { THREE, REG, U, V3, M4, TAU, clamp, lerp, sst, damp, rnd, merge, seeded } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { vif } from './hero.js?v=d24e7203';
+import { MU } from './musique.js?v=d24e7203';
+import { rangs } from './rangs.js?v=d24e7203';
+import { geoTasse } from './tasses.js?v=d24e7203';
+import { marthe, prete, menton, foulard, PEINT } from './marthe-corps.js?v=d24e7203';
 const a = V3(), b = V3(), c = V3(), E = 15, BLEU = 0x2f9dff, VINGT = [0xff2f86, 0xff5fa4, 0xc01434, 0xffa416, 0xffb52e, 0xffd27a, 0xff6a2b, 0x19dcc9, 0x2ee0cf, 0x0f8f86, 0x3f63ff, 0x2450c8, 0x6a8cff, 0x7a3df0, 0xb07aff, 0x4fbf4a, 0xa6e05a, 0x8a3a1c, 0xffffff, 0x9fc0ff], CORDE = 0xb59a6a, PLOMB = 0xa9b2c8, PL2 = 0xdde4f4, BOIS = 0x8a5a34, FER = 0x3a3d4a;
 const T = { al: [2.2, 5.6], vis: 6.2, fo: 9.6, bl: 13, ta: 16.6, ep: 20.4, fin: 26.6 }, ATTENTE = 13;
 const u = (d, f, t) => clamp((t - d) / (f - d), 0, 1);

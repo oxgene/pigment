@@ -1,6 +1,6 @@
-import { THREE, REG, V3, clamp, sst, rnd } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { vif } from './hero.js?v=abee2305';
+import { THREE, REG, V3, clamp, sst, rnd } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { vif } from './hero.js?v=d24e7203';
 const a = V3(), SEUIL = 2.7, CHAUD = 3.1, BUEE = [0xffffff, 0xe6f1ff, 0x9fd0ff];
 function paroi() { let m = null, s0 = 0; for (let x = -64; x <= 64; x += 4) for (let z = 296; z <= 352; z += 4) { const y = sol(x, z); if (y < 3) continue; for (let i = 0; i < 12; i++) { const t = i / 12 * 6.28318, S = Math.sin(t), C = Math.cos(t), h = sol(x + S * 9, z + C * 9) - y, h2 = sol(x + S * 14, z + C * 14) - y; if (h < 7 || h2 < h - 2) continue; let pl = 0; for (const [u, v] of [[-4, 0], [4, 0], [0, -4], [-4, -4], [4, -4]]) pl += Math.abs(sol(x + C * u + S * v, z - S * u + C * v) - y); const s = Math.min(h2, 17) - pl * 1.6 - Math.hypot(x + 12, z - 326) * .08; if (s > s0) { s0 = s; m = { x, z, y, t, h: Math.max(h, h2) }; } } } return m; }
 function plat(x0, z0, R) { let m = [x0, z0], s0 = 1e9; for (let x = -R; x <= R; x += 2) for (let z = -R; z <= R; z += 2) { const y = sol(x0 + x, z0 + z); let s = Math.hypot(x, z) * .02; for (let i = 0; i < 8; i++) for (const r of [2.5, 4.5]) s += Math.abs(sol(x0 + x + Math.sin(i * .785) * r, z0 + z + Math.cos(i * .785) * r) - y); if (s < s0) { s0 = s; m = [x0 + x, z0 + z]; } } return m; }

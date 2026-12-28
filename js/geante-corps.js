@@ -1,6 +1,6 @@
-import { THREE, U, REG, V3, M4, TAU, clamp, lerp, damp, rnd, sst, seeded, merge, petale, peint, GLSL } from './core.js?v=abee2305';
-import { sol, LIEUX, COLLINE } from './world.js?v=abee2305';
-const { PIECES, DONNEES } = REG === 1 ? await import('./geante.js?v=abee2305') : { PIECES: [], DONNEES: '' };
+import { THREE, U, REG, V3, M4, TAU, clamp, lerp, damp, rnd, sst, seeded, merge, petale, peint, GLSL } from './core.js?v=d24e7203';
+import { sol, LIEUX, COLLINE } from './world.js?v=d24e7203';
+const { PIECES, DONNEES } = REG === 1 ? await import('./geante.js?v=d24e7203') : { PIECES: [], DONNEES: '' };
 export const S = .6, HT = 62, OFF = 24, ROUGE = 0xff1f4b, OR = 0xffb52e;
 const HAUTV = V3(0, 1, 0), NG = 46, a = V3(), b = V3(), c = V3(), d = V3(), x_ = V3(), y_ = V3(), z_ = V3(), mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), oo = new THREE.Object3D();
 const GEO = {}; { const t = atob(DONNEES), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i); const v = new DataView(u.buffer); let o = 0; for (const [nom, n, m, s] of PIECES) { const p = new Float32Array(n * 3), no = new Float32Array(n * 3), co = new Float32Array(n * 3), tg = new Float32Array(n * 3); for (let i = 0; i < n; i++, o += 20) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = v.getInt16(o + k * 2, true) * s; no[i * 3 + k] = v.getInt8(o + 8 + k) / 127; co[i * 3 + k] = v.getUint8(o + 12 + k) / 255; } tg[i * 3] = v.getInt16(o + 16, true) / 700; tg[i * 3 + 1] = v.getInt16(o + 18, true) / 700; tg[i * 3 + 2] = v.getInt16(o + 6, true); } const id = new Uint16Array(m); for (let i = 0; i < m; i++, o += 2) id[i] = v.getUint16(o, true); const g = GEO[nom] = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('color', new THREE.BufferAttribute(co, 3)); g.setAttribute('tg', new THREE.BufferAttribute(tg, 3)); g.setIndex(new THREE.BufferAttribute(id, 1)); } }
@@ -22,7 +22,7 @@ function repos(src, uRe, k = '') { const m = src, f = m.onBeforeCompile, cle = m
 
 export class Geante {
   constructor(j) {
-    this.j = j; const sc = this.sc = j.scene, q = j.monde.q; this.uP = { value: 0 }; this.uF = { value: 0 }; this.uRe = { value: new THREE.Matrix4() }; const uM = { value: new THREE.TextureLoader().load('geante.webp?v=abee2305') }; uM.value.wrapS = uM.value.wrapT = THREE.RepeatWrapping; uM.value.anisotropy = 4; this.mat = matCorps(this.uP, uM, this.uF);
+    this.j = j; const sc = this.sc = j.scene, q = j.monde.q; this.uP = { value: 0 }; this.uF = { value: 0 }; this.uRe = { value: new THREE.Matrix4() }; const uM = { value: new THREE.TextureLoader().load('geante.webp?v=d24e7203') }; uM.value.wrapS = uM.value.wrapT = THREE.RepeatWrapping; uM.value.anisotropy = 4; this.mat = matCorps(this.uP, uM, this.uF);
     const G = this.g = new THREE.Group(), K = this.k = new THREE.Group(); G.scale.setScalar(S); K.position.z = OFF; G.add(K); sc.add(G);
     this.n = new THREE.Group(); sc.add(this.n); this.nk = new THREE.Group(); this.nk.position.z = OFF * S; this.n.add(this.nk);
     const pi = (g, p, o = true) => { const m = new THREE.Mesh(GEO[g] || g, this.mat); m.castShadow = o; m.receiveShadow = true; p.add(m); return m; };

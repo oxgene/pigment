@@ -1,12 +1,12 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { TYPES, Dogu } from './foes.js?v=abee2305';
-import { vif, contour } from './hero.js?v=abee2305';
-import { bx, pt } from './lieux.js?v=abee2305';
-import { tire } from './ville-parade.js?v=abee2305';
-import { Volante } from './volante.js?v=abee2305';
-import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=abee2305';
-import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=abee2305';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { TYPES, Dogu } from './foes.js?v=d24e7203';
+import { vif, contour } from './hero.js?v=d24e7203';
+import { bx, pt } from './lieux.js?v=d24e7203';
+import { tire } from './ville-parade.js?v=d24e7203';
+import { Volante } from './volante.js?v=d24e7203';
+import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=d24e7203';
+import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=d24e7203';
 const a = V3(), b = V3(), c0 = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], BL = 0xfffaf2, PA = 0xe9dde0, GR = 0xb9aab4, Y0 = () => sol(CX, CZ);
 const vers = (f, v, s) => { const h = f.cib; return v.set(h.pos.x, h.pos.y + 1, h.pos.z).sub(b).normalize().multiplyScalar(s); };
 const eventail = (f, n, ec, s, y, k = {}) => { for (let i = 0; i < n; i++) { b.set(f.pos.x, f.pos.y + y, f.pos.z); vers(f, a, s); const an = (i - (n - 1) / 2) * ec, c = Math.cos(an), q = Math.sin(an); a.set(a.x * c + a.z * q, a.y, a.z * c - a.x * q); tire(f, b.clone(), a.clone(), { s: 1.25, d0: 24, ...k }); } f.j.de(f.pos).tir(); };
@@ -85,7 +85,7 @@ class Corps extends Echo {
 }
 Corps.champs = ['att', 'zx', 'zz', 'ph', 'ouvr', 'q'];
 
-const blanc = { nuit: 0x2a2028, tunique: 0xf2ece4, robe: 0xfffaf4, robe2: 0xded2d6, bord: 0xf0305a, ivoire: 0xfffaf2, or: 0xf0305a, natte: 0x1a1218, natte2: 0xf0305a, lueur: 0xffffff, seve: 0xffffff, ailes: [[0xb9adb6, 0xffffff], [0xc9bec6, 0xffffff], [0xd6ccd2, 0xffffff], [0xe6dee2, 0xffffff]], lame: [0xffffff, 0xf0305a], masque: [0xfffaf2, 0xcbbcc6] };
+const blanc = { habit: { robe: 0xe6dce0, capeline: 0xfffaf4, noir: 0x2a2028, revers: 0xb0243f, cape: 0xf2e8ea, lanieres: 0xf0305a, plomb: 0xfffaf2, visiere: 0xded2d6, fente: 0xf0305a, bronze: 0xf0305a, or: 0xf0305a, peau: 0xf6ece8, tache: 0xf0305a, botte: 0x3a2c36, plumeO: 0xf0305a, plumeB: 0xffffff, jambe: 0x4a3a44 }, nuit: 0x2a2028, tunique: 0xf2ece4, robe: 0xfffaf4, robe2: 0xded2d6, bord: 0xf0305a, ivoire: 0xfffaf2, or: 0xf0305a, natte: 0x1a1218, natte2: 0xf0305a, lueur: 0xffffff, seve: 0xffffff, ailes: [[0xb9adb6, 0xffffff], [0xc9bec6, 0xffffff], [0xd6ccd2, 0xffffff], [0xe6dee2, 0xffffff]], lame: [0xffffff, 0xf0305a], masque: [0xfffaf2, 0xcbbcc6] };
 class Oriane extends Echo {
   constructor(j, x, z, c) { super(j, x, z, c, { hp: 1250, dg: 1.1, r: 1.1, hy: 1.1, dure: 3.2, xp: 40, pa: [.35, .8], te: 1 }, [
     { or: 1, t: .5, max: 5.5, R: 4.2, ang: 1.5, haut: 2.6, d: 1.12, r: 1.15, go: f => { f.n3 = 0; f.arc(0); f.avance(9); }, pas: (f, dt, p) => { const x = p * 1.12; for (const [i, t] of [[1, .46], [2, .92]]) if (x > t && f.n3 < i) { f.n3 = i; f.tou = false; f.arc(i); f.avance(11); } f.imp = f.n3 < 1 ? .46 - x : f.n3 < 2 ? .92 - x : 9; f.yaw = dampA(f.yaw, f.av, 9, dt); } },

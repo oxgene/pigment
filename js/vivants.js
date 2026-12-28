@@ -1,8 +1,8 @@
-import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, dampA, damp, merge, petale, peint, seeded } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { vif } from './hero.js?v=abee2305';
-import { preteur } from './vivants-corps.js?v=abee2305';
-import { souffle, souffles } from './haleine.js?v=abee2305';
+import { THREE, REG, U, GLSL, V3, M4, TAU, clamp, lerp, sst, dampA, damp, merge, petale, peint, seeded } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { vif } from './hero.js?v=d24e7203';
+import { preteur } from './vivants-corps.js?v=d24e7203';
+import { souffle, souffles } from './haleine.js?v=d24e7203';
 const a = V3(), b = V3(), TA = 1.24, T = { voit: 0, dit: .5, leve: 3.6, haut: 4.5, baisse: 6.6, pardon: 7.0, plie: 8.8, bas: 9.8, laisse: 10.3, droit: 11.4, verdit: 11.8, vert: 16.4, chez: 13.6, fin: 18 };
 function fumee(sc) {
   const H = 330, g = new THREE.PlaneGeometry(1, H, 1, 40).translate(0, H / 2, 0), m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: GLSL + `varying vec2 v; varying float o; void main(){ float k=position.y/${H.toFixed(1)}; v=vec2(position.x*2.,k); vec3 c=(modelMatrix*vec4(0.,position.y,0.,1.)).xyz; vec2 d=normalize(c.xz-uCam.xz); float w=mix(2.2,30.,k*k); c.xz+=vec2(-d.y,d.x)*(position.x*w*2.+sin(k*9.-uT*.16)*13.*k*k+k*k*46.); o=k; gl_Position=projectionMatrix*viewMatrix*vec4(c,1.); }`,

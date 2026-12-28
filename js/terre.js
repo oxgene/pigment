@@ -1,6 +1,6 @@
-import { THREE, REG, U, GLSL, V3, TAU, clamp, lerp, sst, rnd, seeded } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
-import { tirage } from './couches.js?v=abee2305';
+import { THREE, REG, U, GLSL, V3, TAU, clamp, lerp, sst, rnd, seeded } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
+import { tirage } from './couches.js?v=d24e7203';
 const FINC = '\n#include <colorspace_fragment>\n}', UP = V3(0, 1, 0), X = V3(1, 0, 0), a = V3(), b = V3(), n = V3(), bas = V3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), QI = new THREE.Quaternion(), Mx = [V3(), V3(), V3()], bo = new THREE.Box3(), m4 = new THREE.Matrix4();
 const BLEU = 0x2f9dff, NAP = 10, NTO = [14, 26, 40], BR = 34;
 const ENTIERE = { ou: [.12, .7], al: [.55, 1.65], ma: [1.45, 2], co: [1.7, 2.5], de: [2.1, 2.8], en: [3.2, 4.1], pe: 3.05, go: 2.85, he: 2.45, ti: 3.6, fin: 4.2 };
