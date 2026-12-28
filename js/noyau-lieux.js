@@ -1,13 +1,13 @@
-import { THREE, CT, U, V3, M4, TAU, clamp, lerp, sst, damp, merge, petale } from './core.js?v=fc2e8014';
-import { sol, LIEUX } from './world.js?v=fc2e8014';
-import { vif } from './hero.js?v=fc2e8014';
-import { phase, P_ } from './noyau-monde.js?v=fc2e8014';
+import { THREE, CT, U, V3, M4, TAU, clamp, lerp, sst, damp, merge, petale } from './core.js?v=840d2432';
+import { sol, LIEUX } from './world.js?v=840d2432';
+import { vif } from './hero.js?v=840d2432';
+import { phase, P_ } from './noyau-monde.js?v=840d2432';
 const a = V3(), b = V3(), c = V3(), NO = 0x17101f, IV = 0xf7f1e4, RO = 0xf0305a, BL = 0x3f63ff, NU = 0x1a2fa0, OR = 0xffb52e, TQ = 0x19dcc9;
 const bx = (x, y, z, w, h, d, co, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c: co }), pe = (L, W, g, x, y, z, rx, ry, rz, co, n = 6) => ({ g: petale(L, W, g, n), m: M4(x, y, z, rx, ry, rz), c: co });
 const tige = (P, Q, r, co) => { const d = V3().subVectors(Q, P), L = d.length(), m = new THREE.Matrix4().compose(V3().addVectors(P, Q).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize()), V3(1, 1, 1)); return { g: new THREE.CylinderGeometry(r * .8, r, L, 7), m, c: co }; };
 const D = [
   { id: 'n_cadre', type: 'tour', nom: 'Le Cadre', x: 172, z: 196, R: 26, cap: Math.PI + .5, don: 1, texte: 'Un cadre de cerf-volant. La toile rouge n’a pas été arrachée. Elle est partie.' },
-  { id: 'n_vague', type: 'ruine', nom: 'La Vague immobile', x: -136, z: 18, R: 26, cap: .9, don: 2, texte: 'Émile, sept ans. La trente-troisième est montée jusqu’ici.' },
+  { id: 'n_vague', type: 'ruine', nom: 'La Vague immobile', x: -136, z: 18, R: 26, cap: .9, don: 2, texte: 'Émile, sept ans. La dix-septième est montée jusqu’ici.' },
   { id: 'n_feuille', type: 'fresque', nom: 'La Deuxième Feuille', x: 128, z: -152, R: 25, cap: -.4, don: 4, texte: 'Témoin : un renard de bois. « Qu’elle dorme. Je garderai le petit. »' }
 ];
 function place(d, M) {
@@ -100,7 +100,7 @@ class Cadre extends Place {
 }
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), s4 = V3();
 
-const MA = 5.6, NM = 10, RE = 3.8, LZ = 9, BA = [0, 3, 6, 10], DUV = [3, 3, 4], MOTS = ['Vingt-trois', 'Vingt-quatre', 'Vingt-cinq', 'Vingt-six', 'Vingt-sept', 'Vingt-huit', 'Vingt-neuf', 'Trente', 'Trente et un', 'Trente-deux'], DIT = ['Monte entre deux vagues', 'Elles viennent par deux', 'Elles retombent. Change de côté'];
+const MA = 5.6, NM = 10, RE = 3.8, LZ = 9, BA = [0, 3, 6, 10], DUV = [3, 3, 4], MOTS = ['Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze', 'Treize', 'Quatorze', 'Quinze', 'Seize'], DIT = ['Monte entre deux vagues', 'Elles viennent par deux', 'Elles retombent. Change de côté'];
 const cote = () => Math.floor((U.uT.value + U.uDec.value) / P_) % 2 ? 1 : -1;
 class Vague extends Place {
   bati() {

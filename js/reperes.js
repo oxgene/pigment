@@ -1,6 +1,6 @@
-import { REG, V3, clamp } from './core.js?v=fc2e8014';
-import { sol } from './world.js?v=fc2e8014';
-import * as O from './objets.js?v=fc2e8014';
+import { REG, V3, clamp } from './core.js?v=840d2432';
+import { sol } from './world.js?v=840d2432';
+import * as O from './objets.js?v=840d2432';
 const $ = i => document.getElementById(i), v = V3(), w = V3();
 const GOUTTE = '<svg viewBox="0 0 14 20" style="display:block;margin:auto;width:18px;height:25px;filter:drop-shadow(0 1px 3px #000a)"><path d="M7 1C3 7 1 10 1 13a6 6 0 0 0 12 0C13 10 11 7 7 1z" fill="#ffb52e" stroke="#fff" stroke-width="1.6"/></svg>';
 const signe = () => { const e = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;display:none;text-align:center;font-weight:700;font-size:.86rem;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px #000c'; e.innerHTML = GOUTTE + '<span></span>'; $('hud').append(e); return e; };
@@ -21,7 +21,7 @@ export class Reperes {
       this.tD = this.s ? Math.round(this.s.pos.distanceTo(h.pos)) : 0; if (this.tD !== this.vG) { this.vG = this.tD; this.tG = `Grandir, ${this.tD} m`; } const ret = Math.round(P.attendu()) - P.niveau;
       if (ok && this.tR <= 0 && !j.occupe) {
         const p = j.vu.porte && j.vu.porte(); if (p && !this.dP && ret > 1 && p.distanceTo(h.pos) < 45) { this.dP = 1; this.tR = 90; j.dit('Attends. Avant de passer, repose-toi près d’une fleur ouverte. De l’autre côté, le Blanc est plus fort.', 5); }
-        else if (this.s && ret > 1) { this.tR = 150; j.dit(this.n > 1 ? `Tu portes de quoi grandir ${this.n} fois. La fleur est à ${this.tD} pas.` : `Tu portes de quoi grandir. La fleur est à ${this.tD} pas.`, 4); }
+        else if (this.s && ret > 1 && this.tD > 20) { this.tR = 150; /* la phrase attend parfois : dépensé entre-temps, ou déjà devant la fleur, Dogu se tait */ j.dit(this.n > 1 ? `Tu portes de quoi grandir ${this.n} fois. La fleur est à ${this.tD} pas.` : `Tu portes de quoi grandir. La fleur est à ${this.tD} pas.`, 4, 'Dogu', () => P.pigment >= P.cout && !!this.s && this.tD > 9); }
       }
       if (!this.dA && REG > 1 && ret > 3 && !j.sources.some(s => s.et === 'libre') && P.calme()) { this.dA = 1; j.dit('Ici, tout frappe plus fort que toi. Rends une première source, puis dépense ton pigment près d’elle.', 5.5); }
       const a = $('act'), or = !!(this.n && P.acV && P.acV.id === 'repos'); if (or !== this.or) { this.or = or; a.style.background = or ? '#ffd98a' : ''; }

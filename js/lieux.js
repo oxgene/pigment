@@ -1,4 +1,4 @@
-import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=fc2e8014';
+import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=840d2432';
 const NO = 0x15111d, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, BO = 0x2a2030;
 export const INCONNUE = 0xb4ff2e; // la couleur qui n'existe nulle part ailleurs : elle mène quelque part
 
@@ -9,28 +9,28 @@ export const GENRES = {
 
 const HOULE = [
   { id: 'trace1', type: 'trace', x: 62, z: 352, vers: 'heron' },
-  { id: 'heron', type: 'gardien', x: 112, z: 268, cap: 2.6, qui: 'heron', nom: 'Le Héron de Paille', butin: 2 },
+  { id: 'heron', type: 'gardien', x: 112, z: 268, cap: 2.6, qui: 'heron', nom: 'Le Héron de Paille', texte: 'Des draps mouillés, pliés. Ceux de sa maison. Il n’a étendu que ceux des autres.', butin: 2 },
   { id: 'stele1', type: 'stele', x: -72, z: 340, cap: .4, texte: 'Quelqu’un a compté ici les jours sans vent. Il y en a onze, puis plus rien.' },
-  { id: 'porte', type: 'ruine', v: 0, x: -165, z: 325, cap: 2.1, nom: 'La Porte sans mur', garde: ['ecorce', 'goutte', 'goutte'] },
+  { id: 'porte', type: 'ruine', v: 0, x: -165, z: 325, cap: 2.1, nom: 'La Porte sans mur', texte: 'Gravé à la main : « Qui trouve un mort le porte. »', garde: ['ecorce', 'goutte', 'goutte'] },
   { id: 'caché1', type: 'coffre', x: 22, z: 312, cap: 2.4, nom: 'Sous la vague' },
   { id: 'veille1', type: 'tour', v: 0, x: -92, z: 175, nom: 'La Tour des Guetteurs', vue: 260 },
-  { id: 'camp1', type: 'camp', x: 212, z: 296, cap: 3.6, nom: 'Camp des Racines', garde: ['guetteur', 'ecorce', 'goutte', 'goutte'] },
-  { id: 'ermite', type: 'grotte', x: 196, z: 168, cap: 2.7, grand: 1, qui: 'ermite', nom: 'La Maison de l’Ermite', butin: 3 },
-  { id: 'masque', type: 'ruine', v: 1, x: 335, z: 172, cap: 4.4, nom: 'Le Visage couché', garde: ['belier', 'masque', 'masque'] },
-  { id: 'vanne1', type: 'raccourci', x: 350, z: 62, cap: 4.2, nom: 'La Vanne de l’est', route: [[338, 0, 70, 9], [250, 0, 150, 62], [120, 0, 215, 70], [10, 0, 235, 46], [-30, 0, 238, 14]] },
-  { id: 'caché2', type: 'coffre', x: 402, z: -28, cap: 5, nom: 'Le Bout de la terre', butin: 2 },
-  { id: 'fresque', type: 'fresque', x: 138, z: 48, cap: 3.8, nom: 'Ceux qui la regardaient', texte: 'Ils ont peint ses chevilles, son dos, son masque. À chaque sceau, un plongeon.', secret: 'danseuse' },
-  { id: 'camp2', type: 'camp', x: 322, z: -186, cap: 4.2, nom: 'Camp du Vent coupé', garde: ['belier', 'guetteur', 'guetteur', 'veilleuse'], butin: 2 },
+  { id: 'camp1', type: 'camp', x: 212, z: 296, cap: 3.6, nom: 'Camp des Racines', texte: 'Talon du bon n° 412. Un paquet, léger. Livré par la navette neuf.', apres: 'Il va pleuvoir. Tu as vu tout ce que tu voulais voir ?', garde: ['guetteur', 'ecorce', 'goutte', 'goutte'] },
+  { id: 'ermite', type: 'grotte', x: 196, z: 168, cap: 2.7, grand: 1, qui: 'ermite', nom: 'La Maison de l’Ermite', texte: 'Une baguette de buis, mordue. Les mêmes dents, chaque soir, depuis très longtemps.', butin: 3 },
+  { id: 'masque', type: 'ruine', v: 1, x: 335, z: 172, cap: 4.4, nom: 'Le Visage couché', texte: 'Une tasse. On sonnait, on attendait, on en prenait une. Celle-ci a été agrandie.', garde: ['belier', 'masque', 'masque'] },
+  { id: 'vanne1', type: 'raccourci', x: 350, z: 62, cap: 4.2, nom: 'La Vanne de l’est', texte: 'Une jauge, graduée jusqu’à douze. Un trait a été ajouté au couteau, sous le zéro.', route: [[338, 0, 70, 9], [250, 0, 150, 62], [120, 0, 215, 70], [10, 0, 235, 46], [-30, 0, 238, 14]] },
+  { id: 'caché2', type: 'coffre', x: 402, z: -28, cap: 5, nom: 'Le Bout de la terre', texte: 'Reçu d’assurance. Fret tombé en route : remboursé. Fret mort à bord : non couvert.', butin: 2 },
+  { id: 'fresque', type: 'fresque', x: 138, z: 48, cap: 3.8, nom: 'Ceux qui la regardaient', texte: 'Dix-septième jour de la fête. Elle plie, et la fleur descend jusqu’à nous. Elle se frappe le dos, et la fleur s’ouvre.', secret: 'danseuse' },
+  { id: 'camp2', type: 'camp', x: 322, z: -186, cap: 4.2, nom: 'Camp du Vent coupé', texte: 'Coulé dans le bronze : « Qui trouve un mort le garde. »', garde: ['belier', 'guetteur', 'guetteur', 'veilleuse'], butin: 2 },
   { id: 'trace2', type: 'trace', x: 128, z: -160, vers: 'crevasse' },
   { id: 'crevasse', type: 'grotte', x: 182, z: -262, cap: 5.9, nom: 'La Crevasse aux Dents', garde: ['nuee', 'ecorce'], piege: 1, butin: 2 },
   { id: 'veille2', type: 'tour', v: 1, x: 22, z: -292, nom: 'L’Arbre veilleur', vue: 280 },
   { id: 'stele3', type: 'stele', x: -62, z: -318, cap: .2, texte: 'Une corde usée, un nœud d’enfant. La moitié du cerf-volant manque.' },
-  { id: 'roue', type: 'ruine', v: 3, x: -182, z: -262, cap: 1, nom: 'La Roue arrêtée', garde: ['veilleuse', 'ecorce', 'goutte', 'goutte'] },
+  { id: 'roue', type: 'ruine', v: 3, x: -182, z: -262, cap: 1, nom: 'La Roue arrêtée', texte: 'Une pince à linge, en os. Elle porte le numéro 6 114.', garde: ['veilleuse', 'ecorce', 'goutte', 'goutte'] },
   { id: 'passage', type: 'grotte', x: -345, z: -222, cap: 1.5, mur: 1, nom: 'Derrière la paroi', garde: ['nuee', 'nuee', 'belier'], piege: 1, butin: 3, texte: 'Émile, 7 ans, sur le mur : 1 m 21. La marque suivante n’a jamais été tracée.' },
-  { id: 'faucheur', type: 'gardien', x: -208, z: 22, cap: 1.2, qui: 'faucheur', nom: 'Le Faucheur aux Masques', butin: 3 },
+  { id: 'faucheur', type: 'gardien', x: -208, z: 22, cap: 1.2, qui: 'faucheur', nom: 'Le Faucheur aux Masques', texte: 'Des visages de plâtre, une date derrière chacun. Le dernier n’a pas de date.', butin: 3 },
   { id: 'stele4', type: 'stele', x: -148, z: -112, cap: 1.6, texte: 'Le Blanc ne fait pas mal. C’est écrit trois fois, de trois mains différentes.' },
-  { id: 'arcades', type: 'ruine', v: 2, x: -362, z: 118, cap: 1.4, nom: 'Les Arcades noyées', garde: ['guetteur', 'nuee', 'masque'] },
-  { id: 'camp3', type: 'camp', x: -262, z: 182, cap: 2, nom: 'Camp de la Veilleuse', garde: ['veilleuse', 'ecorce', 'ecorce', 'masque'], butin: 2 },
+  { id: 'arcades', type: 'ruine', v: 2, x: -362, z: 118, cap: 1.4, nom: 'Les Arcades noyées', texte: 'Feuille de cadence. Seize pas, un temps. En marge, d’une autre main : plus vite.', apres: 'Des danseuses, par ici. Il paraît que c’était joli.', garde: ['guetteur', 'nuee', 'masque'] },
+  { id: 'camp3', type: 'camp', x: -262, z: 182, cap: 2, nom: 'Camp de la Veilleuse', texte: 'Une table mise pour quatre. Trois assiettes ont servi.', garde: ['veilleuse', 'ecorce', 'ecorce', 'masque'], butin: 2 },
   { id: 'autel', type: 'autel', x: -372, z: 5, cap: 1.5, nom: 'Les deux Mains' },
   { id: 'trace3', type: 'trace', x: -300, z: -80, vers: 'passage' }
 ];

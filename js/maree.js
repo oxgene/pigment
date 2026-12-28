@@ -1,6 +1,6 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, GLSL } from './core.js?v=fc2e8014';
-import { sol, LIEUX } from './world.js?v=fc2e8014';
-import { vif } from './hero.js?v=fc2e8014';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, GLSL } from './core.js?v=840d2432';
+import { sol, LIEUX } from './world.js?v=840d2432';
+import { vif } from './hero.js?v=840d2432';
 const a = V3(), b = V3(), T = 12, BAS = 4, HAUT = 21;
 const ROUGE = 0xe0182f, IV = 0xfff3e0;
 const MOTS = [
@@ -44,7 +44,7 @@ export class Maree {
   fin() {
     const j = this.j, M = this.S.mar, t = Math.ceil(this.tp / T), r = M.t; this.et = 'fin'; this.tb = false; this.te = 0; j.ralenti = 1.4; j.snd.source(); const bon = !r || t < r, n = Math.min(t, r || 99);
     for (let i = 0; i < 4; i++) j.fx.onde(this.pos.x, this.pos.y - i, this.pos.z, 26 + i * 16, i % 2 ? 0xffb52e : ROUGE, 1.2 + i * .2);
-    j.texte(`${r && bon ? 'Record ! ' : ''}Rattrapé en ${t} marée${t > 1 ? 's' : ''}. ${n > 2 ? `Et en ${n - 1} ?` : bon ? 'Le vent te doit des excuses' : `Ton record est ${n}`}`, 6); j.refaire(() => { this.part(); j.texte('Il repart !', 1.5); });
+    j.texte(`${r && bon ? 'Record ! ' : ''}Rattrapé en ${t} marée${t > 1 ? 's' : ''}. ${n > 2 ? `Et en ${n - 1} ?` : bon ? 'Le vent te doit des excuses' : `Ton record est ${n}`}`, 6); j.refaire(() => { this.part(); j.texte('Le cerf-volant repart !', 1.5); });
     if (!r) { j.gagne(40); if ((this.S.a2 || {}).rieur === 2) { j.dit('Écoute. Au bout de la ficelle, quelqu’un rit. Le tien, celui que tu as laissé vivre.', 5.5); j.dit('Alors je peux me souvenir de lui en entier.', 5, 'Oriane'); } else { j.dit('Je l’ai. Il n’y a plus personne au bout de la ficelle.', 5, 'Oriane'); j.dit('C’est moi qui ai appelé le Blanc. Pas pour lui. Pour moi.', 5.5, 'Oriane'); } j.dit('C’est la moitié bleue. La rouge s’est envolée ce jour-là. Regarde tes ailes.', 5.5); j.dit('Le Blanc redescend. Touche encore le cerf-volant, si tu veux le refaire courir.', 5); } else j.gagne(bon ? 20 : 8);
     if (bon) M.t = t; j.vu.sauve();
   }
@@ -53,10 +53,10 @@ export class Maree {
     if (this.et === 'attend') return;
     if (this.et === 'fin' || this.et === 'repos') { // le cerf-volant se pose au milieu de la plaine et attend
       this.te += dt; this.uE.value = damp(this.uE.value, 0, 1.2, dt); this.L = damp(this.L, BAS, .8, dt); this.m.visible = this.uE.value > .02; a.set(LIEUX.arene[0] - 40, 0, LIEUX.arene[1] + 70); a.y = sol(a.x, a.z) + 4 + Math.sin(this.te * 1.6) * .5; b.copy(this.pos); this.pos.lerp(a, 1 - Math.exp(-1.1 * dt)); this.v.subVectors(this.pos, b).divideScalar(Math.max(dt, .001)); this.image(dt);
-      if (this.te > 5) { this.et = 'repos'; if (this.pos.distanceTo(a.copy(p).setY(p.y + 1)) < 5) { this.part(); j.dit('Il repart !', 2); } } return;
+      if (this.te > 5) { this.et = 'repos'; if (this.pos.distanceTo(a.copy(p).setY(p.y + 1)) < 5) { this.part(); j.dit('Le cerf-volant repart !', 2); } } return;
     }
     if (h.et !== 'mort') { this.t += dt; this.tp += dt; } this.uE.value = damp(this.uE.value, 1, 1.5, dt); const L0 = this.L, mo = this.monte; this.L = this.niveau(this.t); this.uK.value = damp(this.uK.value, mo ? 1 : 0, 5, dt); const L = this.L, vL = (L - L0) / Math.max(dt, .001);
-    if (mo && !this.mo0) { j.snd.riviere(); if (!this.S.mar.t && !this.vu) { this.vu = 1; j.dit('Il monte ! Frôle sa peau dorée, elle te lancera.', 4.5); } } this.mo0 = mo;
+    if (mo && !this.mo0) { j.snd.riviere(); if (!this.S.mar.t && !this.vu) { this.vu = 1; j.dit('Le Blanc monte ! Frôle sa peau dorée, elle te lancera.', 4.5); } } this.mo0 = mo;
     const sec = sol(p.x, p.z) > L + .2, dh = p.y - L; if (!sec && h.et !== 'mort' && !h.gr) {
       if (mo && dh < 2.2 && this.cd <= 0 && (h.et === 'plane' || h.et === 'pique' || h.et === 'air' || h.surSol && L > sol(p.x, p.z))) {
         const pi = h.et === 'pique', V = pi ? 48 : 41; this.cd = .9; this.sous = 0; this.crete++; h.et = 'plane'; h.surSol = false; h.sup = null; h.lache = 0; h.dore = false; p.y = Math.max(p.y, L + .6); const y = j.I.mag > .3 ? Math.atan2(j.I.wx, j.I.wz) : h.yaw; h.yaw = y; h.vit = Math.max(h.vit, V); h.vel.set(Math.sin(y) * h.vit, pi ? 21 : 14, Math.cos(y) * h.vit); h.vol = h.volMax; h.bat = .4; h.tasse(7); j.kick(8); j.secoue(.3); j.vib(35, .9); j.snd.ressource(pi ? 1 : .7); j.snd.anneau(Math.min(9, this.crete)); j.fx.onde(p.x, L + .2, p.z, pi ? 13 : 9, 0xffb52e, .6); j.fx.gerbe(a.set(p.x, L, p.z), [0xffb52e, 0xffffff, IV], 26, 13, { h: 9, s: 1.3 }); h.jauge = Math.min(100, h.jauge + 6); if (this.crete > 1 && this.crete < 9) j.texte(this.crete + ' crêtes de suite', 1);

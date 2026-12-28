@@ -10,7 +10,7 @@ export const DANGER = {
   tout: [1, 1, 1, 1, 1, 1], // pour adoucir ou durcir une contrée d'un seul chiffre : multiplie tous les dégâts reçus
   duo: { degats: [1, 1.25, 1.25, 1.25, 1, 1], presse: [1.12, 1.2, 1.2, 1.2, 1.12, 1.12] }, // à deux, en plus de tout le reste : la relève pardonne, alors les coups pèsent plus et les ennemis soufflent moins
   presse: [1, 1.4, 1.5, 1.5, 1.5, 1.6], inv: [1.1, 1.1, .95, .85, .8, .75], abri: [.7, .75, .8, .8, .8, .8], vague: [0, 1, 1, 1, 1, 1], tenu: [2, 2, 2, 2, 1, 1], houle: [1, 1.7, 2.4, 2.5], porteur: [1, 1, 1.5, 1.8, .85, .75], chef: [1.4, 1.4, 1.4, 1.15, 1.3, 1.3], tir: [1, 1, 1, .62, .9, .9], delai: [.38, .38, .38, .6, .38, .42], gorgee: [.42, .42, .38, .34, .32, .3],
-  renfort: [null, [['masque', 'goutte'], ['ecorce', 'masque'], ['pantin', 'goutte']], [['dent', 'sangsue'], ['battant', 'sangsue'], ['guetteur', 'dent']], [['frelon', 'mite', 'mite'], ['mite', 'mite', 'mite'], ['frelon', 'mite']], [['archer', 'duelliste'], ['moine', 'archer'], ['copie', 'duelliste']], [['battant', 'masque'], ['nuee', 'masque'], ['ecorce', 'masque', 'goutte']]]
+  renfort: [null, [['masque', 'goutte'], ['ecorce', 'guetteur'], ['pantin', 'goutte']], [['dent', 'sangsue'], ['battant', 'sangsue'], ['guetteur', 'dent']], [['frelon', 'mite', 'mite'], ['mite', 'mite', 'mite'], ['frelon', 'mite']], [['archer', 'duelliste'], ['moine', 'archer'], ['copie', 'duelliste']], [['battant', 'masque'], ['nuee', 'masque'], ['ecorce', 'masque', 'goutte']]]
 };
 export const RARE = ['commun', 'rare', 'ancien'], RC = [0x12c4b4, 0xff2f86, 0xffa416], RH = ['#0fae9f', '#ff2f86', '#ffa416'];
 
@@ -87,6 +87,48 @@ export const GENRES = { lame: LAMES, masque: MASQUES, ailes: AILES };
 export const VIDES = { lame: 'petale', masque: '', ailes: 'duvet' };
 export const prix = (g, id) => GENRES[g] && GENRES[g][id] && GENRES[g][id].prix || '';
 export const effet = (g, id, r = 0, n = 1) => g === 'relique' ? RELIQUES[id].l(n) : g === 'lame' ? LAMES[id].l : GENRES[g][id].l(GENRES[g][id].v[r]);
+export const MOT = {
+  encre: 'Tirée d’un voleur de draps. Elle a servi à écrire son nom, une fois.',
+  plume: 'Clouée à un piquet, pour l’exemple. Trop grande pour un étourneau.',
+  noyau: 'Poli par une bouche, longtemps. Seize rainures, faites à l’ongle.',
+  ecaille: 'Croûte tombée d’une joue. À l’intérieur, l’empreinte sourit.',
+  ronce: 'On en bordait les champs bleus contre les bêtes. Les épines sont tournées vers l’intérieur.',
+  aiguille: 'Elle a cousu une capitaine dans sa voile. La couturière demandait pardon à chaque point et n’en a pas sauté un.',
+  sifflet: 'Appelle les navettes à trois lieues. Taillé dans la clavicule de l’une d’elles, à sa demande.',
+  cendre: 'Le Noir d’os rend la cendre aux familles, jamais le noir. Celle-ci n’a pas refroidi en trente ans.',
+  coquille: 'Il en faut dix mille pour l’ourlet d’une robe. Quelqu’un a gardé celle-ci.',
+  lanterne: 'Un volet, pour éclairer la serrure et pas le visage. Modèle des Emporteurs, une par équipe.',
+  semelle: 'Feutre tassé par dix-sept jours de marche sur place. On dit qu’elle dansait.',
+  dent: 'Un broyeur l’a payée un sou, à la grille, à un enfant qui attendait sa mère. Il l’a gardée dans son gousset.',
+  clou: 'Un des quatre goujons était trop court, on a complété avec ceci. Le charpentier a demandé que ce soit noté.',
+  sou: 'La Garance paie la saignée à l’once. Le trou sert à les enfiler ; un père de six en portait un collier.',
+  encrier: 'Un condamné en remplit trois. Les lois courtes sont donc les plus clémentes.',
+  clochette: 'On sonnait avant de prendre, et on attendait la réponse. Le battant a été ôté pour gagner du temps.',
+  ruban: 'La Pourpre le porte un an, puis le renvoie à la teinture. Celui-ci y est allé sept fois.',
+  racine: 'Garance de trois ans, l’âge où elle rend. Chaque condamné plantait la sienne.',
+  tesson: 'Les fenêtres qui donnaient sur les cuves étaient des miroirs. D’en bas, on croyait être vu.',
+  pollen: 'Suie des cheminées du tribunal. Par vent d’est, on rentrait le linge et les vieux.',
+  goulot: 'Fiole de médecin, à ne jamais prêter. Une seule bouche en a usé le bord.',
+  mue: 'Moulage si fin qu’on voit le jour au travers. Le modèle s’est réveillé pendant la prise.',
+  diapason: 'Il donne la note sur laquelle marchaient les fouleuses. Au dix-septième coup, il se tait.',
+  petale: 'Lame de navette, pour soulever un sceau sans le rompre. Toutes savaient s’en servir, aucune ne l’a dit.',
+  marteau: 'Il a planté quatre goujons dans un dos, tous à la bonne longueur. Le manche porte la trace de deux mains différentes.',
+  ciseaux: 'Ils ont coupé six cents amarres en une nuit. On les avait donnés à affûter le matin même.',
+  epine: 'Perche à décrocher les draps des plus hauts mâts. Les dernières années, il n’y avait pas que des draps.',
+  miroir: 'Lame de greffier, polie pour relire à l’envers. Il y cherchait une faute, et parfois son visage.',
+  eventail: 'On l’agitait aux tribunes, contre l’odeur. Dix-sept jours, sans changer de place.',
+  pouls: 'Lancette d’éclusier, à enfoncer entre deux battements. La rouille de la pointe est celle qui l’a fait sourire.',
+  moitie: 'Demi-cadre de cerf-volant, affûté. L’autre demi est resté dans une main.',
+  veilleur: 'Masque de nuit des Loges, sans paupières. On le rendait au matin en disant un chiffre.',
+  affame: 'Porté à la Disette, pour manger sans être reconnu. Il y a des marques de dents à l’intérieur.',
+  avare: 'Masque de peseur. Un plomb cousu dans la joue fait pencher la tête du bon côté.',
+  vide: 'Deux cent douze peines, deux cent douze noms. Au dos, un seul est écrit à la main : le tien.',
+  duvet: 'Celles du réveil. On cherche la sangle : il n’y en a pas.',
+  martinet: 'Série du Long Convoi, rescapée de la tempête. Le cuir n’a jamais pris l’eau.',
+  phalene: 'Soie de linceul, cousue mille ans avant toi. Elle connaît mieux le vent.',
+  braise: 'Le bord a roussi, trop près du soleil. Elles sentent l’huile.',
+  cerf: 'Toile rouge, nouée par quelqu’un qui savait et quelqu’un qui apprenait. Seize nœuds, et la place d’un autre.'
+};
 export const PLUS = { lame: 'force +8 %', masque: 'vie +0,4 pétale', ailes: 'vol et piqué +5 %' }; // ce que donne chaque amélioration
 
 export const TIRE = { genre: [null, { eq: .32, rel: .43, ecl: .25 }, { eq: .5, rel: .4, ecl: .1 }, { eq: .8, rel: .2, ecl: 0 }], rare: [null, [.76, .21, .03], [.48, .41, .11], [0, .64, .36]] };

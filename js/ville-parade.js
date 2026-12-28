@@ -1,9 +1,9 @@
-import { THREE, REG, V3, clamp, damp, merge } from './core.js?v=fc2e8014';
+import { THREE, REG, V3, clamp, damp, merge } from './core.js?v=840d2432';
 const a = V3(), b = V3(), OR = 0xffc861;
 export function tire(f, x, v, k = {}) { const F = f.j.fx, n = F.proj.length; F.tir(x, v, { c: OR, q: f.cib, l: 5, ...k }); const p = F.proj[n]; if (p) { p.src = f; p.n = k.n || 0; p.d0 = k.d0 || 16; } return p; }
 export class Renvoi {
   constructor(j) { this.j = j; this.on = REG === 4; if (!this.on && !REG) return; this.appris = 0; this.l = []; j.renvoi = this; const h = j.h, me = this;
-    const b0 = h.blesse; h.blesse = function (d, de, k) { if (me.on && de && !(this.garde > 0) && j.fx.proj.some(p => p.x === de && p.don && !p.ami)) return true; if (me.on && this.garde > 0 && de && !k && !(this.inv > 0) && this.et !== 'mort' && !j.cine) { const q = j.fx.proj.find(p => p.x === de && !p.ami); if (q) { b0.call(this, d, de, { parable: true }); q.ami = q.rv = true; q.t = 0; q.v.multiplyScalar(-1.5); return false; } } return b0.call(this, d, de, k); };
+    const b0 = h.blesse; h.blesse = function (d, de, k) { if (me.on && de && !(this.garde > 0) && j.fx.proj.some(p => p.x === de && p.don && !p.ami)) return true; if (me.on && this.garde > 0 && de && !k && !(this.inv > 0) && this.et !== 'mort' && !j.cine) { const q = j.fx.proj.find(p => p.x === de && !p.ami); if (q) { b0.call(this, d, de, { parable: true }); if (q.ami) return false; q.ami = q.rv = true; q.t = 0; q.v.multiplyScalar(-1.5); return false; } } return b0.call(this, d, de, k); };
     if (!this.on) return; this.anneaux(); }
   anneaux() { const g = merge([{ g: new THREE.RingGeometry(.9, 1, 44), c: 0xffffff }, { g: new THREE.RingGeometry(.84, .9, 44), c: 0x080306 }, { g: new THREE.RingGeometry(1, 1.06, 44), c: 0x080306 }]); /* bordé d'encre : lisible sur le blanc */ this.r = [0, 1, 2].map(() => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.visible = false; m.renderOrder = 12; m.frustumCulled = false; this.j.scene.add(m); return m; }); }
   charge(S) { if (!this.on && REG > 4) { this.on = true; this.anneaux(); } this.appris = S.renv || 0; }

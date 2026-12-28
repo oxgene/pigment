@@ -1,12 +1,12 @@
-import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=fc2e8014';
-import { sol } from './world.js?v=fc2e8014';
-import { TYPES, Dogu } from './foes.js?v=fc2e8014';
-import { vif, contour } from './hero.js?v=fc2e8014';
-import { bx, pt } from './lieux.js?v=fc2e8014';
-import { tire } from './ville-parade.js?v=fc2e8014';
-import { Volante } from './volante.js?v=fc2e8014';
-import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=fc2e8014';
-import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=fc2e8014';
+import { THREE, CT, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=840d2432';
+import { sol } from './world.js?v=840d2432';
+import { TYPES, Dogu } from './foes.js?v=840d2432';
+import { vif, contour } from './hero.js?v=840d2432';
+import { bx, pt } from './lieux.js?v=840d2432';
+import { tire } from './ville-parade.js?v=840d2432';
+import { Volante } from './volante.js?v=840d2432';
+import { Echo, une, lathe, haute, bat } from './noyau-echos.js?v=840d2432';
+import { IV, NO, OR, RO, ROUGE, pouls, BATT } from './noyau-monde.js?v=840d2432';
 const a = V3(), b = V3(), c0 = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], BL = 0xfffaf2, PA = 0xe9dde0, GR = 0xb9aab4, Y0 = () => sol(CX, CZ);
 const vers = (f, v, s) => { const h = f.cib; return v.set(h.pos.x, h.pos.y + 1, h.pos.z).sub(b).normalize().multiplyScalar(s); };
 const eventail = (f, n, ec, s, y, k = {}) => { for (let i = 0; i < n; i++) { b.set(f.pos.x, f.pos.y + y, f.pos.z); vers(f, a, s); const an = (i - (n - 1) / 2) * ec, c = Math.cos(an), q = Math.sin(an); a.set(a.x * c + a.z * q, a.y, a.z * c - a.x * q); tire(f, b.clone(), a.clone(), { s: 1.25, d0: 24, ...k }); } f.j.de(f.pos).tir(); };
@@ -166,7 +166,7 @@ export class Blanc {
     if (st === 1) { const [d, g] = this.mo; if (!d || g) met('blancD', CX - 20, CZ - 22); if (!g) met('blancG', CX + 20, CZ - 22).te = 2.4; } else if (st === 2) { const f = met('blancC', CX, CZ - 18), q = this.qC | 0; if (q > 0) { f.q = q; f.hp = f.max * (1 - q / 4); } } else if (st === 3) met('blancO', CX, CZ - 12);
   }
   touche() { const j = this.j; if (this.et !== 'choix' || this.tT > 0 || j.cine) return; j.monte('n.tache', (j.val['n.tache'] || 0) + 1); }
-  couche(n, vite) { const j = this.j, p = this.lieu || this.pos; this.nT = n; this.tT = 2.1; if (vite) return; j.snd.goutte && j.snd.goutte(); j.snd.impact(); j.secoue(.3); j.fx.gerbe(a.copy(p).setY(p.y + 1), [0xff2f86, 0xffb52e, 0x19dcc9, 0x3f63ff], 50, 9, { h: 3 }); j.monde.fleurit(p.x, p.z, 10, 1.2, false); const l = [['Il avait sept ans.', 3], ['Il comptait les vagues. Il s’arrêtait à trente-deux.', 4], ['Émile.', 3]][n - 1]; if (l) j.crie(l[0], l[1], 'Oriane'); if (n >= 3 && j.meneur) this.fin = 2.6; }
+  couche(n, vite) { const j = this.j, p = this.lieu || this.pos; this.nT = n; this.tT = 2.1; if (vite) return; j.snd.goutte && j.snd.goutte(); j.snd.impact(); j.secoue(.3); j.fx.gerbe(a.copy(p).setY(p.y + 1), [0xff2f86, 0xffb52e, 0x19dcc9, 0x3f63ff], 50, 9, { h: 3 }); j.monde.fleurit(p.x, p.z, 10, 1.2, false); const l = [['Il avait sept ans.', 3], ['Il comptait les vagues. Il s’arrêtait à seize.', 4], ['Émile.', 3]][n - 1]; if (l) j.crie(l[0], l[1], 'Oriane'); if (n >= 3 && j.meneur) this.fin = 2.6; }
 
   maj(dt) {
     const j = this.j, h = j.h, N = this.N; this.T += dt; this.image(dt); if (j.cine || this.et !== 'combat' || j.tousMorts()) this.ges.cache(); if (j.cine) return; const pr = j.joueurs().filter(q => q.et !== 'mort' && this.dans(q.pos));
