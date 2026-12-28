@@ -1,11 +1,11 @@
-import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=abee2305';
-import { vif } from './hero.js?v=abee2305';
-import { sol, LIEUX } from './world.js?v=abee2305';
-import { Nuee } from './essaim-nuee.js?v=abee2305';
-import { Noyau, Souvenir, houle } from './noyau-monde.js?v=abee2305';
-import './noyau-echos.js?v=abee2305';
-import { Blanc, Oriane } from './noyau-blanc.js?v=abee2305';
-import { Fin } from './noyau-fin.js?v=abee2305'; import { Lieux5 } from './noyau-lieux.js?v=abee2305';
+import { THREE, CT, U, V3, M4, clamp, lerp, damp, sst, merge, petale } from './core.js?v=d24e7203';
+import { vif } from './hero.js?v=d24e7203';
+import { sol, LIEUX } from './world.js?v=d24e7203';
+import { Nuee } from './essaim-nuee.js?v=d24e7203';
+import { Noyau, Souvenir, houle } from './noyau-monde.js?v=d24e7203';
+import './noyau-echos.js?v=d24e7203';
+import { Blanc, Oriane } from './noyau-blanc.js?v=d24e7203';
+import { Fin } from './noyau-fin.js?v=d24e7203'; import { Lieux5 } from './noyau-lieux.js?v=d24e7203';
 const ECHOS = { echoD: 'L’Écho de la Danseuse', echoR: 'L’Écho du Rieur', echoT: 'L’Écho de la Traîne' };
 const a = V3(), c = V3(), [CX, CZ] = (CT && CT.COEUR) || [0, 0], NIDS = [[-86, 176, 7, 0], [96, 40, 7, 1], [-138, -48, 7, 2], [-36, -158, 8, 0], [36, -158, 8, 1]];
 const DER = [6, -106]; // le dernier repos, au bord de l'arène : on y revient après chaque chute, et le Blanc attend qu'on descende

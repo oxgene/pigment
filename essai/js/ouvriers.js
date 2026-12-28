@@ -1,7 +1,7 @@
-import { THREE, V3, clamp, lerp, damp } from './core.js?v=abee2305';
-import { corps } from './glaise.js?v=abee2305';
-import { contour, vif } from './hero.js?v=abee2305';
-import { encre, tous, finesse } from './rinceur-corps.js?v=abee2305';
+import { THREE, V3, clamp, lerp, damp } from './core.js?v=d24e7203';
+import { corps } from './glaise.js?v=d24e7203';
+import { contour, vif } from './hero.js?v=d24e7203';
+import { encre, tous, finesse } from './rinceur-corps.js?v=d24e7203';
 export const C = c => new THREE.Color(c), l3 = (p, q, k) => p.map((x, i) => lerp(x, q[i], k)), pl = (p, x, y, z) => [p[0] + x, p[1] + y, p[2] + z], S2 = [-1, 1], TAU = 6.28318530718, has = i => { const x = Math.sin(i * 78.233 + 4.1) * 43758.5453; return x - Math.floor(x); };
 const a = V3(), b = V3(), n = V3();
 export class Pan {

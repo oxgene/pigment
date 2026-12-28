@@ -1,4 +1,4 @@
-import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=abee2305'; import { PIECES, matRuine, trie } from './ruines1.js?v=abee2305';
+import { THREE, REG, CT, M4, V3, TAU, clamp, lerp, sst, merge, petale, seeded } from './core.js?v=d24e7203'; import { PIECES, matRuine, trie } from './ruines1.js?v=d24e7203';
 const NO = 0x15111d, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, BO = 0x2a2030;
 export const INCONNUE = 0xb4ff2e; // la couleur qui n'existe nulle part ailleurs : elle mène quelque part
 

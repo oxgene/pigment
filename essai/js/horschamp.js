@@ -1,4 +1,4 @@
-import { V3, REG } from './core.js?v=abee2305';
+import { V3, REG } from './core.js?v=d24e7203';
 const VIDE = [];
 const DELAI = .5, RESTE = 1.7, a = V3(), b = V3(), ARME = new Set(['arme', 'riposte', 'ciel', 'lance', 'vise', 'bond', 'frappe', 'coupe', 'file', 'gifle', 'queue', 'pluie']), ANNONCE = new Set(['arme', 'riposte', 'ciel', 'lance', 'vise']);
 export class HorsChamp {

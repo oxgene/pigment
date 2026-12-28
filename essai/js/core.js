@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import R3 from './reg3.js?v=abee2305';
-import R4 from './reg4.js?v=abee2305';
-import R5 from './reg5.js?v=abee2305';
+import R3 from './reg3.js?v=d24e7203';
+import R4 from './reg4.js?v=d24e7203';
+import R5 from './reg5.js?v=d24e7203';
 export { THREE };
 export const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

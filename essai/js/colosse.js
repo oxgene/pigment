@@ -1,7 +1,7 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, seeded, merge, petale } from './core.js?v=abee2305';
-import { sol, LIEUX, COLLINE } from './world.js?v=abee2305';
-import { vif, SOLB } from './hero.js?v=abee2305';
-import { Geante, GESTES, S, HT, OFF, OR } from './geante-corps.js?v=abee2305';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, seeded, merge, petale } from './core.js?v=d24e7203';
+import { sol, LIEUX, COLLINE } from './world.js?v=d24e7203';
+import { vif, SOLB } from './hero.js?v=d24e7203';
+import { Geante, GESTES, S, HT, OFF, OR } from './geante-corps.js?v=d24e7203';
 const a = V3(), b = V3(), c = V3(), d = V3();
 export class Sceau { // point de couleur prisonnière, frappable
   constructor(col, par, x, y, z, hp, nom) { this.co = col; this.o = new THREE.Group(); this.o.position.set(x, y, z); par.add(this.o); this.hp = this.max = hp; this.r = 2.6; this.nz = z >= 0 ? 1 : -1; this.nom = nom; this.boss = true; this.actif = false; this.ouv = nom === 'cheville' ? 1 : 0; this.blanc = 0; const L = []; for (let i = 0; i < 8; i++) L.push({ g: petale(i % 2 ? 1.9 : 1.6, .72, .3, 6), m: M4(0, i % 2 ? 0 : .12, 0, 0, i * TAU / 8, 0).multiply(M4(0, 0, 0, i % 2 ? 1.3 : 1.05, 0, 0)), c: i % 2 ? 0xff2f86 : 0xffffff }); L.push({ g: new THREE.SphereGeometry(.85, 14, 10), m: M4(0, .35, 0), c: 0xffb52e }); this.mat = vif({}, { voir: 0, frag: 'if(uVoir>.5&&cd<11.&&distance(uHero,uCam)-cd>4.) discard;' }); /* passé devant l'œil, il ne la cache pas */ this.mat.emissive = new THREE.Color(); this.m = new THREE.Mesh(merge(L), this.mat); this.m.rotation.x = z >= 0 ? .9 : -.9; this.o.add(this.m); this.t = rnd(9); this.o.visible = false; }

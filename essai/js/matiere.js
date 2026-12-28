@@ -1,7 +1,7 @@
-import { THREE, U, GLSL, V3, TAU, rnd, clamp, lerp } from './core.js?v=abee2305';
-import { sol } from './world.js?v=abee2305';
+import { THREE, U, GLSL, V3, TAU, rnd, clamp, lerp } from './core.js?v=d24e7203';
+import { sol } from './world.js?v=d24e7203';
 const FINC = '\n#include <colorspace_fragment>\n}', UP = V3(0, 1, 0), o = new THREE.Object3D(), Q = new THREE.Quaternion(), a = V3(), b = V3(), c = V3(), d = V3(), e = V3(), T1 = V3(), T2 = V3();
-const CROUTE = [0xe9e2d4, 0xd8cfbf, 0xf3eee2, 0x8f8794], BOIS = [0x6b4a2e, 0x8a6238, 0x4a3320], NR = 10, NN = 4, NP = 26;
+const CROUTE = [0xe9e2d4, 0xd8cfbf, 0xf3eee2, 0x8f8794], BOIS = [0x6b4a2e, 0x8a6238, 0x4a3320], NR = 10, NN = 6, NP = 36;
 const COU = new Map(), coul = h => { let q = COU.get(h); if (!q) COU.set(h, q = new THREE.Color(h)); return q; };
 class Matiere {
   constructor(j) {
@@ -52,10 +52,10 @@ class Matiere {
     this.g.setDrawRange(0, this.nb * 6); this.me.visible = this.nb > 0; if (this.nb) for (const k of ['position', 'c', 'u']) this.g.attributes[k].needsUpdate = true;
   }
 }
-const sens = (j, f, dir, out) => { const h = f.main ? f.main() : j.h, g = j.geste, C = h.coup, s = C && C.a && C.a[1] < C.a[0] ? -1 : 1; if (g === 'pique' || g === 'corolle') return out.set(dir.x, .35, dir.z).normalize(); if (C && C.abat && g === 'lame') return out.set(dir.x * .9 + dir.z * .25, .1, dir.z * .9 - dir.x * .25).normalize(); return out.set(dir.x * .45 + dir.z * s * .85, .28, dir.z * .45 - dir.x * s * .85).normalize(); };
+const sens = (j, f, dir, out) => { const h = f.main ? f.main() : j.h, g = j.geste, C = h.coup, s = C && C.a && C.a[2] < C.a[1] ? -1 : 1 /* a : rayon, départ, arrivée */; if (g === 'pique' || g === 'corolle') return out.set(dir.x, .35, dir.z).normalize(); if (C && C.abat && g === 'lame') return out.set(dir.x * .9 + dir.z * .25, .1, dir.z * .9 - dir.x * .25).normalize(); return out.set(dir.x * .45 + dir.z * s * .85, .28, dir.z * .45 - dir.x * s * .85).normalize(); };
 class Peau {
   constructor(j, col) { this.j = j; this.m = j.mati || (j.mati = new Matiere(j)); this.c = coul(col); this.hex = col; }
-  touche(f, dir, k = 1, x) { const j = this.j; sens(j, f, dir, T1); const ax = T1.clone(), p = x || f.centre(V3()).addScaledVector(dir, -(f.r || 1) * .4); this.m.chair(p, ax, k, this.c); this.m.poussiere(f.pos.x + dir.x * .5, f.pos.z + dir.z * .5, k > 1.2 ? 6 : 3, k > 1.2 ? 1.2 : .8, dir); j.snd.tranche(k); return ax; }
+  touche(f, dir, k = 1, x) { const j = this.j; sens(j, f, dir, T1); const ax = T1.clone(), p = x || f.centre(V3()).addScaledVector(dir, -(f.r || 1) * .4); this.m.chair(p, ax, k, this.c); if (f.pos.y - sol(f.pos.x, f.pos.z) < 2) this.m.poussiere(f.pos.x + dir.x * .5, f.pos.z + dir.z * .5, k > 1.2 ? 6 : 3, k > 1.2 ? 1.2 : .8, dir); j.snd.tranche(k); return ax; }
   garde(f, dir, k = 1, x) { const j = this.j, p = x || f.centre(V3()).addScaledVector(dir, -(f.r || 1) * .9); this.m.bouclier(p, a.copy(dir).negate().setY(.25).clone(), k); this.m.poussiere(f.pos.x, f.pos.z, k > 1.2 ? 5 : 2, .8, dir); j.snd.bois(k); }
 }
 export const GRACE = { T: 1.8, entre: .42, sort: 1.12 };

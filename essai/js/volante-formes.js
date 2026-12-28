@@ -1,15 +1,16 @@
-import { THREE, TAU, clamp, lerp, sst } from './core.js?v=abee2305';
-import { OS as OS0, FIN, GROS } from './heroine-corps.js?v=abee2305';
-import { MASQUES as YEUX } from './objets.js?v=abee2305';
-import { decolle } from './decolle.js?v=abee2305';
-import { AILES, osAiles, ailes } from './plumes.js?v=abee2305';
+import { THREE, TAU, clamp, lerp, sst } from './core.js?v=d24e7203';
+import { OS as OS0, ROLES, PIECES } from './heroine-corps.js?v=d24e7203';
+import { MASQUES as YEUX } from './objets.js?v=d24e7203';
+import { AILES, osAiles, ailes } from './plumes.js?v=d24e7203';
 export { AILES };
 export const OS = [...osAiles(OS0), ['fiole', OS0.findIndex(o => o[0] === 'mainG'), .235, .83, .03]], IX = Object.fromEntries(OS.map((o, i) => [o[0], i])), PO = Object.fromEntries(OS.map(o => [o[0], o.slice(2)]));
 const C = h => new THREE.Color(h);
+const PEINT = { O: [.43, .38, .53], N: [.22, .19, .28], or: [.68, .50, .36] }; // l'ombre d'une étoffe (robeO, capeO…) et son creux (robeN) : la couleur de l'étoffe, tirée vers le mauve
+export const HABIT = { robe: 0x7d6b88, capeline: 0xb0a0ba, noir: 0x17131f, revers: 0x3c3048, cape: 0x8f7f9c, lanieres: 0x22349a, plomb: 0x93a8b6, visiere: 0x74899a, fente: 0x050308, bronze: 0xa8742c, or: 0xf0ae30, peau: 0xbfa8a4, tache: 0x1f4fe0, botte: 0x33283a, plumeO: 0xf3c566, plumeB: 0xf4ece6, jambe: 0x3a3050 };
 export const PALETTES = {
-  volante: { nuit: 0x232a78, tunique: 0x2f49d8, robe: 0x2436b8, robe2: 0x5f86ff, bord: 0xfff4e0, ivoire: 0xf8f0e0, or: 0xffb52e, natte: 0x1b1f5c, natte2: 0x19dcc9, lueur: 0xa8e4ff, seve: 0x2dffd0 },
-  ami: { nuit: 0x4a1e52, tunique: 0xd8452a, robe: 0xb52a4a, robe2: 0xff8a4a, bord: 0xfff4e0, ivoire: 0xf8f0e0, or: 0x19dcc9, natte: 0x3a1440, natte2: 0xffb52e, lueur: 0xffe0a0, seve: 0x2dffd0, plumes: { c: [0xd0b09a, 0xfff0dc], ds: 0x5a2230, teint: [0xff8a2c, 0xff4a5e, 0xffc24a] } },
-  double: { nuit: 0x120d16, tunique: 0x2a1018, robe: 0x1a0c12, robe2: 0xb0122c, bord: 0xe3263f, ivoire: 0x2b2430, or: 0xe3263f, natte: 0x120d16, natte2: 0xe3263f, lueur: 0xff2a3c, seve: 0xe3263f, plumes: { c: [0x0a080c, 0x1c1218], ds: 0x7a0c1e, teint: [0xe3263f, 0xb0122c, 0xd01a34], en: .5 }, lame: [0xe3263f, 0xffd0d0], masque: [0x16121a, 0xe3263f] },
+  volante: { nuit: 0x232a78, robe2: 0x5f86ff, bord: 0xfff4e0, ivoire: 0xf8f0e0, or: 0xffb52e, natte2: 0x19dcc9, lueur: 0xa8e4ff, seve: 0x2dffd0, habit: HABIT },
+  ami: { nuit: 0x4a1e52, robe2: 0xff8a4a, bord: 0xfff4e0, ivoire: 0xf8f0e0, or: 0x19dcc9, natte2: 0xffb52e, lueur: 0xffe0a0, seve: 0x2dffd0, habit: { ...HABIT, robe: 0x8a3648, capeline: 0xd68a72, cape: 0xa84a50, lanieres: 0x4a1238, revers: 0x3a1420, plomb: 0xa89c98, visiere: 0x857a7c, or: 0x19c4b4, plumeO: 0x19c4b4, tache: 0xf07a1c }, plumes: { c: [0xd0b09a, 0xfff0dc], ds: 0x5a2230, teint: [0xff8a2c, 0xff4a5e, 0xffc24a] } },
+  double: { nuit: 0x120d16, robe2: 0xb0122c, bord: 0xe3263f, ivoire: 0x2b2430, or: 0xe3263f, natte2: 0xe3263f, lueur: 0xff2a3c, seve: 0xe3263f, habit: { robe: 0x22141c, capeline: 0x38222c, noir: 0x0c080e, revers: 0x4a0c18, cape: 0x2a141c, lanieres: 0xb0122c, plomb: 0x2c2832, visiere: 0x1c1820, fente: 0xff2a3c, bronze: 0x7a1424, or: 0xe3263f, peau: 0x3a2a32, tache: 0xe3263f, botte: 0x0c080e, plumeO: 0xe3263f, plumeB: 0x2b2430, jambe: 0x120d16 }, plumes: { c: [0x0a080c, 0x1c1218], ds: 0x7a0c1e, teint: [0xe3263f, 0xb0122c, 0xd01a34], en: .5 }, lame: [0xe3263f, 0xffd0d0], masque: [0x16121a, 0xe3263f] },
 };
 export const MASQUES = {
   nue: { c: [0xf8f0e0, 0xf8f0e0], yeux: 'fente' }, veilleur: { c: [0xf8f0e0, 0x3f63ff], yeux: 'fente' }, furieux: { c: [0xf4e6d2, 0x2a1c40], yeux: 'fente' }, moqueur: { c: [0xff7a22, 0xfff4e0], yeux: 'fente' }, affame: { c: [0x1c2050, 0x19dcc9], yeux: 'rond' },
@@ -22,11 +23,12 @@ const nu_ = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, 
 export function forme(table, x) { const def = Object.keys(table)[0]; let n = x && typeof x === 'object' ? x.forme || x.id || x.nom : x; n = n ? nu_(n) : def; const k = table[n] ? n : Object.keys(table).find(q => n.includes(q)) || def, f = table[k], cc = x && typeof x === 'object' && x.couleurs; return { ...f, n: k, lu: table === MASQUES ? x && x.yeux || YEUX[k] && YEUX[k].yeux || 0 : 0, c: cc ? (Array.isArray(f.c[0]) ? f.c.map((q, i) => [cc[i % cc.length], cc[(i + 1) % cc.length]]) : [cc[0], cc[1] || f.c[1]]) : f.c }; }
 
 const octets = d => { const b = atob(d), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new DataView(u.buffer); };
-const lit = ([nv, ni, d]) => { const v = octets(d), r = { nv, p: new Float32Array(nv * 3), n: new Float32Array(nv * 3), r: new Uint8Array(nv), si: new Uint8Array(nv * 4), sw: new Uint8Array(nv * 4), i: new Uint16Array(ni) }; let o = 0; for (let i = 0; i < nv; i++, o += 18) { for (let k = 0; k < 3; k++) { r.p[i * 3 + k] = v.getInt16(o + k * 2, true) / 15000; r.n[i * 3 + k] = v.getInt8(o + 6 + k) / 127; } r.r[i] = v.getUint8(o + 9); for (let k = 0; k < 4; k++) { r.si[i * 4 + k] = v.getUint8(o + 10 + k); r.sw[i * 4 + k] = v.getUint8(o + 14 + k); } } for (let i = 0; i < ni; i++, o += 2) r.i[i] = v.getUint16(o, true); return r; };
-const CF = decolle(lit(FIN), IX, PO), CG = decolle(lit(GROS), IX, PO); export const PEAU = [CF.i.length, CG.i.length]; // la peau vient en tête des triangles d'une tenue
+const lit = ([nv, ni, d]) => { const v = octets(d), r = { nv, p: new Float32Array(nv * 3), n: new Float32Array(nv * 3), r: new Uint8Array(nv), f: new Float32Array(nv), si: new Uint8Array(nv * 4), sw: new Uint8Array(nv * 4), i: new Uint16Array(ni) }; let o = 0; for (let i = 0; i < nv; i++, o += 20) { for (let k = 0; k < 3; k++) { r.p[i * 3 + k] = v.getInt16(o + k * 2, true) / 15000; r.n[i * 3 + k] = v.getInt8(o + 6 + k) / 127; } r.r[i] = v.getUint8(o + 9); r.f[i] = v.getUint8(o + 10) / 128; for (let k = 0; k < 4; k++) { r.si[i * 4 + k] = v.getUint8(o + 12 + k); r.sw[i * 4 + k] = v.getUint8(o + 16 + k); } } for (let i = 0; i < ni; i++, o += 2) r.i[i] = v.getUint16(o, true); return r; };
+const CUIT = {}, cuit = k => CUIT[k] || (CUIT[k] = PIECES[k].map(lit)); // chaque pièce se déplie une fois, quand on la porte
 const vide = () => ({ P: [], N: [], C: [], T: [], SI: [], SW: [], I: [] }), S = { x: 0, y: 0, z: 0, c: C(0), a: 0, b: -1, w: 0 }, v3 = () => new THREE.Vector3(), A_ = v3(), U_ = v3(), V_ = v3(), N_ = v3(), D_ = v3();
 class Tas {
-  constructor(pal) { this.f = vide(); this.g = vide(); this.pal = pal; for (const [src, o] of [[CF, this.f], [CG, this.g]]) { const a = C(pal.nuit), b = C(pal.tunique); for (let i = 0; i < src.nv; i++) { const c = src.r[i] ? b : a, y = src.p[i * 3 + 1], k = src.r[i] ? lerp(.62, 1.1, sst(1, 1.4, y)) : 1; o.P.push(src.p[i * 3], y, src.p[i * 3 + 2]); o.N.push(src.n[i * 3], src.n[i * 3 + 1], src.n[i * 3 + 2]); o.C.push(c.r * k, c.g * k, c.b * k); o.T.push(0, 0, 0, 0); for (let q = 0; q < 4; q++) { o.SI.push(src.si[i * 4 + q]); o.SW.push(src.sw[i * 4 + q] / 255); } } for (const i of src.i) o.I.push(i); } }
+  constructor(pal) { this.f = vide(); this.g = vide(); this.pal = pal; const h = { ...HABIT, ...pal.habit }; this.tons = ROLES.map(r => { if (h[r] !== undefined) return C(h[r]); const c = C(h[r.slice(0, -1)]), k = r[5] === 'O' && r[6] ? PEINT.or : PEINT[r.slice(-1)]; return c.setRGB(c.r * k[0], c.g * k[1], c.b * k[2]); }); }
+  porte(nom) { cuit(nom).forEach((src, k) => { const o = k ? this.g : this.f, d = o.P.length / 3; for (let i = 0; i < src.nv; i++) { const c = this.tons[src.r[i]], f = src.f[i]; o.P.push(src.p[i * 3], src.p[i * 3 + 1], src.p[i * 3 + 2]); o.N.push(src.n[i * 3], src.n[i * 3 + 1], src.n[i * 3 + 2]); o.C.push(c.r * f, c.g * f, c.b * f); o.T.push(0, 0, 0, 0); for (let q = 0; q < 4; q++) { o.SI.push(src.si[i * 4 + q]); o.SW.push(src.sw[i * 4 + q] / 255); } } for (const i of src.i) o.I.push(i + d); }); }
   feuille(fn, nu, nv, o = {}) {
     const pt = (u, v, q) => { fn(u, v); return q.set(S.x, S.y, S.z); }, e = .012;
     for (const [G, mu, mv, gros] of [[this.f, nu, nv, 0], [this.g, o.gu === undefined ? Math.max(2, nu >> 1) : o.gu, o.gv === undefined ? Math.max(2, nv >> 1) : o.gv, 1]]) { if (!mu) continue; const d = G.P.length / 3;
@@ -41,25 +43,15 @@ class Tas {
   finit() { return [this.f, this.g].map((o, k) => { const g = new THREE.BufferGeometry(); for (const [n, a, m] of [['position', o.P, 3], ['normal', o.N, 3], ['skinWeight', o.SW, 4], ...(k ? [] : [['color', o.C, 3], ['aT', o.T, 4]])]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), m)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(o.SI), 4)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(o.I), 1)); return g; }); }
 }
 
-function habits(t) {
-  const p = t.pal, rb = C(p.robe), r2 = C(p.robe2), bo = C(p.bord), noir = C(p.nuit);
-  for (let i = 0; i < 8; i++) { const a0 = i / 8 * TAU + TAU / 16, ar = (1 - Math.cos(a0)) / 2, H = lerp(.33, .82, ar ** 1.5), jj = IX['jupe' + i], pp = IX['pan' + i]; t.feuille((u, v) => { const y = (u - .5) * 2, lg = (.5 + .1 * Math.sin(v * Math.PI)) * (1 - .8 * Math.max(0, (v - .5) / .5) ** 1.6), a = a0 + y * lg, r = .112 + (.13 + .12 * ar) * v ** .85 + (i % 2 ? .007 : 0), f = 1 - .07 * y * y * v; S.x = Math.sin(a) * r * f; S.y = 1.065 - H * v; S.z = Math.cos(a) * r * f * .9; S.c.copy(rb).lerp(r2, v * v * .9); if (i % 2) S.c.multiplyScalar(.72); if (Math.abs(y) > .9 || v > .97) S.c.copy(bo); if (v < .1) { S.a = IX.bassin; S.b = jj; S.w = v / .1; } else { S.a = jj; S.b = pp; S.w = sst(.35, .85, v); } }, 4, 7, { gu: 2, gv: 4 }); }
-  t.feuille((u, v) => { const q = u * TAU; S.x = Math.sin(q) * (.106 + .008 * Math.sin(v * 3.14)); S.y = 1.05 + .055 * v; S.z = Math.cos(q) * (.091 + .008 * Math.sin(v * 3.14)); S.c.set(p.or); S.a = IX.bassin; S.b = IX.dos; S.w = .4; }, 14, 2, { clos: 1, gu: 0 });
-  for (const [s, L] of [[-1, .34], [1, .25]]) t.petale([s * .02 + .05, 1.07, .092], [s * .16 + .1, -1, .22], [1, 0, 0], L, .042, { c: [p.or, p.bord], os: 'bassin', os2: 'jupe0', nv: 4, gv: 2 });
-  t.feuille((u, v) => { const q = u * TAU; S.x = Math.sin(q) * (.056 + .075 * v) * 1.2; S.y = 1.515 - .085 * v - .03 * v * Math.cos(q); S.z = -.012 + Math.cos(q) * (.054 + .05 * v); S.c.set(v < .3 ? p.or : p.ivoire); S.a = IX.torse; S.b = -1; }, 12, 2, { clos: 1, gu: 8, gv: 1 });
-  for (const s of [-1, 1]) t.petale([s * .012, 1.42, .088], [s * .45, -1, .1], [1, 0, 0], .25, .055, { c: [p.ivoire, p.or], os: 'torse', nv: 4, gu: 0, bombe: -.3 });
-  for (const s of [-1, 1]) for (let i = 0; i < (s < 0 ? 3 : 2); i++) t.petale([s * .1, 1.475 - i * .02, -.012], [s * 1, -.25 - i * .42, 0], [0, 0, 1], .235 - i * .012, .1 - i * .01, { c: i % 2 ? [p.or, p.or] : [p.ivoire, p.ivoire], bord: i % 2 ? null : p.or, os: 'torse', os2: 'bras' + (s > 0 ? 'G' : 'D'), w0: 0, w1: .5, bombe: -.55, creux: .12, nu: 4, nv: 4 });
-  for (const c of 'GD') {
-    t.bague('avant' + c, 'main' + c, .1, .93, v => lerp(.06, .034, v ** .6), { c: [p.ivoire, p.or], or: 1, nu: 8, nv: 4 });
-    t.bague('tibia' + c, 'pied' + c, .1, 1.02, (v, q) => lerp(.082, .043, sst(0, .7, v)), { c: [p.ivoire, p.or], or: 1, nu: 9, nv: 5, dy: (v, q) => (1 - v) * .07 * Math.cos(q), ap: 1.05, dz: -.004 });
-    t.petale([PO['tibia' + c][0], .6, .062], [0, -1, .02], [1, 0, 0], .3, .036, { c: [p.or, p.or], os: 'tibia' + c, nv: 4, gu: 0, bombe: -.4 });
-  }
-  for (const [a, L, y] of [[0, .27, 1.82], [.6, .24, 1.81], [-.6, .24, 1.81], [1.15, .22, 1.78], [-1.15, .22, 1.78]]) t.petale([Math.sin(a) * .06, y + .025, -.03 - Math.cos(a) * .04], [Math.sin(a) * .62, -.75, -Math.cos(a) * .75], [Math.cos(a), 0, Math.sin(a)], L, .085, { c: [p.natte, p.robe2], os: 'tete', bombe: .5, creux: a < 0 ? .16 : .16, nu: 4, nv: 5 });
-  const NA = [PO.natte0, PO.natte1, PO.natte2]; t.tube((v, q) => q.set(0, lerp(1.8, 1.02, v), -.11 - .15 * Math.sin(Math.min(1, v * 1.4) * 1.5) + .02 * v), v => (.05 - .012 * v) * (1 + .2 * Math.abs(Math.sin(v * 19))) * (v > .97 ? .3 : 1), { c: [p.natte, p.natte2], os: 'natte0', nu: 6, nv: 12, gv: 6, ap: 1.2, poids: v => { if (v < .12) { S.a = IX.tete; S.b = IX.natte0; S.w = v / .12; } else if (v < .5) { S.a = IX.natte0; S.b = IX.natte1; S.w = sst(.2, .42, v); } else { S.a = IX.natte1; S.b = IX.natte2; S.w = sst(.45, .72, v); } } });
-  t.petale([0, 1.05, -.24], [0, -1, -.06], [1, 0, 0], .2, .05, { c: [p.natte2, p.bord], os: 'natte2', nv: 4 });
-  t.tube((v, q) => q.set(.235, .77 + .15 * v, .035), v => v < .62 ? .035 * Math.sin(.5 + v * 3.2) : .014, { c: [p.seve, p.bord], os: 'fiole', nu: 6, nv: 6, k: 2 });
+function habits(t, m, o) {
+  t.porte(o.leger ? 'leger' : 'corps'); if (o.leger) return; t.porte('aureole'); if (COIFFES.includes(m.n)) t.porte('couronne');
+  t.tube((v, q) => q.set(.235, .77 + .15 * v, .035), v => v < .62 ? .035 * Math.sin(.5 + v * 3.2) : .014, { c: [t.pal.seve, t.pal.bord], os: 'fiole', nu: 6, nv: 6, k: 2 });
 }
+const COIFFES = ['nue', 'veilleur', 'fievreux'], TETE = [.70, .92, .80];
 function masque(t, f) {
+  if (f.n === 'nue') return; const d = [t.f.P.length, t.g.P.length]; plaque(t, f); [t.f, t.g].forEach((o, k) => { for (let i = d[k]; i < o.P.length; i += 3) { o.P[i] *= TETE[0]; o.P[i + 1] = 1.640 + (o.P[i + 1] - 1.695) * TETE[1]; o.P[i + 2] = .026 + o.P[i + 2] * TETE[2]; } });
+}
+function plaque(t, f) {
   const [c0, c1] = t.pal.masque || f.c, p = t.pal, lu = t.pal.masque ? p.lueur : f.lu || p.lueur, os = 'tete', po = C(c0), n = f.n, me = n === 'moqueur' || n === 'affame' ? .62 : n === 'fievreux' ? 1.1 : .8;
   t.feuille((u, v) => { const h = -.15 + .285 * v, k = Math.sqrt(Math.max(0, 1 - (h / .185) ** 2)), a = (u - .5) * 2.3 * lerp(me, 1, sst(0, .6, v)); S.x = Math.sin(a) * .152 * k; S.y = 1.695 + h; S.z = -.002 + Math.cos(a) * .172 * k + (n === 'moqueur' ? .1 * Math.max(0, 1 - Math.abs(a) * 1.6) * sst(.62, .2, v) : 0); S.c.copy(po); if (n === 'veilleur' && Math.abs(a - .52) < .09 && v < .62) S.c.set(c1); if (n === 'moqueur' && (v < .3 || Math.abs(a) > .95)) S.c.set(c1); if (n === 'fievreux' && Math.abs(a) < .12) S.c.set(c1); if (n === 'avare' && v > .82) S.c.set(c1); S.a = IX.tete; S.b = -1; }, 10, 7, { gu: 5, gv: 3 });
   const oeil = (x, y, dx, dy, l) => t.feuille((u, v) => { const w = l * Math.sin(Math.PI * v) ** .8 + .0008; S.x = x + dx * v; S.y = y + dy * v + (u - .5) * 2 * w; const k = 1 - (S.x / .156) ** 2 - ((S.y - 1.695) / .19) ** 2; S.z = .008 + Math.sqrt(Math.max(0, k)) * .176; S.c.set(lu); S.a = IX.tete; S.b = -1; }, 2, 5, { k: 2, gu: 0 });
@@ -96,8 +88,8 @@ function lame(t, f) {
 const garde = new Map();
 function rang(t, f) {
   const R = f.rg | 0; if (!R) return; const p = t.pal, [z0, z1] = TAILLE[f.n], [c0, c1] = t.pal.lame || f.c, e = f.paire ? .75 : 1;
-  for (const c of f.paire ? 'GD' : 'D') { const Q = PO['lame' + c], os = 'lame' + c, L = z1 - z0; for (let i = 0; i < R; i++) for (let k = 0; k < 5; k++) { const an = (k + i * .5) / 5 * TAU, s = Math.sin(an), q = Math.cos(an); t.petale([Q[0], Q[1], Q[2] + z0 - .1 + i * .075], [s, q, .75], [q, -s, 0], (.17 - i * .02) * e, .042, { c: [p.or, 0xfff0b0], os, k: 3, nv: 3, gv: 2 }); }
+  for (const c of f.paire ? 'GD' : 'D') { const Q = PO['lame' + c], os = 'lame' + c, L = z1 - z0; for (let i = 0; i < R; i++) for (let k = 0; k < 5; k++) { const an = (k + i * .5) / 5 * TAU, s = Math.sin(an), q = Math.cos(an); t.petale([Q[0], Q[1], Q[2] + z0 - .1 + i * .075], [s, q, .75], [q, -s, 0], (.17 - i * .02) * e, .042, { c: [p.or, 0xfff0b0], os, k: 3, nv: 3, gu: f.paire ? 0 : 2, gv: 2 }); }
     for (let i = 0; i < R * 2; i++) { const k = (i + .6) / (R * 2), h = (.13 + .05 * R) * (1 - .35 * k) * e; for (const s of f.n === 'marteau' || f.n === 'epine' ? [-1, 1] : [1]) t.petale([Q[0], Q[1] + s * .03, Q[2] + z0 + L * k * .82], [0, s, -.75], [0, 0, 1], h, .05, { c: [c0, i % 2 ? c1 : p.or], os, k: 3, nv: 4, gv: 2 }); } }
 }
-export function habille(pal, a, m, w, o = {}) { const cle = JSON.stringify([pal, a, m, w, o]); let g = garde.get(cle); if (!g) { const t = new Tas(pal); habits(t); ailes(t, a, IX, o); masque(t, m); lame(t, w); rang(t, w); g = { g: t.finit(), n: 0, cle }; garde.set(cle, g); } g.n++; return g; }
+export function habille(pal, a, m, w, o = {}) { const cle = JSON.stringify([pal, a, m, w, o]); let g = garde.get(cle); if (!g) { const t = new Tas(pal); habits(t, m, o); ailes(t, a, IX, o); masque(t, m); lame(t, w); rang(t, w); g = { g: t.finit(), n: 0, cle }; garde.set(cle, g); } g.n++; return g; }
 export function deshabille(g) { if (--g.n <= 0) { g.g.forEach(q => q.dispose()); garde.delete(g.cle); } }
