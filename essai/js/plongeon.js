@@ -1,6 +1,6 @@
-import { V3, REG, clamp, damp, wrap } from './core.js?v=aecede5c';
-import { sol } from './world.js?v=aecede5c';
-import { beant } from './hero.js?v=aecede5c';
+import { V3, REG, clamp, damp, wrap } from './core.js?v=e5fe7ca5';
+import { sol } from './world.js?v=e5fe7ca5';
+import { beant } from './hero.js?v=e5fe7ca5';
 const a = V3(), b = V3(), c0 = V3(), c1 = V3(), c2 = V3(), c3 = V3(), V = 30, $ = i => document.getElementById(i), tact = () => document.body.classList.contains('tact');
 let mans = false; addEventListener('gamepadconnected', () => mans = true); addEventListener('keydown', () => mans = false); const pad = () => mans;
 const chute = (d, w = 16) => { const k = 46 - w; let t = d / 46 + k / 69 + .02; for (let i = 0; i < 6; i++) { const e = Math.exp(-1.5 * t); t = Math.max(.01, t - (46 * t - k * (1 - e) / 1.5 - d) / Math.max(1, 46 - k * e)); } return t; };

@@ -1,10 +1,10 @@
-import { THREE, V3, clamp, lerp, damp, sst } from './core.js?v=aecede5c';
-import { parGlaise, parAllege, joins } from './glaise.js?v=aecede5c';
-import { cede } from './couches.js?v=aecede5c';
-import { ouvrage, grain } from './atelier.js?v=aecede5c';
-import { contour } from './hero.js?v=aecede5c';
-import { francs, ombrage } from './rinceur-corps.js?v=aecede5c';
-import { C, S2, TAU, l3, pl, has, Pan, file, boite, visage, poing, PRISE, peau, sangle, eclats, membres, couture, long, ou, ouverte, miroir, Ouvrier } from './ouvriers.js?v=aecede5c';
+import { THREE, V3, clamp, lerp, damp, sst } from './core.js?v=e5fe7ca5';
+import { parGlaise, parAllege, joins } from './glaise.js?v=e5fe7ca5';
+import { cede } from './couches.js?v=e5fe7ca5';
+import { ouvrage, grain } from './atelier.js?v=e5fe7ca5';
+import { contour } from './hero.js?v=e5fe7ca5';
+import { francs, ombrage } from './rinceur-corps.js?v=e5fe7ca5';
+import { C, S2, TAU, l3, pl, has, Pan, file, boite, visage, poing, PRISE, peau, sangle, eclats, membres, couture, long, ou, ouverte, miroir, Ouvrier } from './ouvriers.js?v=e5fe7ca5';
 const CHEM = 0x8e6a3a, CHEM2 = 0xb8965a, CUIR = 0x4a2824, SANGLE = 0x6e3a26, PANT = 0x36443a, LIG = 0x15102a, PEAU = 0xb87a62, SAC = 0xc8ae80, CHIFFON = 0xb8a68c, TERRE = 0x5e4048, FER = 0x33304a, BOIS = 0x9a6a40, BOUCLE = 0xd8a040;
 const J = { bassin: [0, 1.14, 0], dos: [0, 1.36, 0], cou: [0, 2.06, .05], tete: [0, 2.27, .13], eD: [-.40, 1.95, 0], eG: [.40, 1.95, 0], cD: [-.54, 1.47, -.02], cG: [.54, 1.47, -.02], mD: [-.56, 1.00, .16], mG: [.56, 1.00, .16], hD: [-.16, 1.10, 0], hG: [.16, 1.10, 0], gD: [-.21, .60, .04], gG: [.21, .60, .04], pD: [-.23, .12, -.04], pG: [.23, .12, -.04] };
 const OS = [['bassin', -1, 'bassin'], ['dos', 0, 'dos'], ['tete', 1, 'cou'], ['brasD', 1, 'eD'], ['avantD', 3, 'cD'], ['brasG', 1, 'eG'], ['avantG', 5, 'cG'], ['cuisseD', 0, 'hD'], ['tibiaD', 7, 'gD'], ['cuisseG', 0, 'hG'], ['tibiaG', 9, 'gG'], ['mainD', 4, 'mD'], ['mainG', 6, 'mG']].map(([n, p, k]) => [n, p, ...J[k]]);

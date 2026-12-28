@@ -1,4 +1,4 @@
-import { THREE, U, clamp } from './core.js?v=aecede5c';
+import { THREE, U, clamp } from './core.js?v=e5fe7ca5';
 const TAU = 6.28318530718, eu = new THREE.Euler(), ma = new THREE.Matrix4();
 function prepare(L) {
   return L.map(p => { const q = { c: new THREE.Color(p.c === undefined ? 0xffffff : p.c), o: p.o | 0, k: p.k === undefined ? .04 : p.k, s: p.s ? 1 : 0, p: p.p || null };

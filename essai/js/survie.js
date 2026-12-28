@@ -1,13 +1,13 @@
-import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=aecede5c';
-import { sol, COLLINE } from './world.js?v=aecede5c';
-import { vif } from './hero.js?v=aecede5c';
-import { TYPES } from './foes.js?v=aecede5c';
-import { Plaine } from './gardiens.js?v=aecede5c';
-import { matL } from './secrets.js?v=aecede5c';
-import { Feu, Etoiles } from './nuit-feu.js?v=aecede5c';
-import { souffles } from './haleine.js?v=aecede5c';
-import { Equipage, seSauve, lache, suites } from './ramasseur.js?v=aecede5c';
-import { geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=aecede5c';
+import { THREE, REG, CT, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=e5fe7ca5';
+import { sol, COLLINE } from './world.js?v=e5fe7ca5';
+import { vif } from './hero.js?v=e5fe7ca5';
+import { TYPES } from './foes.js?v=e5fe7ca5';
+import { Plaine } from './gardiens.js?v=e5fe7ca5';
+import { matL } from './secrets.js?v=e5fe7ca5';
+import { Feu, Etoiles } from './nuit-feu.js?v=e5fe7ca5';
+import { souffles } from './haleine.js?v=e5fe7ca5';
+import { Equipage, seSauve, lache, suites } from './ramasseur.js?v=e5fe7ca5';
+import { geoColline, geoPatte, geoFace, SITES, TERR } from './lieux.js?v=e5fe7ca5';
 const a = V3(), b = V3(), NO = 0x08070e, IV = 0xfaf6ee, RO = 0xf0305a, ROUGE = 0xff1f4b, OR = 0xffb52e;
 export const SEUIL = .45, JOUR = 360, ANNONCE = 32, NUIT = 150;
 const AN = REG === 1 || REG === 2 || !!(CT && CT.nuit); // une contrée 3 à 5 qui veut ce cycle écrit nuit: true dans son regN.js

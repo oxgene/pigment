@@ -1,4 +1,4 @@
-import { THREE, REG, V3, M4, TAU, lerp, merge, peint, petale, seeded } from './core.js?v=aecede5c'; import { cadre, matRuine } from './ruines1.js?v=aecede5c';
+import { THREE, REG, V3, M4, TAU, lerp, merge, peint, petale, seeded } from './core.js?v=e5fe7ca5'; import { cadre, matRuine } from './ruines1.js?v=e5fe7ca5';
 const BOIS = 0x6b4a30, BOIS2 = 0x8d6a48, NOIR = 0x1c1518, OS = 0xe9dfc8, PAIL = 0xd9b45c, PAIL2 = 0xf0d488, BLEU = 0x2450c8, LINGE = 0xa8493c, n = V3(), HAUT = V3(0, 1, 0), UN = V3(1, 1, 1);
 const bx = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) => ({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, rx, ry, rz), c });
 const cyl = (x, y, z, r0, r1, h, c, s = 14, rx = 0, rz = 0) => ({ g: new THREE.CylinderGeometry(r0, r1, h, s), m: M4(x, y, z, rx, 0, rz), c });
