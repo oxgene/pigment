@@ -1,7 +1,7 @@
-import { REG, V3, clamp } from './core.js?v=e5fe7ca5';
-import { TYPES } from './foes.js?v=e5fe7ca5';
-import * as O from './objets.js?v=e5fe7ca5';
-import { nouvelle } from './noyau-fin.js?v=e5fe7ca5';
+import { REG, V3, clamp } from './core.js?v=dace168b';
+import { TYPES } from './foes.js?v=dace168b';
+import * as O from './objets.js?v=dace168b';
+import { nouvelle } from './noyau-fin.js?v=dace168b';
 const a = V3(), $ = i => document.getElementById(i), PLEIN = 15; // jamais plus de quinze talents sur vingt-cinq dans une Nouvelle nuit
 const E = '#14111c', p = (x, y, r, L, W, c) => `<path d="M0 0C-.62-.3-.62-.82 0-1C.62-.82.62-.3 0 0Z" transform="translate(${x} ${y})rotate(${r})scale(${W} ${L})" fill="${c}"/>`;
 const dv = l => `<svg viewBox="-60 -30 120 60" aria-hidden="true">${l}</svg>`, oeil = (x, y, k, c = '#fff8ea') => p(x, y, 0, 30 * k, 26 * k, c) + p(x - 4 * k, y - 8 * k, -20, 8 * k, 4 * k, E) + p(x + 4 * k, y - 8 * k, 20, 8 * k, 4 * k, E);

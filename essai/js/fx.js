@@ -1,5 +1,5 @@
-import { THREE, U, GLSL, V3, TAU, PAL, rnd, clamp, lerp, petale } from './core.js?v=e5fe7ca5';
-import { sol } from './world.js?v=e5fe7ca5';
+import { THREE, U, GLSL, V3, TAU, PAL, rnd, clamp, lerp, petale } from './core.js?v=dace168b';
+import { sol } from './world.js?v=dace168b';
 const FINC = '\n#include <colorspace_fragment>\n}';
 const UNLIT = 'varying vec3 w; varying vec3 vK; void main(){ vK=vec3(1.); \n#ifdef USE_INSTANCING_COLOR\n vK=instanceColor;\n#endif\n vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\n q=instanceMatrix*q;\n#endif\n q=modelMatrix*q; w=q.xyz; vK*=.62+.55*position.y; gl_Position=projectionMatrix*viewMatrix*q; }';
 const plate = () => new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: UNLIT, fragmentShader: GLSL + 'varying vec3 w; varying vec3 vK; void main(){ gl_FragColor=vec4(mix(brume(vK,w),vK,uNuit*.8),1.);' + FINC });

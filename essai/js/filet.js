@@ -1,5 +1,5 @@
-import { V3 } from './core.js?v=e5fe7ca5';
-import { sol } from './world.js?v=e5fe7ca5';
+import { V3 } from './core.js?v=dace168b';
+import { sol } from './world.js?v=dace168b';
 const a = V3(), b = V3(), PAS = .5;
 export class Filet {
   constructor(j) { this.j = j; j.filet = this; this.t = 0; this.rappels = this.forces = 0; this.coups = 0; }

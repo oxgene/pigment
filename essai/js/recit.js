@@ -1,4 +1,4 @@
-import { REG } from './core.js?v=e5fe7ca5';
+import { REG } from './core.js?v=dace168b';
 const MOTS = { pigment: 'Une tasse pour celle qui couche. C’est l’usage.', niveau: 'Tu te sens mieux, ça se voit. Avançons pendant qu’il fait clair.' };
 export class Recit {
   constructor(j) { this.j = j; this.l = {}; this.at = []; }

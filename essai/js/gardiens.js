@@ -1,10 +1,10 @@
-import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=e5fe7ca5';
-import { sol, ART } from './world.js?v=e5fe7ca5';
-import { Etre, TYPES } from './foes.js?v=e5fe7ca5';
-import { bx, pt, visage, planche } from './lieux.js?v=e5fe7ca5';
-import { SIGNE } from './signe-sol.js?v=e5fe7ca5';
-import { homme, bat, caisse } from './vaast-corps.js?v=e5fe7ca5';
-import { Corps as Emporteur } from './emporteur-corps.js?v=e5fe7ca5';
+import { THREE, REG, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, merge, petale } from './core.js?v=dace168b';
+import { sol, ART } from './world.js?v=dace168b';
+import { Etre, TYPES } from './foes.js?v=dace168b';
+import { bx, pt, visage, planche } from './lieux.js?v=dace168b';
+import { SIGNE } from './signe-sol.js?v=dace168b';
+import { homme, bat, caisse } from './vaast-corps.js?v=dace168b';
+import { Corps as Emporteur } from './emporteur-corps.js?v=dace168b';
 const a = V3(), b = V3(), NO = 0x120f1c, GR = 0x3a3348, IV = 0xf7f1e4, RO = 0xf0305a, MG = 0xff2f86, TQ = 0x19dcc9, OR = 0xffb52e, VI = 0x9a4dff, ROUGE = 0xff1f4b;
 const G = {}, une = (k, f) => G[k] || (G[k] = f());
 
