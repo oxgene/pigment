@@ -1,9 +1,9 @@
-import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, motif, peint } from './core.js?v=840d2432';
-import { sol, LIEUX } from './world.js?v=840d2432';
-import { planche } from './foes.js?v=840d2432';
-import { vif } from './hero.js?v=840d2432';
-import { Ruban } from './fx.js?v=840d2432';
-import { Sceau } from './colosse.js?v=840d2432';
+import { THREE, U, V3, M4, TAU, clamp, lerp, damp, rnd, merge, petale, motif, peint } from './core.js?v=d8b60b34';
+import { sol, LIEUX } from './world.js?v=d8b60b34';
+import { planche } from './foes.js?v=d8b60b34';
+import { vif } from './hero.js?v=d8b60b34';
+import { Ruban } from './fx.js?v=d8b60b34';
+import { Sceau } from './colosse.js?v=d8b60b34';
 const a = V3(), b = V3(), c = V3(), d = V3(), UP = V3(0, 1, 0), LON = 150, PAS = 2, NS = 21, ESP = 7, M = new THREE.Matrix4(), N = new THREE.Matrix4(), NOIR = 0x17131f;
 const box = (w, h, e, x, y, z, rx = 0, ry = 0, rz = 0, col = NOIR) => ({ g: new THREE.BoxGeometry(w, h, e), m: M4(x, y, z, rx, ry, rz), c: col });
 export class Traine {

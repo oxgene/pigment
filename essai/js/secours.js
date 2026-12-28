@@ -1,6 +1,6 @@
-import { V3, REG, CT, TAU } from './core.js?v=840d2432';
-import { sol } from './world.js?v=840d2432';
-import * as O from './objets.js?v=840d2432';
+import { V3, REG, CT, TAU } from './core.js?v=d8b60b34';
+import { sol } from './world.js?v=d8b60b34';
+import * as O from './objets.js?v=d8b60b34';
 const $ = i => document.getElementById(i), a = V3(), CREUX = 7, ROSE = 0xff2f86, VERT = 0x19dcc9;
 export class Secours {
   constructor(j) {

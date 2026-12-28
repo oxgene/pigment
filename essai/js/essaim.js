@@ -1,7 +1,7 @@
-import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=840d2432';
-import { sol, LIEUX } from './world.js?v=840d2432';
-import { vif } from './hero.js?v=840d2432';
-import { TYPES } from './foes.js?v=840d2432';
+import { THREE, U, V3, M4, TAU, clamp, damp, wrap, merge, petale, GLSL } from './core.js?v=d8b60b34';
+import { sol, LIEUX } from './world.js?v=d8b60b34';
+import { vif } from './hero.js?v=d8b60b34';
+import { TYPES } from './foes.js?v=d8b60b34';
 const a = V3(), b = V3(), c0 = V3(), N = 12, K = 3, COUL = [0xff3d8b, 0x19bfb4, 0xffb52e], TOUR = TAU * .8;
 export class Essaim {
   constructor(j, S) {

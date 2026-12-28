@@ -1,6 +1,6 @@
-import { THREE, REG, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=840d2432';
-import { sol } from './world.js?v=840d2432';
-import { DANGER } from './objets.js?v=840d2432';
+import { THREE, REG, V3, M4, TAU, clamp, damp, rnd, merge, petale } from './core.js?v=d8b60b34';
+import { sol } from './world.js?v=d8b60b34';
+import { DANGER } from './objets.js?v=d8b60b34';
 const a = V3(), BLANCS = [0xffffff, 0xdfe6ff], VIFS = [0xff2f86, 0x19dcc9, 0xffa416];
 export const REGLE = { souffle: .7, /* l'esquive et l'élan reviennent d'autant plus vite */ arme: 1.13, /* seul : il ne se cumule pas avec le suivant */ faible: 1.08, /* l'ennemi est sur ta couleur, pas toi */ get abri() { return DANGER.abri[REG]; }, coups: 8, soin: .5 };
 const PORTE = REG === 3 ? 15 : 4.5, POSE = REG === 3 ? 15 : 7;

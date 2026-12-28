@@ -1,7 +1,7 @@
-import { REG, THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale } from './core.js?v=840d2432';
-import { sol, pente } from './world.js?v=840d2432';
-import { Volante } from './volante.js?v=840d2432';
-import { LAMES } from './objets.js?v=840d2432';
+import { REG, THREE, U, GLSL, V3, M4, TAU, clamp, lerp, damp, dampA, wrap, rnd, sst, peint, merge, petale } from './core.js?v=d8b60b34';
+import { sol, pente } from './world.js?v=d8b60b34';
+import { Volante } from './volante.js?v=d8b60b34';
+import { LAMES } from './objets.js?v=d8b60b34';
 const UP = V3(0, 1, 0), a = V3(), b = V3(), n = V3(), w = V3();
 export const SOLB = { f: null, y: 0 }; const so = (x, z) => { if (SOLB.f) { const d = SOLB.f(x, z, SOLB.y); if (d !== null) return d; } return sol(x, z); };
 const fleches = () => { const P = [], t = (...l) => { for (let i = 0; i < 4; i++) { const c = Math.cos(i * TAU / 4), s = Math.sin(i * TAU / 4); for (const [x, z] of l) P.push(x * c + z * s, 0, z * c - x * s); } }; t([0, .42], [.34, 1.05], [0, .84]); t([0, .42], [0, .84], [-.34, 1.05]); t([0, 0], [.13, 0], [0, .13]); return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); };
